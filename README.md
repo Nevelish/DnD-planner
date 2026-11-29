@@ -321,6 +321,9 @@ Commands, in a connected channel:
 |---|---|---|
 | `/next` | anyone | The next session (when, where, who's coming) with RSVP buttons, shown only to you. `share: True` posts it in the channel instead, as a post that keeps itself up to date. |
 | `/poll` | anyone | The open date poll with its Vote button. `share: True` posts it in the channel. |
+| `/recap` | anyone | The latest session recap ("previously on…"), shown only to you. `share: True` posts it in the channel. |
+| `/away add` | anyone with a linked account | Adds days you can't play, typed like `20.12` (`to` and `note` are optional). Lists any sessions on those days, with a button to say you can't make each one. Works in any channel: away dates are yours, and every campaign you're in sees them. |
+| `/away list` | anyone with a linked account | Your upcoming away dates, privately, with a list to remove them from. |
 | `/planner nudge` | the DM | Posts a reminder that @mentions only the players who haven't answered the next session (leaving out anyone away that day) or haven't voted in the open poll, with buttons to answer right there. |
 | `/planner connect` | the DM | Connects a campaign to the channel (see above). |
 
