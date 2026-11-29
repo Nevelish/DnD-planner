@@ -20,6 +20,7 @@ import { OpenPollCard } from "@/components/polls/open-poll-card";
 import { getOpenPolls } from "@/lib/openPolls";
 import { getLastSessionPlace } from "@/lib/lastSessionPlace";
 import { PreviouslyOnCard } from "@/components/sessions/previously-on-card";
+import { clashesForPage } from "@/lib/doubleBooking";
 
 export default async function CampaignOverviewPage({
   params,
@@ -62,6 +63,9 @@ export default async function CampaignOverviewPage({
       select: { id: true, title: true, startsAt: true, recap: true },
     }),
   ]);
+
+  // Other sessions at the same time this player is already booked for.
+  const clashes = nextProposal && !isDM ? await clashesForPage(userId, nextProposal.id, prefs) : [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -115,6 +119,7 @@ export default async function CampaignOverviewPage({
         currentMemberId={membership.id}
         prefs={prefs}
         lastPlace={lastPlace}
+        clashes={clashes}
       />
 
       {lastRecap?.recap && (

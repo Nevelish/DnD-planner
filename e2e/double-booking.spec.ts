@@ -1,0 +1,116 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { PLAYER1, PLAYER2, campaignId, go, login, resetDatabase, sql, userId } from "./support";
+import { CHANNEL, buttonClick, interact, startFakeDiscord } from "./discord";
+
+/** A heads-up when answering a session that overlaps another one you're
+ * already booked for, in any of your campaigns. Only a warning: the answer
+ * is still saved. */
+test.describe.configure({ mode: "serial" });
+
+const RIN_DISCORD = "400000000000000003";
+
+let cid: string, s1: string;
+let percy: Page, rin: Page;
+let discord: Awaited<ReturnType<typeof startFakeDiscord>>;
+
+const warning = (page: Page) => page.getByRole("alert").filter({ hasText: /This overlaps/ });
+
+test.beforeAll(async ({ browser }) => {
+  resetDatabase();
+  cid = campaignId();
+  s1 = sql(`SELECT id FROM "SessionProposal" LIMIT 1`); // next week 19:00–22:00; Percy said Yes
+
+  // A second campaign that Rin runs and Percy plays in, with a session an
+  // hour into Session 1, and one the next day.
+  const percyId = userId(PLAYER1);
+  const rinId = userId(PLAYER2);
+  sql(`INSERT INTO "Campaign" (id, name, "ownerId", "inviteCode", "updatedAt") VALUES ('tomb', 'Tomb of Annihilation', '${rinId}', 'tomb-code', now())`);
+  sql(`INSERT INTO "CampaignMember" (id, "campaignId", "userId", role, "joinedAt") VALUES
+       ('tomb_dm', 'tomb', '${rinId}', 'DM', now()), ('tomb_percy', 'tomb', '${percyId}', 'PLAYER', now())`);
+  sql(`INSERT INTO "SessionProposal" (id, "campaignId", "proposedById", title, "startsAt", "durationMinutes", status, "updatedAt")
+       SELECT 'clash', 'tomb', '${rinId}', 'Into the jungle', "startsAt" + interval '1 hour', 180, 'PROPOSED'::"SessionProposalStatus", now() FROM "SessionProposal" WHERE id = '${s1}'
+       UNION ALL
+       SELECT 'nextday', 'tomb', '${rinId}', 'The next day', "startsAt" + interval '1 day', 180, 'PROPOSED'::"SessionProposalStatus", now() FROM "SessionProposal" WHERE id = '${s1}'`);
+
+  discord = await startFakeDiscord();
+  sql(`UPDATE "Campaign" SET "discordChannelId" = '${CHANNEL}' WHERE id = '${cid}'`);
+  sql(`INSERT INTO "Account" (id, "userId", type, provider, "providerAccountId") VALUES ('acct_rin', '${rinId}', 'oauth', 'discord', '${RIN_DISCORD}')`);
+
+  [percy, rin] = await Promise.all([login(browser, PLAYER1), login(browser, PLAYER2)]);
+});
+
+test.afterAll(async () => {
+  await Promise.all([percy, rin].map((page) => page?.context().close()));
+  await discord?.close();
+});
+
+test("answering a session that overlaps one you're in for warns, and still saves", async () => {
+  await go(percy, "/campaigns/tomb/sessions/clash");
+  await expect(warning(percy)).toContainText("This overlaps another session");
+  await expect(warning(percy)).toContainText("Session 1: Into the Dungeon (Curse of the Crimson Throne)");
+  await expect(warning(percy)).toContainText("which you said you're in for.");
+  await expect(warning(percy).getByRole("link", { name: "Session 1: Into the Dungeon" })).toHaveAttribute(
+    "href",
+    `/campaigns/${cid}/sessions/${s1}`,
+  );
+
+  await percy.getByRole("button", { name: "Yes, I'm in" }).click();
+  await expect(percy.getByText("You're in! It overlaps Session 1: Into the Dungeon (Curse of the Crimson Throne), though.")).toBeVisible();
+  expect(sql(`SELECT status FROM "Rsvp" WHERE "sessionProposalId" = 'clash'`)).toBe("YES");
+});
+
+test("the other session warns too, on its page and the campaign overview", async () => {
+  await go(percy, `/campaigns/${cid}/sessions/${s1}`);
+  await expect(warning(percy)).toContainText("Into the jungle (Tomb of Annihilation)");
+  await expect(warning(percy)).toContainText("which you said you're in for.");
+  await go(percy, `/campaigns/${cid}`);
+  await expect(warning(percy)).toContainText("Into the jungle (Tomb of Annihilation)");
+});
+
+test("sessions that don't overlap don't warn", async () => {
+  await go(percy, "/campaigns/tomb/sessions/nextday");
+  await expect(percy.getByRole("button", { name: "Yes, I'm in" })).toBeVisible();
+  await expect(warning(percy)).toHaveCount(0);
+});
+
+test("the DM of the other campaign is warned about the session they're running", async () => {
+  await go(rin, `/campaigns/${cid}/sessions/${s1}`);
+  await expect(warning(rin)).toContainText("Into the jungle (Tomb of Annihilation)");
+  await expect(warning(rin)).toContainText("which you're running as the DM.");
+});
+
+test("the RSVP buttons in Discord warn too", async ({ request }) => {
+  const reply = (await interact(request, buttonClick(RIN_DISCORD, `rsvp:${s1}:YES`))).json as { data: { content: string } };
+  expect(reply.data.content).toContain("You're down as **I'm in** for **Session 1: Into the Dungeon**");
+  expect(reply.data.content).toMatch(
+    /\*\*Heads-up: this overlaps another session:\*\*\n- \*\*Into the jungle\*\* \(Tomb of Annihilation\), <t:\d+:F>, which you're running as the DM$/,
+  );
+
+  // Maybe warns as well; saying you can't make it doesn't.
+  const maybe = (await interact(request, buttonClick(RIN_DISCORD, `rsvp:${s1}:MAYBE`))).json as { data: { content: string } };
+  expect(maybe.data.content).toContain("Heads-up");
+  const no = (await interact(request, buttonClick(RIN_DISCORD, `rsvp:${s1}:NO`))).json as { data: { content: string } };
+  expect(no.data.content).toContain("You're down as **Can't make it**");
+  expect(no.data.content).not.toContain("Heads-up");
+  sql(`DELETE FROM "Rsvp" WHERE "sessionProposalId" = '${s1}' AND "memberId" IN (SELECT id FROM "CampaignMember" WHERE "userId" = '${userId(PLAYER2)}')`);
+});
+
+test("once you can't make one of them, the warnings go away", async () => {
+  await go(percy, "/campaigns/tomb/sessions/clash");
+  await percy.getByRole("button", { name: "Can't make it" }).click();
+  await percy.getByLabel("Reason").fill("Double-booked, sorry");
+  await percy.getByRole("button", { name: "Confirm" }).click();
+  await expect(percy.getByText("Marked as not attending.")).toBeVisible();
+  await expect(warning(percy)).toHaveCount(0);
+
+  await go(percy, `/campaigns/${cid}/sessions/${s1}`);
+  await expect(percy.getByRole("button", { name: "Yes, I'm in" })).toBeVisible();
+  await expect(warning(percy)).toHaveCount(0);
+
+  // A cancelled session doesn't count either.
+  sql(`UPDATE "SessionProposal" SET status = 'CANCELLED' WHERE id = 'clash'`);
+  await go(rin, `/campaigns/${cid}/sessions/${s1}`);
+  await expect(rin.getByRole("button", { name: "Yes, I'm in" })).toBeVisible();
+  await expect(warning(rin)).toHaveCount(0);
+});

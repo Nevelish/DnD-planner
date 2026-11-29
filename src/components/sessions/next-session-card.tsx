@@ -18,6 +18,7 @@ import { ConfirmProposalButton } from "@/components/sessions/confirm-proposal-bu
 import { CancelProposalButton } from "@/components/sessions/cancel-proposal-button";
 import { SessionPlace } from "@/components/sessions/session-place";
 import type { RsvpStatus, SessionFormat, SessionProposalStatus } from "@prisma/client";
+import type { ClashView } from "@/lib/doubleBooking";
 
 type Proposal = {
   id: string;
@@ -43,6 +44,7 @@ export function NextSessionCard({
   isDM,
   prefs,
   lastPlace,
+  clashes,
 }: {
   campaignId: string;
   proposal: Proposal;
@@ -51,6 +53,8 @@ export function NextSessionCard({
   prefs: DateTimePrefs;
   /** Pre-fills the create dialog when there's no upcoming session. */
   lastPlace?: { format: SessionFormat | null; location: string | null };
+  /** Other sessions at the same time this player is already booked for. */
+  clashes?: ClashView[];
 }) {
   if (!proposal) {
     return (
@@ -100,6 +104,7 @@ export function NextSessionCard({
             campaignId={campaignId}
             proposalId={proposal.id}
             currentStatus={myRsvp?.status ?? "PENDING"}
+            clashes={clashes}
           />
         )}
 

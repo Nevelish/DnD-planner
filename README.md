@@ -20,6 +20,10 @@ import, and in-app notifications.
 - **Sessions & RSVP**: the DM proposes a date, players respond Yes/Maybe/No.
   Backing out after saying Yes asks for a quick reason, visible to the whole
   party.
+- **Double-booking heads-up**: if a session overlaps another one you've said
+  Yes or Maybe to, or are running as DM, in any of your campaigns, its page
+  (and the Discord RSVP reply) says which. It's only a warning, shown only to
+  you; your answer is saved either way.
 - **Where & what**: mark a session as in person or online, with an address
   or a Discord/VTT link (links are clickable), plus optional notes for the
   players. New sessions start from the last session's place, and moving a

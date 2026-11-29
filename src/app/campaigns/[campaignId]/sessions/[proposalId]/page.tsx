@@ -25,6 +25,7 @@ import { RecapSection } from "@/components/sessions/recap-section";
 import { SessionPrepSection } from "@/components/sessions/session-prep-section";
 import { groupDay, loadCampaignAway, toAwayRanges } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
+import { clashesForPage } from "@/lib/doubleBooking";
 
 const statusVariant = {
   DRAFT: "secondary",
@@ -83,6 +84,8 @@ export default async function SessionDetailPage({
   const isActive = proposal.status === "PROPOSED" || proposal.status === "CONFIRMED";
   // Who's away on the day, for upcoming sessions (and the DM's edit dialog).
   const away = isActive ? await loadCampaignAway(campaignId) : [];
+  // Other sessions at the same time this player is already booked for.
+  const clashes = !isDM && isActive ? await clashesForPage(userId, proposal.id, prefs) : [];
   const awayThatDay = Object.fromEntries(
     awayOn(away, groupDay(proposal.startsAt)).map((a) => [a.userId, a.note]),
   );
@@ -122,6 +125,7 @@ export default async function SessionDetailPage({
               campaignId={campaignId}
               proposalId={proposal.id}
               currentStatus={myRsvp?.status ?? "PENDING"}
+              clashes={clashes}
             />
           )}
 
