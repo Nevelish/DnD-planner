@@ -22,6 +22,7 @@ import { createAwayPeriod, deleteAwayPeriods, upcomingAwayOf } from "@/lib/awayP
 import { addPollDate } from "@/lib/pollOptions";
 import { readDateAndTime, readDay } from "@/lib/dateInput";
 import { recapForDiscord } from "@/lib/recap";
+import { clashReason, sessionClashes } from "@/lib/doubleBooking";
 import { getServerTimeZone } from "@/lib/timezone";
 import { saveVotesFromList } from "@/lib/pollVotes";
 
@@ -350,8 +351,20 @@ async function rsvpClick(interaction: Interaction, sessionId: string, status: Rs
   await recordRsvp({ campaignId: session.campaignId, proposalId: sessionId, membership, status });
   const what = `**${session.title || "the session"}** on ${when(session.startsAt)}`;
   return privately(
-    `${welcome ? `Welcome to **${session.campaign.name}**! ` : ""}You're down as **${LABEL[status]}** for ${what}.`,
+    `${welcome ? `Welcome to **${session.campaign.name}**! ` : ""}You're down as **${LABEL[status]}** for ${what}.` +
+      (status === "NO" ? "" : await clashNotice(membership.userId, sessionId)),
   );
+}
+
+/** A heads-up about other sessions at the same time they're already booked
+ * for, to add to their RSVP reply. Empty if there are none. */
+async function clashNotice(userId: string, sessionId: string) {
+  const clashes = await sessionClashes(userId, sessionId);
+  if (clashes.length === 0) return "";
+  const lines = clashes.map(
+    (c) => `- **${c.title || "A session"}** (${c.campaignName}), ${when(c.startsAt)}, which ${clashReason[c.as]}`,
+  );
+  return `\n\n**Heads-up: this overlaps ${clashes.length === 1 ? "another session" : "other sessions"}:**\n${lines.join("\n")}`;
 }
 
 async function reasonSubmit(interaction: Interaction, sessionId: string) {

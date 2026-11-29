@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ProposeSessionDialog } from "@/components/sessions/propose-session-dialog";
+import type { BookedSession } from "@/lib/doubleBooking";
 import { proposalDefaults } from "@/lib/proposalDefaults";
 import { formatSessionDateTimeForUser, type DateTimePrefs } from "@/lib/sessionDateFormat";
 
@@ -15,6 +16,7 @@ export function DraftProposalCard({
   campaignId,
   proposal,
   prefs,
+  booked,
 }: {
   campaignId: string;
   proposal: {
@@ -27,6 +29,8 @@ export function DraftProposalCard({
     description: string | null;
   };
   prefs: DateTimePrefs;
+  /** The DM's own upcoming sessions, to warn about double booking. */
+  booked?: BookedSession[];
 }) {
   return (
     <Card className="border-dashed">
@@ -44,6 +48,7 @@ export function DraftProposalCard({
           proposalId={proposal.id}
           mode="publish"
           defaultValues={proposalDefaults(proposal)}
+          booked={booked}
           trigger={<button className="text-sm font-medium underline underline-offset-2">Review &amp; propose</button>}
         />
       </CardContent>
