@@ -28,6 +28,8 @@ import {
 import { errorMessage } from "@/lib/userError";
 import { AwayWarning } from "@/components/sessions/away-warning";
 import type { AwayRange } from "@/lib/awayDays";
+import { BookedWarning, overlapping } from "@/components/sessions/booked-warning";
+import type { BookedSession } from "@/lib/doubleBooking";
 
 type Mode = "create" | "edit" | "publish";
 type ProposalDefaults = {
@@ -60,12 +62,16 @@ const DEFAULT_DURATION_MINUTES = 180;
 function ProposalFormFields({
   defaultValues,
   away,
+  booked,
+  proposalId,
   onSubmit,
   isPending,
 }: {
   defaultValues?: ProposalDefaults;
   away: AwayRange[];
-  onSubmit: (formData: FormData) => void;
+  booked: BookedSession[];
+  proposalId?: string;
+  onSubmit: (formData: FormData, clashes: BookedSession[]) => void;
   isPending: boolean;
 }) {
   const initialStart = toLocalInputValue(defaultValues?.startsAt);
@@ -83,6 +89,7 @@ function ProposalFormFields({
   const length = defaultValues?.durationMinutes ?? DEFAULT_DURATION_MINUTES;
   const [format, setFormat] = useState<SessionFormat | null>(defaultValues?.format ?? null);
   const locationField = LOCATION_FIELD[format ?? "UNSET"];
+  const clashes = overlapping(booked, startsAt, endsAt, proposalId);
 
   function handleStartChange(value: string) {
     setStartsAt(value);
@@ -97,7 +104,7 @@ function ProposalFormFields({
   }
 
   return (
-    <form action={onSubmit} className="flex flex-col gap-4">
+    <form action={(formData) => onSubmit(formData, clashes)} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="title">Title (optional)</Label>
         <Input
@@ -133,6 +140,7 @@ function ProposalFormFields({
         </div>
       </div>
       <AwayWarning away={away} value={startsAt} />
+      <BookedWarning clashes={clashes} />
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-sm font-medium">Where are you playing?</legend>
         {/* Toggle buttons rather than radios so the DM can unset it again;
@@ -192,6 +200,7 @@ export function ProposeSessionDialog({
   mode = "create",
   defaultValues,
   away = [],
+  booked = [],
   trigger,
 }: {
   campaignId: string;
@@ -200,12 +209,14 @@ export function ProposeSessionDialog({
   defaultValues?: ProposalDefaults;
   /** Players' away dates, to warn about a clash with the chosen day. */
   away?: AwayRange[];
+  /** The DM's own upcoming sessions, to warn about double booking. */
+  booked?: BookedSession[];
   trigger?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  function handleSubmit(formData: FormData) {
+  function handleSubmit(formData: FormData, clashes: BookedSession[]) {
     for (const key of ["startsAt", "endsAt"]) {
       const value = formData.get(key);
       const iso = typeof value === "string" ? localInputToISO(value) : null;
@@ -221,7 +232,11 @@ export function ProposeSessionDialog({
         } else if (mode === "publish" && proposalId) {
           await publishDraft(campaignId, proposalId, formData);
         }
-        toast.success("Session saved.");
+        if (clashes[0]) {
+          toast.warning(`Session saved. It overlaps ${clashes[0].title} (${clashes[0].campaignName}), though.`);
+        } else {
+          toast.success("Session saved.");
+        }
         setOpen(false);
       } catch (e) {
         toast.error(errorMessage(e));
@@ -251,6 +266,8 @@ export function ProposeSessionDialog({
           <ProposalFormFields
             defaultValues={defaultValues}
             away={away}
+            booked={booked}
+            proposalId={proposalId}
             onSubmit={handleSubmit}
             isPending={isPending}
           />

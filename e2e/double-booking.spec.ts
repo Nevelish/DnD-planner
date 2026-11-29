@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { PLAYER1, PLAYER2, campaignId, go, login, resetDatabase, sql, userId } from "./support";
+import { DM, PLAYER1, PLAYER2, campaignId, go, login, resetDatabase, sql, userId } from "./support";
 import { CHANNEL, buttonClick, interact, startFakeDiscord } from "./discord";
 
 /** A heads-up when answering a session that overlaps another one you're
@@ -113,4 +113,56 @@ test("once you can't make one of them, the warnings go away", async () => {
   await go(rin, `/campaigns/${cid}/sessions/${s1}`);
   await expect(rin.getByRole("button", { name: "Yes, I'm in" })).toBeVisible();
   await expect(warning(rin)).toHaveCount(0);
+});
+
+test.describe("the DM's propose and edit dialog", () => {
+  let dana: Page;
+  /** A session's start as the datetime-local value the dialog uses, plus some hours. */
+  const localStart = (id: string, plusHours = 0) =>
+    sql(`SELECT to_char(("startsAt" + interval '${plusHours} hours') AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Oslo', 'YYYY-MM-DD"T"HH24:MI') FROM "SessionProposal" WHERE id = '${id}'`);
+  const booked = () => dana.getByRole("status").filter({ hasText: "You're already booked then" });
+
+  test.beforeAll(async ({ browser }) => {
+    // Dana, the DM here, also plays in Rin's campaign and said Yes to its session the next day.
+    sql(`INSERT INTO "CampaignMember" (id, "campaignId", "userId", role, "joinedAt") VALUES ('tomb_dana', 'tomb', '${userId(DM)}', 'PLAYER', now())`);
+    sql(`INSERT INTO "Rsvp" (id, "sessionProposalId", "memberId", status, "respondedAt", "updatedAt") VALUES ('dana_yes', 'nextday', 'tomb_dana', 'YES', now(), now())`);
+    dana = await login(browser, DM);
+  });
+
+  test.afterAll(async () => {
+    await dana?.context().close();
+  });
+
+  test("warns about a time they're already booked for, and saves anyway", async () => {
+    await go(dana, `/campaigns/${cid}/sessions`);
+    await dana.getByRole("button", { name: "Propose a session" }).click();
+
+    // An hour into the other campaign's session.
+    await dana.fill("#startsAt", localStart("nextday", 1));
+    await expect(booked()).toContainText("The next day (Tomb of Annihilation)");
+    await expect(booked()).toContainText("which you said you're in for.");
+
+    // On top of a session in this campaign, which they run.
+    await dana.fill("#startsAt", localStart(s1, 2));
+    await expect(booked()).toContainText("Session 1: Into the Dungeon (Curse of the Crimson Throne)");
+    await expect(booked()).toContainText("which you're running as the DM.");
+    await expect(booked()).not.toContainText("The next day");
+
+    // A free evening.
+    await dana.fill("#startsAt", localStart(s1, 24 * 3));
+    await expect(booked()).toHaveCount(0);
+
+    await dana.fill("#startsAt", localStart("nextday", 1));
+    await dana.fill("#title", "Double-booked on purpose");
+    await dana.getByRole("button", { name: "Save" }).click();
+    await expect(dana.getByText("Session saved. It overlaps The next day (Tomb of Annihilation), though.")).toBeVisible();
+    expect(sql(`SELECT count(*) FROM "SessionProposal" WHERE title = 'Double-booked on purpose'`)).toBe("1");
+  });
+
+  test("editing a session doesn't warn about the session itself", async () => {
+    await go(dana, `/campaigns/${cid}/sessions/${s1}`);
+    await dana.getByRole("button", { name: "Edit" }).click();
+    await expect(dana.locator("#startsAt")).toHaveValue(localStart(s1));
+    await expect(booked()).toHaveCount(0);
+  });
 });

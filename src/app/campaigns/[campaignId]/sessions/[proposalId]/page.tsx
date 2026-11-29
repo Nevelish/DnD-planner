@@ -25,7 +25,7 @@ import { RecapSection } from "@/components/sessions/recap-section";
 import { SessionPrepSection } from "@/components/sessions/session-prep-section";
 import { groupDay, loadCampaignAway, toAwayRanges } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
-import { clashesForPage } from "@/lib/doubleBooking";
+import { bookedSessionsOf, clashesForPage } from "@/lib/doubleBooking";
 
 const statusVariant = {
   DRAFT: "secondary",
@@ -86,6 +86,7 @@ export default async function SessionDetailPage({
   const away = isActive ? await loadCampaignAway(campaignId) : [];
   // Other sessions at the same time this player is already booked for.
   const clashes = !isDM && isActive ? await clashesForPage(userId, proposal.id, prefs) : [];
+  const booked = isDM && isActive ? await bookedSessionsOf(userId, prefs) : [];
   const awayThatDay = Object.fromEntries(
     awayOn(away, groupDay(proposal.startsAt)).map((a) => [a.userId, a.note]),
   );
@@ -137,6 +138,7 @@ export default async function SessionDetailPage({
                 mode="edit"
                 defaultValues={proposalDefaults(proposal)}
                 away={toAwayRanges(away)}
+                booked={booked}
                 trigger={
                   <button className="text-sm font-medium underline underline-offset-2">
                     Edit

@@ -20,7 +20,7 @@ import { OpenPollCard } from "@/components/polls/open-poll-card";
 import { getOpenPolls } from "@/lib/openPolls";
 import { getLastSessionPlace } from "@/lib/lastSessionPlace";
 import { PreviouslyOnCard } from "@/components/sessions/previously-on-card";
-import { clashesForPage } from "@/lib/doubleBooking";
+import { bookedSessionsOf, clashesForPage } from "@/lib/doubleBooking";
 
 export default async function CampaignOverviewPage({
   params,
@@ -66,6 +66,8 @@ export default async function CampaignOverviewPage({
 
   // Other sessions at the same time this player is already booked for.
   const clashes = nextProposal && !isDM ? await clashesForPage(userId, nextProposal.id, prefs) : [];
+  // The DM's own upcoming sessions, to warn about double booking.
+  const booked = isDM ? await bookedSessionsOf(userId, prefs) : [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -98,7 +100,7 @@ export default async function CampaignOverviewPage({
       </div>
 
       {draftProposal && (
-        <DraftProposalCard campaignId={campaignId} proposal={draftProposal} prefs={prefs} />
+        <DraftProposalCard campaignId={campaignId} proposal={draftProposal} prefs={prefs} booked={booked} />
       )}
 
       {polls.map((poll) => (
@@ -120,6 +122,7 @@ export default async function CampaignOverviewPage({
         prefs={prefs}
         lastPlace={lastPlace}
         clashes={clashes}
+        booked={booked}
       />
 
       {lastRecap?.recap && (

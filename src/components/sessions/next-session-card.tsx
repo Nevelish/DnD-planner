@@ -18,7 +18,7 @@ import { ConfirmProposalButton } from "@/components/sessions/confirm-proposal-bu
 import { CancelProposalButton } from "@/components/sessions/cancel-proposal-button";
 import { SessionPlace } from "@/components/sessions/session-place";
 import type { RsvpStatus, SessionFormat, SessionProposalStatus } from "@prisma/client";
-import type { ClashView } from "@/lib/doubleBooking";
+import type { BookedSession, ClashView } from "@/lib/doubleBooking";
 
 type Proposal = {
   id: string;
@@ -45,6 +45,7 @@ export function NextSessionCard({
   prefs,
   lastPlace,
   clashes,
+  booked,
 }: {
   campaignId: string;
   proposal: Proposal;
@@ -55,6 +56,8 @@ export function NextSessionCard({
   lastPlace?: { format: SessionFormat | null; location: string | null };
   /** Other sessions at the same time this player is already booked for. */
   clashes?: ClashView[];
+  /** The DM's own upcoming sessions, to warn about double booking. */
+  booked?: BookedSession[];
 }) {
   if (!proposal) {
     return (
@@ -65,7 +68,7 @@ export function NextSessionCard({
         </CardHeader>
         {isDM && (
           <CardContent className="pb-6">
-            <ProposeSessionDialog campaignId={campaignId} mode="create" defaultValues={lastPlace} />
+            <ProposeSessionDialog campaignId={campaignId} mode="create" defaultValues={lastPlace} booked={booked} />
           </CardContent>
         )}
       </Card>
@@ -115,6 +118,7 @@ export function NextSessionCard({
               proposalId={proposal.id}
               mode="edit"
               defaultValues={proposalDefaults(proposal)}
+              booked={booked}
               trigger={
                 <button className="text-sm font-medium underline underline-offset-2">
                   Edit

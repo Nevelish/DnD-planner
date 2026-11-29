@@ -88,3 +88,48 @@ export async function clashesForPage(userId: string, sessionId: string, prefs: D
     reason: clashReason[c.as],
   }));
 }
+
+/** One of someone's own upcoming sessions, for checking a time against while
+ * they pick it (the DM's propose and edit dialog). */
+export type BookedSession = ClashView & { startsAt: string; endsAt: string };
+
+/**
+ * Every upcoming session someone is booked for (said Yes or Maybe, or runs
+ * as DM), in any of their campaigns, so the propose dialog can warn about
+ * an overlap as the DM picks a time. Only ever sent to that person.
+ */
+export async function bookedSessionsOf(userId: string, prefs: DateTimePrefs): Promise<BookedSession[]> {
+  const sessions = await prisma.sessionProposal.findMany({
+    where: {
+      status: { in: ["PROPOSED", "CONFIRMED"] },
+      startsAt: { gt: new Date(Date.now() - MAX_DURATION_MS) },
+      OR: [
+        { campaign: { members: { some: { userId, role: "DM" } } } },
+        { rsvps: { some: { member: { userId }, status: { in: ["YES", "MAYBE"] } } } },
+      ],
+    },
+    orderBy: { startsAt: "asc" },
+    take: 200,
+    select: {
+      id: true,
+      title: true,
+      startsAt: true,
+      durationMinutes: true,
+      campaignId: true,
+      campaign: { select: { name: true, members: { where: { userId }, select: { role: true } } } },
+      rsvps: { where: { member: { userId } }, select: { status: true } },
+    },
+  });
+  return sessions
+    .filter((s) => endOf(s).getTime() > Date.now())
+    .map((s) => ({
+      id: s.id,
+      href: `/campaigns/${s.campaignId}/sessions/${s.id}`,
+      title: s.title || "a session",
+      campaignName: s.campaign.name,
+      when: formatSessionDateTimeForUser(s.startsAt, prefs),
+      reason: clashReason[s.campaign.members[0]?.role === "DM" ? "DM" : s.rsvps[0]?.status === "MAYBE" ? "MAYBE" : "YES"],
+      startsAt: s.startsAt.toISOString(),
+      endsAt: endOf(s).toISOString(),
+    }));
+}
