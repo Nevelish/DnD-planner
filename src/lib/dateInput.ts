@@ -76,3 +76,37 @@ export function readDateAndTime(
   }
   return { error: "That date doesn't exist. Check the day and month." };
 }
+
+/**
+ * A day typed as free text, as "YYYY-MM-DD": "26.12", "26.12.2027", "26 dec",
+ * "today", "tomorrow". Without a year, it's the first time that date comes
+ * around on or after `onOrAfter` ("YYYY-MM-DD", e.g. today).
+ */
+export function readDay(text: string, onOrAfter: string): { day: string } | { error: string } {
+  const t = text.trim().toLowerCase();
+  const shift = (days: number) => {
+    const d = new Date(`${onOrAfter}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+  if (t === "today" || t === "i dag" || t === "idag") return { day: onOrAfter };
+  if (t === "tomorrow" || t === "i morgen" || t === "imorgen") return { day: shift(1) };
+
+  const date = readDate(text);
+  if (!date) return { error: `I couldn't read "${text.trim()}" as a date. Try 26.12 or 26.12.2027.` };
+  const at = (year: number) => {
+    const day = `${year}-${pad(date.month)}-${pad(date.day)}`;
+    const d = new Date(`${day}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === day ? day : null;
+  };
+  if (date.year !== undefined) {
+    const day = at(date.year);
+    return day ? { day } : { error: `${text.trim()} doesn't exist. Check the day and month.` };
+  }
+  const year = Number(onOrAfter.slice(0, 4));
+  for (const y of [year, year + 1, year + 2, year + 3, year + 4]) {
+    const day = at(y);
+    if (day && day >= onOrAfter) return { day };
+  }
+  return { error: `${text.trim()} doesn't exist. Check the day and month.` };
+}

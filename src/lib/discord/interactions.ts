@@ -15,11 +15,13 @@ import {
   refreshPollMessages,
   usualPollTime,
 } from "@/lib/discord/pollPosts";
-import { postSessionMessage, sessionMessage } from "@/lib/discord/sessionPosts";
-import { groupDay, loadCampaignAway } from "@/lib/away";
-import { awayOn } from "@/lib/awayDays";
+import { postSessionMessage, rsvpButtonId, sessionMessage } from "@/lib/discord/sessionPosts";
+import { groupDay, groupToday, loadCampaignAway } from "@/lib/away";
+import { awayOn, formatDayRange } from "@/lib/awayDays";
+import { createAwayPeriod, deleteAwayPeriods, upcomingAwayOf } from "@/lib/awayPeriods";
 import { addPollDate } from "@/lib/pollOptions";
-import { readDateAndTime } from "@/lib/dateInput";
+import { readDateAndTime, readDay } from "@/lib/dateInput";
+import { recapForDiscord } from "@/lib/recap";
 import { getServerTimeZone } from "@/lib/timezone";
 import { saveVotesFromList } from "@/lib/pollVotes";
 
@@ -119,6 +121,12 @@ export async function handleInteraction(interaction: Interaction): Promise<unkno
       const command = interaction.data?.name;
       if (command === "next") return await nextCommand(interaction);
       if (command === "poll") return await pollCommand(interaction);
+      if (command === "recap") return await recapCommand(interaction);
+      if (command === "away") {
+        const sub = interaction.data?.options?.[0];
+        if (sub?.name === "add") return await awayAddCommand(interaction, sub.options ?? []);
+        if (sub?.name === "list") return await awayListCommand(interaction);
+      }
       if (command === "planner") {
         const sub = interaction.data?.options?.[0]?.name;
         if (sub === "connect") return await connectCommand(interaction);
@@ -132,6 +140,7 @@ export async function handleInteraction(interaction: Interaction): Promise<unkno
       }
       if (kind === "connect") return await connectClick(interaction, id);
       if (kind === "pollvote") return await pollVoteClick(interaction, id);
+      if (kind === "awayremove") return await awayRemoveChange(interaction);
       if (kind === "pollsuggest") return await pollSuggestClick(interaction, id);
       if (kind === "pollyes" || kind === "pollmaybe") {
         return await pollListChange(interaction, id, kind === "pollyes" ? "YES" : "MAYBE");
@@ -653,4 +662,192 @@ async function nudgeCommand(interaction: Interaction) {
       allowed_mentions: { parse: [], users: nudged },
     },
   };
+}
+
+// ---------- /recap ----------
+
+/** /recap: the latest recap, privately. With `share`, for the channel. */
+async function recapCommand(interaction: Interaction) {
+  const campaign = await campaignForChannel(interaction);
+  if (!campaign) return privately(NOT_CONNECTED);
+  const session = await prisma.sessionProposal.findFirst({
+    where: { campaignId: campaign.id, status: "COMPLETED", recap: { not: null } },
+    orderBy: { startsAt: "desc" },
+    select: { id: true, title: true, startsAt: true, recap: true, recapAuthor: { select: { name: true } } },
+  });
+  if (!session?.recap?.trim()) {
+    return privately(
+      `Nobody has written a recap for **${campaign.name}** yet. Anyone in the campaign can, on a session's page once it's been played.`,
+    );
+  }
+
+  const origin = await getRequestOrigin();
+  const url = `${origin}/campaigns/${campaign.id}/sessions/${session.id}`;
+  const { text, cut } = recapForDiscord(session.recap, origin);
+  const embed = {
+    author: { name: "Previously on…" },
+    title: session.title || "Last session",
+    url,
+    description: `Played ${when(session.startsAt)}\n\n${text}${cut ? `\n\n[Read the rest on the planner](${url})` : ""}`,
+    color: 0x6c8ebf,
+    footer: { text: session.recapAuthor?.name ? `${campaign.name} · written by ${session.recapAuthor.name}` : campaign.name },
+  };
+  return {
+    type: Callback.MESSAGE,
+    data: {
+      embeds: [embed],
+      components: [linkButton("Open in planner", url)],
+      flags: wantsToShare(interaction) ? undefined : EPHEMERAL,
+      allowed_mentions: { parse: [] },
+    },
+  };
+}
+
+// ---------- /away ----------
+
+/** The planner account behind a command, or the reply to send instead. */
+async function commandUser(interaction: Interaction): Promise<{ userId: string } | { response: unknown }> {
+  const user = await plannerUserFor(discordUserOf(interaction).id);
+  if (user?.disabled) return { response: privately("Your planner account has been disabled. Ask your admin.") };
+  if (!user) {
+    return {
+      response: privately(
+        "Your Discord account isn't linked to the planner yet. Sign in to the planner with Discord once " +
+          "(or link Discord on your account page), then try again.",
+        [linkButton("Open the planner", `${await getRequestOrigin()}/account`)],
+      ),
+    };
+  }
+  return { userId: user.id };
+}
+
+const optionValue = (options: CommandOption[], name: string) => {
+  const value = options.find((o) => o.name === name)?.value;
+  return typeof value === "string" ? value : undefined;
+};
+
+const awayLabel = (p: { startsOn: string; endsOn: string; note: string | null }) =>
+  `${formatDayRange(p.startsOn, p.endsOn)}${p.note ? ` (${p.note})` : ""}`;
+
+/**
+ * /away add: days you can't play. The reply lists any upcoming sessions in
+ * those days, with a button to say you can't make each one (nothing is
+ * declined automatically, as on the site).
+ */
+async function awayAddCommand(interaction: Interaction, options: CommandOption[]) {
+  const who = await commandUser(interaction);
+  if ("response" in who) return who.response;
+
+  const today = groupToday();
+  const from = readDay(optionValue(options, "from") ?? "", today);
+  if ("error" in from) return privately(from.error);
+  const toText = optionValue(options, "to");
+  const to = toText ? readDay(toText, from.day) : from;
+  if ("error" in to) return privately(to.error);
+
+  const period = await createAwayPeriod(who.userId, {
+    startsOn: from.day,
+    endsOn: to.day,
+    note: optionValue(options, "note"),
+  });
+
+  // Upcoming sessions on those days, in campaigns they play in.
+  const sessions = await prisma.sessionProposal.findMany({
+    where: {
+      status: { in: ["PROPOSED", "CONFIRMED"] },
+      startsAt: {
+        gt: new Date(),
+        gte: new Date(new Date(`${period.startsOn}T00:00:00Z`).getTime() - 86_400_000),
+        lte: new Date(new Date(`${period.endsOn}T00:00:00Z`).getTime() + 2 * 86_400_000),
+      },
+      campaign: { members: { some: { userId: who.userId, role: "PLAYER" } } },
+    },
+    orderBy: { startsAt: "asc" },
+    select: {
+      id: true,
+      title: true,
+      startsAt: true,
+      campaign: { select: { name: true } },
+      rsvps: { where: { member: { userId: who.userId } }, select: { status: true } },
+    },
+  });
+  const clashes = sessions.filter((s) => {
+    const day = groupDay(s.startsAt);
+    return period.startsOn <= day && day <= period.endsOn;
+  });
+
+  const lines = [`Got it: you're away **${awayLabel(period)}**. Everyone in your campaigns sees it on the planner.`];
+  const components: unknown[] = [];
+  if (clashes.length) {
+    const answer = { YES: "you said you're in", MAYBE: "you said maybe", NO: "you can't make it", PENDING: "you haven't answered" } as const;
+    lines.push("", "Sessions on those days:");
+    for (const s of clashes) {
+      const status = s.rsvps[0]?.status ?? "PENDING";
+      lines.push(`- **${s.title || "Session"}** (${s.campaign.name}), ${when(s.startsAt)}: ${answer[status]}`);
+      if (status !== "NO" && components.length < 5) {
+        components.push({
+          type: 1,
+          components: [
+            {
+              type: 2,
+              style: 4,
+              label: `Can't make it: ${s.title || "Session"}`.slice(0, 80),
+              custom_id: rsvpButtonId(s.id, "NO"),
+            },
+          ],
+        });
+      }
+    }
+    if (components.length) lines.push("", "Your answers aren't changed for you. If you can't come, say so:");
+  }
+  return privately(lines.join("\n"), components.length ? components : undefined);
+}
+
+/** Your upcoming away dates, with a list to pick ones to remove. */
+async function awayListPanel(userId: string, notice?: string) {
+  const periods = await upcomingAwayOf(userId);
+  const head = notice ? `${notice}\n\n` : "";
+  if (periods.length === 0) {
+    return { content: `${head}You have no away dates coming up. Add some with \`/away add\`.`, components: [] };
+  }
+  const shown = periods.slice(0, 25);
+  return {
+    content: `${head}**Your away dates**\n${periods.map((p) => `- ${awayLabel(p)}`).join("\n")}`,
+    components: [
+      {
+        type: 1,
+        components: [
+          {
+            type: 3, // string select
+            custom_id: "awayremove",
+            placeholder: "Remove away dates…",
+            min_values: 1,
+            max_values: shown.length,
+            options: shown.map((p) => ({
+              label: formatDayRange(p.startsOn, p.endsOn).slice(0, 100),
+              description: p.note?.slice(0, 100) || undefined,
+              value: p.id,
+            })),
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/** /away list: your upcoming away dates, privately. */
+async function awayListCommand(interaction: Interaction) {
+  const who = await commandUser(interaction);
+  if ("response" in who) return who.response;
+  const panel = await awayListPanel(who.userId);
+  return privately(panel.content, panel.components.length ? panel.components : undefined);
+}
+
+/** Picking dates in /away list's dropdown removes them. */
+async function awayRemoveChange(interaction: Interaction) {
+  const who = await commandUser(interaction);
+  if ("response" in who) return who.response;
+  const removed = await deleteAwayPeriods(who.userId, interaction.data?.values ?? []);
+  const panel = await awayListPanel(who.userId, removed ? `Removed ${removed === 1 ? "those dates" : `${removed} away periods`}.` : undefined);
+  return { type: Callback.UPDATE_MESSAGE, data: { content: panel.content, components: panel.components } };
 }

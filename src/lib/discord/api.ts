@@ -96,6 +96,43 @@ const COMMANDS = [
     ],
   },
   {
+    name: "recap",
+    description: "The latest session recap: what happened last time",
+    type: 1,
+    contexts: [0],
+    options: [
+      {
+        type: 5, // BOOLEAN
+        name: "share",
+        description: "Post it for everyone in the channel (otherwise only you see it)",
+        required: false,
+      },
+    ],
+  },
+  {
+    name: "away",
+    description: "Days you can't play, like a holiday. Every campaign you're in sees them.",
+    type: 1,
+    contexts: [0],
+    options: [
+      {
+        type: 1, // SUB_COMMAND
+        name: "add",
+        description: "Add days you can't play",
+        options: [
+          { type: 3, name: "from", description: "First day, like 20.12 or 20.12.2027", required: true, max_length: 40 },
+          { type: 3, name: "to", description: "Last day, if it's more than one", required: false, max_length: 40 },
+          { type: 3, name: "note", description: "Why, if you like (everyone sees it)", required: false, max_length: 100 },
+        ],
+      },
+      {
+        type: 1,
+        name: "list",
+        description: "Your away dates, to check or remove them",
+      },
+    ],
+  },
+  {
     name: "planner",
     description: "DnD Planner",
     type: 1,

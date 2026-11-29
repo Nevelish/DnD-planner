@@ -49,11 +49,13 @@ export const connectCommand = (discordId: string, channel = CHANNEL) => ({
   data: { name: "planner", type: 1, options: [{ name: "connect", type: 1 }] },
 });
 
+export type CommandOption = { name: string; type: number; value?: unknown; options?: CommandOption[] };
+
 /** A slash command, e.g. slashCommand(id, "next", [{ name: "share", type: 5, value: true }]). */
 export const slashCommand = (
   discordId: string,
   name: string,
-  options: { name: string; type: number; value?: unknown }[] = [],
+  options: CommandOption[] = [],
   channel = CHANNEL,
 ) => ({
   type: 2,
