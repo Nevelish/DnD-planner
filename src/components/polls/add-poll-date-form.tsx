@@ -5,20 +5,27 @@ import { toast } from "sonner";
 import { CalendarPlusIcon } from "lucide-react";
 
 import { addPollOption } from "@/lib/actions/poll";
-import { localInputToISO } from "@/lib/localDateTimeInput";
+import { addMinutesToLocalValue, localInputToISO } from "@/lib/localDateTimeInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/lib/userError";
+import { BookedWarning, overlapping } from "@/components/sessions/booked-warning";
+import type { BookedSession } from "@/lib/doubleBooking";
 
 export function AddPollDateForm({
   campaignId,
   pollId,
   isDM,
+  durationMinutes,
+  booked = [],
 }: {
   campaignId: string;
   pollId: string;
   isDM: boolean;
+  durationMinutes: number;
+  /** Their own upcoming sessions, to warn about double booking. */
+  booked?: BookedSession[];
 }) {
   const [value, setValue] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -66,6 +73,10 @@ export function AddPollDateForm({
           <CalendarPlusIcon /> {isDM ? "Add date" : "Suggest date"}
         </Button>
       </div>
+      <BookedWarning
+        clashes={value ? overlapping(booked, value, addMinutesToLocalValue(value, durationMinutes)) : []}
+        compact
+      />
     </form>
   );
 }

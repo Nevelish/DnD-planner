@@ -1,6 +1,7 @@
 import { CalendarX2Icon } from "lucide-react";
 
-import type { BookedSession } from "@/lib/doubleBooking";
+import type { BookedSession, ClashView } from "@/lib/doubleBooking";
+import { cn } from "@/lib/utils";
 
 /** The sessions in `booked` that overlap a start and end time ("YYYY-MM-DDTHH:mm"
  * datetime-local values, read in the browser's timezone), other than `exceptId`. */
@@ -14,15 +15,18 @@ export function overlapping(booked: BookedSession[], startsAt: string, endsAt: s
 }
 
 /**
- * "You're already booked then: …" under the time inputs, when the chosen
+ * "You're already booked then: …" under a date or the time inputs, when the chosen
  * time overlaps another session the DM is running or playing in. Only a
  * warning: saving still works.
  */
-export function BookedWarning({ clashes }: { clashes: BookedSession[] }) {
+export function BookedWarning({ clashes, compact = false }: { clashes: ClashView[]; compact?: boolean }) {
   if (clashes.length === 0) return null;
   return (
-    <div role="status" className="flex items-start gap-1.5 text-sm text-amber-700 dark:text-amber-400">
-      <CalendarX2Icon className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+    <div
+      role="status"
+      className={cn("flex items-start gap-1.5 text-amber-700 dark:text-amber-400", compact ? "text-xs" : "text-sm")}
+    >
+      <CalendarX2Icon className={cn("mt-0.5 shrink-0", compact ? "size-3" : "size-3.5")} aria-hidden />
       <span>
         You&apos;re already booked then:{" "}
         {clashes.map((c, i) => (

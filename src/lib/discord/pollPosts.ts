@@ -10,6 +10,7 @@ import { bestOptionId, isPast, tallyOption } from "@/lib/pollResults";
 import { getServerTimeZone } from "@/lib/timezone";
 import type { DiscordEmbed } from "@/lib/discord/sessionPosts";
 import { MAX_POLL_OPTIONS } from "@/lib/validations/poll";
+import { pollDateClashes } from "@/lib/doubleBooking";
 
 type DiscordMessage = { id: string };
 
@@ -205,6 +206,7 @@ export async function pollVotePanel(pollId: string, memberId: string, notice?: s
     select: {
       title: true,
       status: true,
+      durationMinutes: true,
       options: {
         orderBy: { startsAt: "asc" },
         select: { id: true, startsAt: true, votes: { where: { memberId }, select: { choice: true } } },
@@ -214,6 +216,16 @@ export async function pollVotePanel(pollId: string, memberId: string, notice?: s
   if (!poll || poll.status !== "OPEN") return null;
   const open = poll.options.filter((o) => !isPast(o.startsAt));
   if (open.length === 0) return null;
+
+  // Dates that clash with sessions they're already booked for, in any campaign.
+  const member = await prisma.campaignMember.findUnique({ where: { id: memberId }, select: { userId: true } });
+  const clashes = member ? await pollDateClashes(member.userId, open, poll.durationMinutes) : null;
+  const clashNote = (optionId: string) => {
+    const list = clashes?.get(optionId) ?? [];
+    return list.length
+      ? ` · already booked: ${list.map((b) => `${b.title || "a session"} (${b.campaignName})`).join(", ")}`
+      : "";
+  };
 
   const timeZone = getServerTimeZone();
   const answer = (o: (typeof open)[number]) => o.votes[0]?.choice;
@@ -236,7 +248,7 @@ export async function pollVotePanel(pollId: string, memberId: string, notice?: s
   });
 
   const label = { YES: "Yes", MAYBE: "Maybe", NO: "No", PENDING: "not answered" } as const;
-  const summary = open.map((o) => `${at(o.startsAt)}: **${label[answer(o) ?? "PENDING"]}**`).join("\n");
+  const summary = open.map((o) => `${at(o.startsAt)}: **${label[answer(o) ?? "PENDING"]}**${clashNote(o.id)}`).join("\n");
   return {
     content:
       `${notice ? `${notice}\n\n` : ""}**${poll.title || "Find a date for the next session"}**\n` +
