@@ -33,16 +33,20 @@ import {
 import { errorMessage } from "@/lib/userError";
 import { AwayWarning } from "@/components/sessions/away-warning";
 import type { AwayRange } from "@/lib/awayDays";
+import { BookedWarning, overlapping } from "@/components/sessions/booked-warning";
+import type { BookedSession } from "@/lib/doubleBooking";
 
 const LENGTH_OPTIONS = [2, 3, 4, 5, 6].map((h) => ({ minutes: h * 60, label: `${h} hours` }));
 
 function PollFormFields({
   campaignId,
   away,
+  booked,
   onDone,
 }: {
   campaignId: string;
   away: AwayRange[];
+  booked: BookedSession[];
   onDone: () => void;
 }) {
   const router = useRouter();
@@ -136,6 +140,10 @@ function PollFormFields({
               </Button>
             </div>
             <AwayWarning away={away} value={value} compact />
+            <BookedWarning
+              clashes={value ? overlapping(booked, value, addMinutesToLocalValue(value, Number(durationMinutes))) : []}
+              compact
+            />
           </div>
         ))}
         {dates.length < MAX_POLL_OPTIONS && (
@@ -153,7 +161,16 @@ function PollFormFields({
   );
 }
 
-export function CreatePollDialog({ campaignId, away = [] }: { campaignId: string; away?: AwayRange[] }) {
+export function CreatePollDialog({
+  campaignId,
+  away = [],
+  booked = [],
+}: {
+  campaignId: string;
+  away?: AwayRange[];
+  /** The DM's own upcoming sessions, to warn about double booking. */
+  booked?: BookedSession[];
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -171,7 +188,7 @@ export function CreatePollDialog({ campaignId, away = [] }: { campaignId: string
             for them, then you pick the winner.
           </DialogDescription>
         </DialogHeader>
-        {open && <PollFormFields campaignId={campaignId} away={away} onDone={() => setOpen(false)} />}
+        {open && <PollFormFields campaignId={campaignId} away={away} booked={booked} onDone={() => setOpen(false)} />}
       </DialogContent>
     </Dialog>
   );

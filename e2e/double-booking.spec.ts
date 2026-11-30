@@ -166,3 +166,57 @@ test.describe("the DM's propose and edit dialog", () => {
     await expect(booked()).toHaveCount(0);
   });
 });
+
+test.describe("poll dates", () => {
+  const P1_DISCORD = "400000000000000002";
+  let dana: Page, pollId: string;
+  const local = (id: string, plusHours = 0) =>
+    sql(`SELECT to_char(("startsAt" + interval '${plusHours} hours') AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Oslo', 'YYYY-MM-DD"T"HH24:MI') FROM "SessionProposal" WHERE id = '${id}'`);
+  const booked = (page: Page) => page.getByRole("status").filter({ hasText: "You're already booked then" });
+
+  test.beforeAll(async ({ browser }) => {
+    dana = await login(browser, DM);
+    sql(`INSERT INTO "Account" (id, "userId", type, provider, "providerAccountId") VALUES ('acct_percy', '${userId(PLAYER1)}', 'oauth', 'discord', '${P1_DISCORD}')`);
+  });
+
+  test.afterAll(async () => {
+    await dana?.context().close();
+  });
+
+  test("the DM sees which dates clash while making a poll, and on the poll", async () => {
+    await go(dana, `/campaigns/${cid}/sessions`);
+    await dana.getByRole("button", { name: "Find a date" }).click();
+    await dana.getByLabel("Date option 1", { exact: true }).fill(local(s1, 1)); // an hour into Session 1, which she runs
+    await dana.getByLabel("Date option 2", { exact: true }).fill(local(s1, 24 * 3));
+    await dana.getByLabel("Date option 3", { exact: true }).fill(local(s1, 24 * 4));
+    await expect(booked(dana)).toHaveCount(1);
+    await expect(booked(dana)).toContainText("Session 1: Into the Dungeon (Curse of the Crimson Throne)");
+    await expect(booked(dana)).toContainText("which you're running as the DM.");
+
+    await dana.getByRole("button", { name: "Send poll" }).click();
+    await dana.waitForURL(/\/polls\//);
+    pollId = dana.url().split("/polls/")[1];
+    await expect(booked(dana)).toHaveCount(1);
+    await expect(booked(dana)).toContainText("Session 1: Into the Dungeon");
+  });
+
+  test("players see their own clashes on the poll, and when suggesting a date", async () => {
+    await go(percy, `/campaigns/${cid}/polls/${pollId}`);
+    await expect(booked(percy)).toHaveCount(1); // he said Yes to Session 1
+    await expect(booked(percy)).toContainText("which you said you're in for.");
+
+    await percy.locator("#poll-new-date").fill(local(s1, -1));
+    await expect(booked(percy)).toHaveCount(2);
+    await percy.locator("#poll-new-date").fill(local(s1, 24 * 5));
+    await expect(booked(percy)).toHaveCount(1);
+  });
+
+  test("the Discord voting panel marks the clashing date", async ({ request }) => {
+    const panel = (await interact(request, buttonClick(P1_DISCORD, `pollvote:${pollId}`))).json as { data: { content: string } };
+    const lines = panel.data.content.split("\n").filter((l) => l.startsWith("<t:"));
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toMatch(/: \*\*not answered\*\* · already booked: Session 1: Into the Dungeon \(Curse of the Crimson Throne\)$/);
+    expect(lines[1]).not.toContain("already booked");
+    expect(lines[2]).not.toContain("already booked");
+  });
+});

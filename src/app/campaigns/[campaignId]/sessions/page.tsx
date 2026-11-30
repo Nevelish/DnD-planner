@@ -65,7 +65,7 @@ export default async function SessionsPage({
           </Button>
           {isDM && (
             <>
-              <CreatePollDialog campaignId={campaignId} away={away} />
+              <CreatePollDialog campaignId={campaignId} away={away} booked={booked} />
               <ProposeSessionDialog campaignId={campaignId} mode="create" defaultValues={lastPlace} away={away} booked={booked} />
             </>
           )}

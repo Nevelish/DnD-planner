@@ -93,12 +93,15 @@ export async function clashesForPage(userId: string, sessionId: string, prefs: D
  * they pick it (the DM's propose and edit dialog). */
 export type BookedSession = ClashView & { startsAt: string; endsAt: string };
 
+/** An upcoming session someone is booked for, with when it ends. */
+type Booked = Omit<Clash, "startsAt"> & { startsAt: Date; endsAt: Date };
+
 /**
  * Every upcoming session someone is booked for (said Yes or Maybe, or runs
- * as DM), in any of their campaigns, so the propose dialog can warn about
- * an overlap as the DM picks a time. Only ever sent to that person.
+ * as DM), in any of their campaigns, to check times against while they pick
+ * or vote on one. Only ever shown to that person.
  */
-export async function bookedSessionsOf(userId: string, prefs: DateTimePrefs): Promise<BookedSession[]> {
+async function bookedSessions(userId: string): Promise<Booked[]> {
   const sessions = await prisma.sessionProposal.findMany({
     where: {
       status: { in: ["PROPOSED", "CONFIRMED"] },
@@ -124,12 +127,47 @@ export async function bookedSessionsOf(userId: string, prefs: DateTimePrefs): Pr
     .filter((s) => endOf(s).getTime() > Date.now())
     .map((s) => ({
       id: s.id,
-      href: `/campaigns/${s.campaignId}/sessions/${s.id}`,
-      title: s.title || "a session",
+      campaignId: s.campaignId,
       campaignName: s.campaign.name,
-      when: formatSessionDateTimeForUser(s.startsAt, prefs),
-      reason: clashReason[s.campaign.members[0]?.role === "DM" ? "DM" : s.rsvps[0]?.status === "MAYBE" ? "MAYBE" : "YES"],
-      startsAt: s.startsAt.toISOString(),
-      endsAt: endOf(s).toISOString(),
+      title: s.title,
+      startsAt: s.startsAt,
+      endsAt: endOf(s),
+      as: s.campaign.members[0]?.role === "DM" ? "DM" : s.rsvps[0]?.status === "MAYBE" ? "MAYBE" : "YES",
     }));
+}
+
+const toView = (b: Booked, prefs: DateTimePrefs): ClashView => ({
+  id: b.id,
+  href: `/campaigns/${b.campaignId}/sessions/${b.id}`,
+  title: b.title || "a session",
+  campaignName: b.campaignName,
+  when: formatSessionDateTimeForUser(b.startsAt, prefs),
+  reason: clashReason[b.as],
+});
+
+/** For the DM's propose and edit dialog, which checks as they type. */
+export async function bookedSessionsOf(userId: string, prefs: DateTimePrefs): Promise<BookedSession[]> {
+  return (await bookedSessions(userId)).map((b) => ({
+    ...toView(b, prefs),
+    startsAt: b.startsAt.toISOString(),
+    endsAt: b.endsAt.toISOString(),
+  }));
+}
+
+/**
+ * For each of a poll's dates (id → start), the sessions someone is booked
+ * for that a session of `durationMinutes` then would overlap.
+ */
+export async function pollDateClashes(
+  userId: string,
+  dates: { id: string; startsAt: Date }[],
+  durationMinutes: number,
+): Promise<Map<string, Booked[]>> {
+  const booked = await bookedSessions(userId);
+  return new Map(
+    dates.map((d) => {
+      const end = d.startsAt.getTime() + durationMinutes * 60_000;
+      return [d.id, booked.filter((b) => b.startsAt.getTime() < end && b.endsAt.getTime() > d.startsAt.getTime())];
+    }),
+  );
 }

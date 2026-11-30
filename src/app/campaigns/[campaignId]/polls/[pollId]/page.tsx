@@ -23,6 +23,8 @@ import { RemovePollDateButton } from "@/components/polls/remove-poll-date-button
 import { MAX_POLL_OPTIONS } from "@/lib/validations/poll";
 import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayName, awayOn } from "@/lib/awayDays";
+import { bookedSessionsOf } from "@/lib/doubleBooking";
+import { BookedWarning, overlapping } from "@/components/sessions/booked-warning";
 
 const statusBadge = {
   OPEN: { label: "Voting open", variant: "secondary" },
@@ -66,6 +68,9 @@ export default async function DatePollPage({
     loadCampaignAway(campaignId),
   ]);
   if (!poll) notFound();
+  const isOpen = poll.status === "OPEN";
+  // Sessions this person is already booked for, to flag dates that clash. Only theirs.
+  const booked = isOpen ? await bookedSessionsOf(userId, prefs) : [];
 
   const playerIds = players.map((p) => p.id);
   const nameOf = new Map(players.map((p) => [p.id, p.user.name ?? p.user.email ?? "Unknown"]));
@@ -86,13 +91,17 @@ export default async function DatePollPage({
       away: awayUnanswered,
       label: formatSessionDateTimeForUser(o.startsAt, prefs),
       isPast: isPast(o.startsAt),
+      clashes: overlapping(
+        booked,
+        o.startsAt.toISOString(),
+        new Date(o.startsAt.getTime() + poll.durationMinutes * 60_000).toISOString(),
+      ),
     };
   });
   const bestId = poll.status === "OPEN" ? bestOptionId(options) : null;
   const votedCount = players.filter((p) =>
     poll.options.some((o) => o.votes.some((v) => v.memberId === p.id)),
   ).length;
-  const isOpen = poll.status === "OPEN";
   const hours = poll.durationMinutes / 60;
 
   return (
@@ -169,6 +178,7 @@ export default async function DatePollPage({
                         : (option.addedBy.name ?? option.addedBy.email)}
                     </p>
                   )}
+                  {isOpen && !option.isPast && <BookedWarning clashes={option.clashes} compact />}
                   <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                     {ANSWER_GROUPS.filter((g) => option.tally[g.key].length > 0).map((g) => (
                       <div key={g.key} className="flex gap-1">
@@ -211,7 +221,13 @@ export default async function DatePollPage({
         </ul>
 
         {isOpen && options.length < MAX_POLL_OPTIONS && (
-          <AddPollDateForm campaignId={campaignId} pollId={poll.id} isDM={isDM} />
+          <AddPollDateForm
+            campaignId={campaignId}
+            pollId={poll.id}
+            isDM={isDM}
+            durationMinutes={poll.durationMinutes}
+            booked={booked}
+          />
         )}
 
         {isOpen && isDM && (
