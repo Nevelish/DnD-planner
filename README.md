@@ -1,4 +1,4 @@
-![DnD Planner](.github/banner.svg)
+![DnD Planner](.github/banner.webp)
 
 # DnD Planner
 
