@@ -11,6 +11,7 @@ import { createNotification } from "@/lib/notifications";
 import { postToDiscordWebhook } from "@/lib/discordWebhook";
 import { UserError } from "@/lib/userError";
 import { addPlayerToCampaign, recordRemoval } from "@/lib/membership";
+import { takeCampaignRoles } from "@/lib/discord/roles";
 
 export async function createCampaign(formData: FormData) {
   const userId = await requireUserId();
@@ -115,6 +116,7 @@ export async function leaveCampaign(campaignId: string) {
   }
 
   await prisma.campaignMember.delete({ where: { id: membership.id } });
+  void takeCampaignRoles(userId, [campaignId]);
 
   const user = await prisma.user.findUniqueOrThrow({
     where: { id: userId },
@@ -147,6 +149,7 @@ export async function removeMember(campaignId: string, memberId: string) {
   if (!member) throw new UserError("They're not in this campaign any more.");
   await prisma.campaignMember.delete({ where: { id: memberId } });
   await recordRemoval(campaignId, member.userId);
+  void takeCampaignRoles(member.userId, [campaignId]);
   revalidatePath(`/campaigns/${campaignId}/members`);
 }
 

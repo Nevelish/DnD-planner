@@ -10,8 +10,9 @@ import { DiscordRoleForm } from "@/components/campaigns/discord-role-form";
 import { discordApi, discordBotConfig } from "@/lib/discord/api";
 import { linkedDiscordId } from "@/lib/discord/accounts";
 
-// Read Messages, Send Messages, Embed Links, Read Message History.
-const BOT_PERMISSIONS = 1024 + 2048 + 16384 + 65536;
+// Read Messages, Send Messages, Embed Links, Read Message History, and
+// Manage Roles (to give players the campaign's role, if the DM wants that).
+const BOT_PERMISSIONS = 1024 + 2048 + 16384 + 65536 + 268435456;
 
 export default async function CampaignSettingsPage({
   params,
@@ -112,6 +113,7 @@ export default async function CampaignSettingsPage({
             roleId={campaign.discordRoleId}
             roleName={campaign.discordRoleName}
             botConnected={botConnected}
+            assignRole={campaign.discordAssignRole}
           />
         </CardContent>
       </Card>

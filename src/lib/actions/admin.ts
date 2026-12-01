@@ -12,6 +12,7 @@ import {
   publicUrlSchema,
 } from "@/lib/validations/admin";
 import { UserError } from "@/lib/userError";
+import { linkedDiscordIdOf, takeCampaignRoles } from "@/lib/discord/roles";
 
 export type ActionResult = { error?: string; success?: boolean };
 
@@ -82,6 +83,11 @@ export async function deleteUser(userId: string) {
     throw new UserError("You can't delete your own account.");
   }
 
+  // Their Discord roles from campaigns go too; looked up before the account is.
+  const [memberships, discordId] = await Promise.all([
+    prisma.campaignMember.findMany({ where: { userId }, select: { campaignId: true } }),
+    linkedDiscordIdOf(userId),
+  ]);
   try {
     await prisma.user.delete({ where: { id: userId } });
   } catch (e) {
@@ -92,6 +98,7 @@ export async function deleteUser(userId: string) {
     }
     throw e;
   }
+  void takeCampaignRoles(userId, memberships.map((m) => m.campaignId), discordId);
 
   revalidatePath("/admin/users");
 }

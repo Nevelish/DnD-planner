@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { setDiscordRole } from "@/lib/actions/discord";
+import { setDiscordAssignRole, setDiscordRole } from "@/lib/actions/discord";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,13 +18,16 @@ export function DiscordRoleForm({
   roleId,
   roleName,
   botConnected,
+  assignRole,
 }: {
   campaignId: string;
   roleId: string | null;
   roleName: string | null;
   botConnected: boolean;
+  assignRole: boolean;
 }) {
   const [value, setValue] = useState(roleId ?? "");
+  const [assignOn, setAssignOn] = useState(assignRole);
   const [isPending, startTransition] = useTransition();
 
   function save(next: string | null) {
@@ -85,6 +88,38 @@ export function DiscordRoleForm({
           )}
         </div>
       </form>
+      {roleId && botConnected && (
+        <label className="mt-2 flex items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-1 size-4 accent-primary"
+            checked={assignOn}
+            disabled={isPending}
+            onChange={(e) => {
+              const enabled = e.target.checked;
+              setAssignOn(enabled);
+              startTransition(async () => {
+                try {
+                  await setDiscordAssignRole(campaignId, enabled);
+                  toast.success(enabled ? "Players who join from Discord will get the role." : "The bot won't hand out the role.");
+                } catch (err) {
+                  setAssignOn(!enabled);
+                  toast.error(errorMessage(err));
+                }
+              });
+            }}
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="font-medium">Give this role to players who join from Discord</span>
+            <span className="text-muted-foreground">
+              When someone joins the campaign from the channel (with an RSVP or Vote button, or the bot&apos;s join
+              link), the bot gives them the role, and takes it back if they leave or you remove them. The bot needs
+              the Manage Roles permission (open the bot&apos;s invite link above again to give it that), and its
+              own role has to be above this one in Server Settings → Roles.
+            </span>
+          </span>
+        </label>
+      )}
     </div>
   );
 }
