@@ -47,22 +47,23 @@ async function postViaBot(input: {
   embed: DiscordEmbed;
   content?: string;
   mentionDiscordIds: string[];
+  mentionRoleIds: string[];
 }) {
-  const { type, channelId, sessionId, pollId, embed, content, mentionDiscordIds } = input;
+  const { type, channelId, sessionId, pollId, embed, content, mentionDiscordIds, mentionRoleIds } = input;
   if (pollId && type === "DATE_POLL_OPENED") {
     // A new poll gets a post with a Vote button; news about one that's
     // already posted (a date was added) is a reply to it.
-    if (await replyToPollMessage({ channelId, pollId, embed, content, mentionDiscordIds })) return;
-    await postPollMessage({ channelId, pollId, embed, content, mentionDiscordIds });
+    if (await replyToPollMessage({ channelId, pollId, embed, content, mentionDiscordIds, mentionRoleIds })) return;
+    await postPollMessage({ channelId, pollId, embed, content, mentionDiscordIds, mentionRoleIds });
     return;
   }
   if (sessionId && REPLY_TYPES.includes(type)) {
-    if (await replyToSessionMessage({ channelId, sessionId, embed, content, mentionDiscordIds })) return;
+    if (await replyToSessionMessage({ channelId, sessionId, embed, content, mentionDiscordIds, mentionRoleIds })) return;
   }
   if (sessionId && RSVP_BUTTON_TYPES.includes(type)) {
-    await postSessionMessage({ channelId, sessionId, embed, content, mentionDiscordIds });
+    await postSessionMessage({ channelId, sessionId, embed, content, mentionDiscordIds, mentionRoleIds });
   } else {
-    await postChannelMessage({ channelId, embed, content, mentionDiscordIds });
+    await postChannelMessage({ channelId, embed, content, mentionDiscordIds, mentionRoleIds });
   }
 }
 
@@ -117,7 +118,13 @@ async function notifyDiscord(
 
   const campaign = await prisma.campaign.findUnique({
     where: { id: campaignId },
-    select: { name: true, discordWebhookUrl: true, discordWebhookEvents: true, discordChannelId: true },
+    select: {
+      name: true,
+      discordWebhookUrl: true,
+      discordWebhookEvents: true,
+      discordChannelId: true,
+      discordRoleId: true,
+    },
   });
   if (!campaign) return;
 
@@ -133,7 +140,13 @@ async function notifyDiscord(
   if (!campaign.discordWebhookEvents.includes(input.type)) return;
 
   let mentionDiscordIds: string[] = [];
-  if (MENTION_EVENT_TYPES.includes(input.type)) {
+  let mentionRoleIds: string[] = [];
+  if (MENTION_EVENT_TYPES.includes(input.type) && campaign.discordRoleId && !input.mentionUserIds) {
+    // News for the whole group @mentions the campaign's Discord role, if the
+    // DM picked one, rather than each player. Anything aimed at particular
+    // people (a reminder, a nudge) still mentions just them.
+    mentionRoleIds = [campaign.discordRoleId];
+  } else if (MENTION_EVENT_TYPES.includes(input.type)) {
     const members = await prisma.campaignMember.findMany({
       where: {
         campaignId,
@@ -151,7 +164,8 @@ async function notifyDiscord(
     });
     mentionDiscordIds = members.map((m) => m.user.discordUserId!);
   }
-  const content = mentionDiscordIds.map((id) => `<@${id}>`).join(" ") || undefined;
+  const content =
+    [...mentionRoleIds.map((id) => `<@&${id}>`), ...mentionDiscordIds.map((id) => `<@${id}>`)].join(" ") || undefined;
 
   const origin = await getRequestOrigin();
   const url = input.link ? `${origin}${input.link}` : undefined;
@@ -176,6 +190,7 @@ async function notifyDiscord(
       embed,
       content,
       mentionDiscordIds,
+      mentionRoleIds,
     });
     return;
   }

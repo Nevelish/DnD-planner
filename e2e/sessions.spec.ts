@@ -54,6 +54,10 @@ test("played sessions are marked completed, and stay visible", async () => {
     .toBe("in_progress=CONFIRMED,past_confirmed=COMPLETED,past_proposed=COMPLETED");
 
   await go(dm, "/calendar");
+  // Early in a month, the played sessions are in last month: go back to it.
+  const playedMonth = sql(`SELECT to_char("startsAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Oslo', 'YYYY-MM') FROM "SessionProposal" WHERE id = 'past_confirmed'`);
+  const thisMonth = sql(`SELECT to_char(now() AT TIME ZONE 'Europe/Oslo', 'YYYY-MM')`);
+  if (playedMonth !== thisMonth) await dm.getByRole("button", { name: "Back" }).click();
   await expect.poll(() => dm.locator(".rbc-event-completed").count()).toBeGreaterThanOrEqual(1);
 
   sql(`UPDATE "User" SET "calendarToken" = 'e2e-calendar-token' WHERE email = '${DM}'`);

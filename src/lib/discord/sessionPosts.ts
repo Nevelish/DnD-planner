@@ -125,6 +125,8 @@ export async function postSessionMessage(input: {
   embed: DiscordEmbed;
   content?: string;
   mentionDiscordIds?: string[];
+  /** Discord roles to @mention, e.g. the campaign's players role. */
+  mentionRoleIds?: string[];
 }) {
   const card = await sessionCard(input.sessionId, input.embed);
   if (!card) return;
@@ -132,7 +134,7 @@ export async function postSessionMessage(input: {
     content: input.content || undefined,
     embeds: [card.embed],
     components: card.open ? rsvpButtons(input.sessionId, input.embed.url) : [],
-    allowed_mentions: { parse: [], users: input.mentionDiscordIds ?? [] },
+    allowed_mentions: { parse: [], users: input.mentionDiscordIds ?? [], roles: input.mentionRoleIds ?? [] },
   });
   if (!message?.id) return;
   await prisma.discordSessionMessage.create({
@@ -151,11 +153,13 @@ export async function postChannelMessage(input: {
   embed: DiscordEmbed;
   content?: string;
   mentionDiscordIds?: string[];
+  /** Discord roles to @mention, e.g. the campaign's players role. */
+  mentionRoleIds?: string[];
 }) {
   return discordApi<DiscordMessage>("POST", `/channels/${input.channelId}/messages`, {
     content: input.content || undefined,
     embeds: [input.embed],
-    allowed_mentions: { parse: [], users: input.mentionDiscordIds ?? [] },
+    allowed_mentions: { parse: [], users: input.mentionDiscordIds ?? [], roles: input.mentionRoleIds ?? [] },
   });
 }
 
@@ -190,6 +194,8 @@ export async function replyToSessionMessage(input: {
   embed: DiscordEmbed;
   content?: string;
   mentionDiscordIds?: string[];
+  /** Discord roles to @mention, e.g. the campaign's players role. */
+  mentionRoleIds?: string[];
 }) {
   const original = await prisma.discordSessionMessage.findFirst({
     where: { sessionProposalId: input.sessionId, channelId: input.channelId },
@@ -200,7 +206,7 @@ export async function replyToSessionMessage(input: {
     content: input.content || undefined,
     embeds: [input.embed],
     message_reference: { message_id: original.messageId, channel_id: input.channelId, fail_if_not_exists: false },
-    allowed_mentions: { parse: [], users: input.mentionDiscordIds ?? [], replied_user: false },
+    allowed_mentions: { parse: [], users: input.mentionDiscordIds ?? [], roles: input.mentionRoleIds ?? [], replied_user: false },
   });
   return true;
 }

@@ -55,3 +55,21 @@ export async function setDiscordAutoJoin(campaignId: string, enabled: boolean) {
   await prisma.campaign.update({ where: { id: campaignId }, data: { discordAutoJoin: enabled } });
   revalidatePath(`/campaigns/${campaignId}/settings`);
 }
+
+/** The Discord role to @mention for announcements to the whole group, by
+ * its id (Developer Mode → right-click the role → Copy Role ID), or null to
+ * mention each player again. Picking it with /planner role also saves its name. */
+export async function setDiscordRole(campaignId: string, roleId: string | null) {
+  await requireDM(campaignId);
+  const id = roleId?.trim().replace(/^<@&(\d+)>$/, "$1") || null;
+  if (id !== null && !/^\d{15,25}$/.test(id)) {
+    throw new UserError("That doesn't look like a role ID. It's a long number, like 123456789012345678.");
+  }
+  const current = await prisma.campaign.findUniqueOrThrow({ where: { id: campaignId }, select: { discordRoleId: true } });
+  await prisma.campaign.update({
+    where: { id: campaignId },
+    // Keep the name /planner role saved if it's the same role.
+    data: id === current.discordRoleId ? {} : { discordRoleId: id, discordRoleName: null },
+  });
+  revalidatePath(`/campaigns/${campaignId}/settings`);
+}
