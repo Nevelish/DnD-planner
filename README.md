@@ -86,6 +86,11 @@ import, and in-app notifications.
   with their Discord account; or the DM can let anyone in the channel join
   just by answering (their account takes their Discord name and picture).
   See [Discord bot](#discord-bot) below to set it up.
+- **Campaign search**: a search box on every campaign page looks through
+  your notebook (the DM's includes session prep), the party notebook, recaps,
+  sessions and characters, with the matching words highlighted. It only
+  finds what you can already see: never another player's private notebook,
+  and for players, never the DM's notebook, prep or draft sessions.
 - **Notification settings**: each person picks which events show up in
   their bell and which ones @mention them on Discord (e.g. keep reminders,
   skip every RSVP change). Everything is on until you switch it off.
