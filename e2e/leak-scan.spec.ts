@@ -28,7 +28,7 @@ test("no page sends anyone's secrets to the browser", async ({ browser }) => {
   const sessions = sql(`SELECT id FROM "SessionProposal"`).split("\n");
   const paths = [
     "/dashboard", "/calendar", "/account", "/campaigns", "/notifications", "/admin", "/admin/users", "/admin/settings",
-    ...["", "/sessions", "/roster", "/notes", "/notes/party", "/safety", "/members", "/settings", "/log"].map((p) => `/campaigns/${cid}${p}`),
+    ...["", "/sessions", "/roster", "/notes", "/notes/party", "/safety", "/members", "/settings", "/log", "/search?q=a"].map((p) => `/campaigns/${cid}${p}`),
     ...sessions.map((s) => `/campaigns/${cid}/sessions/${s}`),
     `/campaigns/${cid}/polls/scanpoll`,
   ];

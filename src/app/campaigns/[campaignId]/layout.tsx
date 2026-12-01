@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { requireMembershipForPage } from "@/lib/permissions";
 import { Badge } from "@/components/ui/badge";
 import { TabNav } from "@/components/layout/tab-nav";
+import { CampaignSearchBox } from "@/components/campaigns/campaign-search-box";
 
 export default async function CampaignLayout({
   children,
@@ -37,11 +39,14 @@ export default async function CampaignLayout({
 
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-      <div className="mb-4 flex items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-2xl font-semibold tracking-tight">{campaign.name}</h1>
         <Badge variant={isDM ? "default" : "secondary"}>
           {isDM ? "DM" : "Player"}
         </Badge>
+        <Suspense>
+          <CampaignSearchBox campaignId={campaignId} className="w-full sm:ml-auto sm:w-64" />
+        </Suspense>
       </div>
       <TabNav tabs={tabs} />
       {children}
