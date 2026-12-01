@@ -122,7 +122,7 @@ export async function startFakeDiscord() {
       if (req.method === "POST" && path.endsWith("/messages")) {
         res.end(JSON.stringify({ id: String(++messageId), channel_id: channel }));
       } else if (req.method === "GET" && channel) {
-        res.end(JSON.stringify({ id: channel, name: "game-night" }));
+        res.end(JSON.stringify({ id: channel, name: "game-night", guild_id: GUILD }));
       } else {
         res.end("{}");
       }

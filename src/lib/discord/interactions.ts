@@ -7,6 +7,7 @@ import { addPlayerToCampaign, isRemovedFromCampaign } from "@/lib/membership";
 import { recordRsvp, rsvpNeedsReason, type RsvpAnswer } from "@/lib/rsvp";
 import { UserError } from "@/lib/userError";
 import { createJoinToken, type JoinTarget } from "@/lib/discord/joinLink";
+import { giveCampaignRole } from "@/lib/discord/roles";
 import {
   pollMessage,
   pollVoteButtonId,
@@ -219,6 +220,7 @@ async function connectClick(interaction: Interaction, campaignId: string) {
     where: { id: campaign.id },
     data: {
       discordChannelId: interaction.channel_id,
+      discordGuildId: interaction.guild_id ?? null,
       // Moving to another channel keeps whatever the DM has chosen since.
       ...(firstConnect
         ? { discordWebhookEvents: campaign.discordWebhookEvents.filter((t) => !QUIET_WITH_BOT.includes(t)) }
@@ -306,7 +308,9 @@ async function memberForClick(
     };
   }
   user ??= await createUserFromDiscord(discordUser, interaction.member?.nick);
-  return { membership: await addPlayerToCampaign(campaign.id, user.id), welcome: true };
+  const joined = await addPlayerToCampaign(campaign.id, user.id);
+  void giveCampaignRole(campaign.id, discordUser.id);
+  return { membership: joined, welcome: true };
 }
 
 // ---------- RSVP buttons ----------
@@ -897,7 +901,7 @@ async function roleCommand(interaction: Interaction) {
   const role = interaction.data?.resolved?.roles?.[roleId];
   await prisma.campaign.update({
     where: { id: campaign.id },
-    data: { discordRoleId: roleId, discordRoleName: role?.name ?? null },
+    data: { discordRoleId: roleId, discordRoleName: role?.name ?? null, discordGuildId: interaction.guild_id ?? undefined },
   });
   const lines = [
     `Announcements for **${campaign.name}** (a new session, a change of time or place, a cancellation, a new date poll) ` +

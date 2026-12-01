@@ -137,6 +137,8 @@ model Campaign {
   discordAutoJoin      Boolean            @default(false) // an RSVP button click from someone without an account creates one and adds them as a player
   discordRoleId        String? // a Discord role to @mention for announcements to the whole group, instead of each player
   discordRoleName      String? // that role's name when picked with /planner role, for showing in settings
+  discordAssignRole    Boolean            @default(false) // the bot gives that role to players who join from Discord, and takes it back when they leave
+  discordGuildId       String? // the Discord server the channel and role are in (needed to give out the role)
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 

@@ -8,6 +8,7 @@ import { addPlayerToCampaign } from "@/lib/membership";
 import { recordRsvp, rsvpNeedsReason } from "@/lib/rsvp";
 import { readJoinToken } from "@/lib/discord/joinLink";
 import { linkedDiscordId } from "@/lib/discord/accounts";
+import { giveCampaignRole } from "@/lib/discord/roles";
 import { UserError } from "@/lib/userError";
 
 /**
@@ -25,6 +26,7 @@ export async function joinFromDiscord(token: string) {
   }
 
   const membership = await addPlayerToCampaign(data.campaignId, userId);
+  if (membership.role === "PLAYER") void giveCampaignRole(data.campaignId, data.discordId);
   revalidatePath(`/campaigns/${data.campaignId}`);
   // From a poll's Vote button: they vote on the poll's page.
   if (data.pollId !== undefined) {
@@ -71,5 +73,13 @@ export async function setDiscordRole(campaignId: string, roleId: string | null) 
     // Keep the name /planner role saved if it's the same role.
     data: id === current.discordRoleId ? {} : { discordRoleId: id, discordRoleName: null },
   });
+  revalidatePath(`/campaigns/${campaignId}/settings`);
+}
+
+/** Whether the bot gives the campaign's role to players who join from
+ * Discord, and takes it back when they leave or are removed. */
+export async function setDiscordAssignRole(campaignId: string, enabled: boolean) {
+  await requireDM(campaignId);
+  await prisma.campaign.update({ where: { id: campaignId }, data: { discordAssignRole: enabled } });
   revalidatePath(`/campaigns/${campaignId}/settings`);
 }

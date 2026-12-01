@@ -339,7 +339,7 @@ Commands, in a connected channel:
 | `/away list` | anyone with a linked account | Your upcoming away dates, privately, with a list to remove them from. |
 | `/planner nudge` | the DM | Posts a reminder that @mentions only the players who haven't answered the next session (leaving out anyone away that day) or haven't voted in the open poll, with buttons to answer right there. |
 | `/planner connect` | the DM | Connects a campaign to the channel (see above). |
-| `/planner role @Players` | the DM | Announcements to the whole group (new session, change of time or place, cancellation, new date poll) @mention that role instead of each player. Reminders and nudges still mention just the people they're for. Run it without a role to go back. The role must allow anyone to @mention it (Server Settings → Roles). |
+| `/planner role @Players` | the DM | Announcements to the whole group (new session, change of time or place, cancellation, new date poll) @mention that role instead of each player. Reminders and nudges still mention just the people they're for. Run it without a role to go back. The role must allow anyone to @mention it (Server Settings → Roles). In the campaign's settings, the DM can also have the bot **give the role to players who join from Discord** (by answering in the channel or through the bot's join link) and take it back when they leave or are removed. That needs the bot to have Manage Roles, with its own role above this one in Server Settings → Roles. |
 
 New commands show up in Discord after the app restarts with the update.
 
