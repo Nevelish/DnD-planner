@@ -42,6 +42,8 @@ export type Interaction = {
     custom_id?: string;
     values?: string[]; // what was picked in a dropdown
     components?: ModalRow[];
+    /** Details of roles (and users, channels) picked in command options. */
+    resolved?: { roles?: Record<string, { id: string; name: string; mentionable?: boolean; managed?: boolean }> };
   };
 };
 
@@ -132,6 +134,7 @@ export async function handleInteraction(interaction: Interaction): Promise<unkno
         const sub = interaction.data?.options?.[0]?.name;
         if (sub === "connect") return await connectCommand(interaction);
         if (sub === "nudge") return await nudgeCommand(interaction);
+        if (sub === "role") return await roleCommand(interaction);
       }
     }
     if (interaction.type === InteractionType.COMPONENT) {
@@ -863,4 +866,49 @@ async function awayRemoveChange(interaction: Interaction) {
   const removed = await deleteAwayPeriods(who.userId, interaction.data?.values ?? []);
   const panel = await awayListPanel(who.userId, removed ? `Removed ${removed === 1 ? "those dates" : `${removed} away periods`}.` : undefined);
   return { type: Callback.UPDATE_MESSAGE, data: { content: panel.content, components: panel.components } };
+}
+
+// ---------- /planner role ----------
+
+/**
+ * /planner role (DM only): a Discord role to @mention for news for the whole
+ * group (a new session, a move, a cancellation, a new date poll) instead of
+ * each player. Without a role, goes back to mentioning each player.
+ */
+async function roleCommand(interaction: Interaction) {
+  const campaign = await campaignForChannel(interaction);
+  if (!campaign) return privately(NOT_CONNECTED);
+  const user = await plannerUserFor(discordUserOf(interaction).id);
+  const dm =
+    user && !user.disabled
+      ? await prisma.campaignMember.findFirst({ where: { campaignId: campaign.id, userId: user.id, role: "DM" } })
+      : null;
+  if (!dm) return privately("Only the campaign's DM can choose who gets @mentioned.");
+
+  const roleId = interaction.data?.options?.[0]?.options?.find((o) => o.name === "role")?.value;
+  if (typeof roleId !== "string") {
+    await prisma.campaign.update({ where: { id: campaign.id }, data: { discordRoleId: null, discordRoleName: null } });
+    return privately(`Announcements for **${campaign.name}** will @mention each player again.`);
+  }
+  if (roleId === interaction.guild_id) {
+    return privately("Pick a role, not @everyone. Make one for your players if you don't have one yet.");
+  }
+
+  const role = interaction.data?.resolved?.roles?.[roleId];
+  await prisma.campaign.update({
+    where: { id: campaign.id },
+    data: { discordRoleId: roleId, discordRoleName: role?.name ?? null },
+  });
+  const lines = [
+    `Announcements for **${campaign.name}** (a new session, a change of time or place, a cancellation, a new date poll) ` +
+      `will now @mention <@&${roleId}> instead of each player. Reminders and \`/planner nudge\` still mention just the people they're for.`,
+  ];
+  if (role && !role.mentionable) {
+    lines.push(
+      "",
+      `**Heads-up:** <@&${roleId}> isn't set to be mentionable, so the ping only works if I have the **Mention @everyone, ` +
+        "@here and All Roles** permission. Otherwise turn on **Allow anyone to @mention this role** in Server Settings → Roles.",
+    );
+  }
+  return privately(lines.join("\n"));
 }

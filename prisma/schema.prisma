@@ -135,6 +135,8 @@ model Campaign {
   discordWebhookEvents NotificationType[] @default([SESSION_PROPOSED, SESSION_RESCHEDULED, SESSION_CONFIRMED, SESSION_CANCELLED, SESSION_REMINDER, DATE_POLL_OPENED, RECAP_POSTED, RSVP_CHANGED, MEMBER_JOINED, MEMBER_LEFT, RECURRING_DRAFT_READY, PAGE_REVEALED]) // which event types actually post to discordWebhookUrl
   discordChannelId     String? // channel the Discord bot posts to, with RSVP buttons (set with /planner connect); takes over from the webhook
   discordAutoJoin      Boolean            @default(false) // an RSVP button click from someone without an account creates one and adds them as a player
+  discordRoleId        String? // a Discord role to @mention for announcements to the whole group, instead of each player
+  discordRoleName      String? // that role's name when picked with /planner role, for showing in settings
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 

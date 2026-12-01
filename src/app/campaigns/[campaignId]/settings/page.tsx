@@ -6,6 +6,7 @@ import { DeleteCampaignButton } from "@/components/campaigns/delete-campaign-but
 import { DiscordWebhookForm } from "@/components/campaigns/discord-webhook-form";
 import { RecurringRuleForm } from "@/components/sessions/recurring-rule-form";
 import { DiscordBotCard } from "@/components/campaigns/discord-bot-card";
+import { DiscordRoleForm } from "@/components/campaigns/discord-role-form";
 import { discordApi, discordBotConfig } from "@/lib/discord/api";
 import { linkedDiscordId } from "@/lib/discord/accounts";
 
@@ -97,6 +98,20 @@ export default async function CampaignSettingsPage({
             campaignId={campaignId}
             discordWebhookUrl={campaign.discordWebhookUrl}
             discordWebhookEvents={campaign.discordWebhookEvents}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Discord mentions</CardTitle>
+        </CardHeader>
+        <CardContent className="pb-6">
+          <DiscordRoleForm
+            campaignId={campaignId}
+            roleId={campaign.discordRoleId}
+            roleName={campaign.discordRoleName}
+            botConnected={botConnected}
           />
         </CardContent>
       </Card>
