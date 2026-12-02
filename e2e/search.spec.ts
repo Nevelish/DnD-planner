@@ -26,7 +26,8 @@ test.beforeAll(async ({ browser }) => {
        ${page("dm_prep", "DM", null, "Session prep", "Prep: a lich ambush at the gate.", `'${s1}'`)},
        ${page("percy_theory", "PERSONAL", userId(PLAYER1), "My theory", "I think the lich is the innkeeper.")},
        ${page("rin_diary", "PERSONAL", userId(PLAYER2), "Diary", "The lich stole my dagger.")},
-       ${page("party_town", "PARTY", null, "Emberfall", "The party heard rumours of a lich in Emberfall.")}`);
+       ${page("party_town", "PARTY", null, "Emberfall", "The party heard rumours of a lich in Emberfall.")},
+       ${page("party_elf", "PARTY", null, "Ærendil", "The elf Ærendil runs the Mötley Tavern by the docks.")}`);
   sql(`INSERT INTO "SessionProposal" (id, "campaignId", "proposedById", title, "startsAt", status, recap, description, "updatedAt") VALUES
        ('played', '${cid}', '${dmId}', 'Session 0: The Docks', now() - interval '10 days', 'COMPLETED', '## At the docks\n\nWe fought the **lich''s** servants.', NULL, now()),
        ('draft', '${cid}', '${dmId}', 'Lich hunt', now() + interval '30 days', 'DRAFT', NULL, NULL, now())`);
@@ -93,4 +94,49 @@ test("the search box in the campaign header, and results that open the right pag
   await group(percy, "Notebook pages").getByRole("link", { name: /Emberfall/ }).click();
   await percy.waitForURL(new RegExp(`/notes/party\\?page=party_town`));
   await expect(percy.getByText("The party heard rumours of a lich in Emberfall.")).toBeVisible();
+});
+
+test.describe("forgiving search", () => {
+  test("typos, other word forms and accents still find things", async () => {
+    await go(percy, `/campaigns/${cid}/search?q=embrfall`); // a letter missing
+    expect(await titles(percy, "Notebook pages")).toEqual(["Emberfall"]);
+    await expect(group(percy, "Notebook pages").locator("mark")).toHaveText("Emberfall");
+
+    await go(percy, `/campaigns/${cid}/search?q=rumor`); // US spelling of "rumours"
+    expect(await titles(percy, "Notebook pages")).toEqual(["Emberfall"]);
+    await expect(group(percy, "Notebook pages").locator("mark")).toHaveText("rumours");
+
+    await go(percy, `/campaigns/${cid}/search?q=innkeepers`); // plural
+    expect(await titles(percy, "Notebook pages")).toEqual(["My theory"]);
+
+    await go(percy, `/campaigns/${cid}/search?q=${encodeURIComponent("aerendil motley")}`); // without accents
+    expect(await titles(percy, "Notebook pages")).toEqual(["Ærendil"]);
+    await expect(group(percy, "Notebook pages").locator("mark")).toHaveText("Ærendil");
+  });
+
+  test("but not words that only look a bit alike, and short words are matched as typed", async () => {
+    await go(percy, `/campaigns/${cid}/search?q=cavern`); // the text says "Tavern"
+    await expect(percy.getByText("Nothing matches “cavern”.")).toBeVisible();
+    await go(percy, `/campaigns/${cid}/search?q=lch`);
+    await expect(percy.getByText("Nothing matches “lch”.")).toBeVisible();
+  });
+
+  test("exact matches come before close ones", async () => {
+    sql(`INSERT INTO "DmPage" (id, "campaignId", kind, "ownerId", title, content, "sessionProposalId", "updatedAt") VALUES
+         ${page("party_gossip", "PARTY", null, "Gossip", "Old rumors about the king.")}`);
+    // "rumours" is in Emberfall as typed; Gossip only has "rumors". Gossip was edited last.
+    await go(percy, `/campaigns/${cid}/search?q=rumours`);
+    expect(await titles(percy, "Notebook pages")).toEqual(["Emberfall", "Gossip"]);
+  });
+
+  test("a typo never reaches what a player can't see", async () => {
+    const html = await fetchHtml(percy, `/campaigns/${cid}/search?q=${encodeURIComponent("secrtly serrves")}`);
+    expect(html).not.toContain("secretly serves");
+    expect(html).toContain("Nothing matches");
+  });
+
+  test("the notebook's own search is forgiving too", async () => {
+    await go(percy, `/campaigns/${cid}/notes/party?q=embrfall`);
+    await expect(percy.getByText("The party heard rumours of a lich in Emberfall.")).toBeVisible();
+  });
 });
