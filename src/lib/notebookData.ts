@@ -8,6 +8,7 @@ import type {
   NotebookSelected,
 } from "@/components/notes/notebook";
 import { findUnlinkedMentions, normalizeTitle, wikiLinkTargets } from "@/lib/wikiLinks";
+import { openingOf, rankMatches, searchTerms, snippetOf } from "@/lib/fuzzySearch";
 
 type PageRow = {
   id: string;
@@ -25,15 +26,6 @@ function toNotebookPage(campaignId: string, p: PageRow, prefs: DateTimePrefs): N
     sessionHref: p.sessionProposal ? `/campaigns/${campaignId}/sessions/${p.sessionProposal.id}` : null,
     meta: p.sessionProposal?.title ? date : undefined,
   };
-}
-
-/** A line of context around the first match, for search results. */
-function snippet(content: string, q: string): string {
-  const flat = content.replace(/\s+/g, " ");
-  const at = flat.toLowerCase().indexOf(q.toLowerCase());
-  if (at < 0) return flat.slice(0, 120);
-  const start = Math.max(0, at - 50);
-  return `${start > 0 ? "…" : ""}${flat.slice(start, at + q.length + 70)}${at + q.length + 70 < flat.length ? "…" : ""}`;
 }
 
 /** Which pages make up a notebook, for whoever is looking. Mirrors
@@ -97,25 +89,24 @@ export async function loadNotebook({
   const q = rawQuery?.trim().slice(0, 100);
   let search: NotebookSearch | null = null;
   if (q) {
+    // Forgiving matching (typos, word forms, accents), over this notebook's pages only.
+    const terms = searchTerms(q);
+    const scores = await rankMatches("page", rows.map((r) => r.id), terms, 50);
     const hits = await prisma.notebookPage.findMany({
-      where: {
-        ...scope,
-        OR: [
-          { title: { contains: q, mode: "insensitive" } },
-          { content: { contains: q, mode: "insensitive" } },
-        ],
-      },
+      where: { ...scope, id: { in: [...scores.keys()] } },
       select: { ...select, content: true },
-      orderBy: { updatedAt: "desc" },
-      take: 50,
     });
+    hits.sort((a, b) => scores.get(b.id)! - scores.get(a.id)!);
     search = {
       q,
-      results: hits.map((h) => ({
-        id: h.id,
-        label: toNotebookPage(campaignId, h, prefs).label,
-        snippet: snippet(h.content, q),
-      })),
+      results: hits.map((h) => {
+        const found = snippetOf(h.content, terms) ?? openingOf(h.content);
+        return {
+          id: h.id,
+          label: toNotebookPage(campaignId, h, prefs).label,
+          snippet: found ? `${found.before}${found.match}${found.after}` : "",
+        };
+      }),
     };
   }
 

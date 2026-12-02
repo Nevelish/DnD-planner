@@ -88,7 +88,10 @@ import, and in-app notifications.
   See [Discord bot](#discord-bot) below to set it up.
 - **Campaign search**: a search box on every campaign page looks through
   your notebook (the DM's includes session prep), the party notebook, recaps,
-  sessions and characters, with the matching words highlighted. It only
+  sessions and characters, with the matching words highlighted. It's
+  forgiving: typos ("Embrfall"), other word forms ("goblins", "rumor" for
+  "rumours") and missing accents ("motley" for "Mötley") still match, with
+  exact matches first; words of three letters or fewer match as typed. It only
   finds what you can already see: never another player's private notebook,
   and for players, never the DM's notebook, prep or draft sessions.
 - **Notification settings**: each person picks which events show up in
