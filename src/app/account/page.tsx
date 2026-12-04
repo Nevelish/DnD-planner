@@ -13,6 +13,9 @@ import { DiscordIdForm } from "@/components/account/discord-id-form";
 import { ConnectDiscordButton } from "@/components/account/connect-discord-button";
 import { NotificationPrefsForm } from "@/components/account/notification-prefs-form";
 import { AvatarUploader } from "@/components/account/avatar-uploader";
+import { PushNotificationsCard } from "@/components/account/push-notifications-card";
+import { vapidKeys } from "@/lib/push";
+import { formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 
 export default async function AccountPage() {
   const userId = await requireUserId();
@@ -22,6 +25,15 @@ export default async function AccountPage() {
     select: { id: true },
   });
   const discordEnabled = !!process.env.DISCORD_CLIENT_ID;
+  const [{ publicKey }, devices, prefs] = await Promise.all([
+    vapidKeys(),
+    prisma.pushSubscription.findMany({
+      where: { userId },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, endpoint: true, label: true, createdAt: true },
+    }),
+    getDateTimePrefs(userId),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-lg flex-1 px-4 py-6">
@@ -80,6 +92,27 @@ export default async function AccountPage() {
 
         <Card>
           <CardHeader>
+            <CardTitle>Phone and browser notifications</CardTitle>
+            <CardDescription>
+              Get notified on this phone or computer, even with the planner closed. Turn it on on each device you
+              want them on.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pb-6">
+            <PushNotificationsCard
+              publicKey={publicKey}
+              devices={devices.map((d) => ({
+                id: d.id,
+                endpoint: d.endpoint,
+                label: d.label,
+                addedOn: formatDateOnlyForUser(d.createdAt, prefs),
+              }))}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
             <CardTitle>Notifications</CardTitle>
             <CardDescription>
               What you want to hear about, across all your campaigns.
@@ -89,6 +122,7 @@ export default async function AccountPage() {
             <NotificationPrefsForm
               mutedNotificationTypes={user.mutedNotificationTypes}
               mutedMentionTypes={user.mutedMentionTypes}
+              mutedPushTypes={user.mutedPushTypes}
               hasDiscordId={!!user.discordUserId}
             />
           </CardContent>

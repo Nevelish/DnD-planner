@@ -8,6 +8,6 @@ export default proxy;
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|icons/|site.webmanifest|.*\\.(?:ico|svg|png|jpg|jpeg|gif|webp|webmanifest)$).*)",
+    "/((?!api|_next/static|_next/image|icons/|site.webmanifest|sw\\.js$|.*\\.(?:ico|svg|png|jpg|jpeg|gif|webp|webmanifest)$).*)",
   ],
 };

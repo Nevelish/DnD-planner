@@ -46,6 +46,7 @@ model User {
   // default. Set in Account settings → Notifications.
   mutedNotificationTypes NotificationType[] @default([]) // no in-app notification for these
   mutedMentionTypes      NotificationType[] @default([]) // no Discord @mention for these
+  mutedPushTypes         NotificationType[] @default([RSVP_CHANGED, MEMBER_JOINED, MEMBER_LEFT]) // no phone/browser notification for these
   avatarUpdatedAt        DateTime? // set while an uploaded picture exists; doubles as its cache-busting version
   sessionVersion         Int                @default(0) // bumped on a password change/reset: sign-ins from before stop working
 
@@ -64,6 +65,7 @@ model User {
   avatar            UserAvatar?
   awayPeriods       AwayPeriod[]
   availability      WeeklyAvailability[]
+  pushSubscriptions PushSubscription[]
   notebookImages    NotebookImage[]   @relation("NotebookImages")
   uploadedImages    NotebookImage[]   @relation("NotebookImagesUploaded")
   campaignRemovals  CampaignRemoval[]
@@ -115,6 +117,8 @@ model VerificationToken {
 model AppSettings {
   id        String   @id @default("default")
   publicUrl String? // overrides NEXTAUTH_URL for building absolute links (invites, calendar feed)
+  vapidPublicKey  String? // made on first use: the key pair phone/browser notifications are signed with
+  vapidPrivateKey String?
   updatedAt DateTime @updatedAt
 }
 
@@ -502,6 +506,22 @@ model NotebookPage {
 /// Days someone can't play (a holiday, exams). Belongs to the person, not a
 /// campaign, so every campaign they're in sees it. The days are calendar
 /// dates in the group's timezone (the server's TZ), like the reminders.
+/// A phone or browser that gets this person's notifications (Web Push).
+model PushSubscription {
+  id         String    @id @default(cuid())
+  userId     String
+  endpoint   String    @unique // the push service's URL for this device
+  p256dh     String // the device's public key, to encrypt messages to it
+  auth       String
+  label      String? // "Chrome on Android", for the list of devices
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
 /// When someone can usually play: one window per weekday, in the group's
 /// timezone (the server's TZ, as for away dates). Used to suggest poll dates.
 model WeeklyAvailability {
