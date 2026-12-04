@@ -144,6 +144,7 @@ model Campaign {
   discordRoleName      String? // that role's name when picked with /planner role, for showing in settings
   discordAssignRole    Boolean            @default(false) // the bot gives that role to players who join from Discord, and takes it back when they leave
   discordGuildId       String? // the Discord server the channel and role are in (needed to give out the role)
+  foundryUrl           String? // the campaign's Foundry VTT address, for "Join on Foundry" on online sessions
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 

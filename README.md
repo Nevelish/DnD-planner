@@ -107,6 +107,12 @@ import, and in-app notifications.
   "Discord ping" picks which events go to devices; RSVP changes and
   players joining or leaving start off. Needs the site on https (it is,
   behind the Cloudflare tunnel); the key pair is made automatically.
+- **Foundry VTT link**: put the campaign's Foundry address in its settings
+  and upcoming sessions that aren't in person get a **Join on Foundry**
+  button (on the site and on the bot's Discord posts), with whether a world
+  is running and how many players are in, from Foundry's own `/api/status`.
+  The status is only checked for public https addresses, never ones on a
+  private network.
 - **Notification settings**: each person picks which events show up in
   their bell and which ones @mention them on Discord (e.g. keep reminders,
   skip every RSVP change). Everything is on until you switch it off.

@@ -23,15 +23,16 @@ type DiscordMessage = { id: string; channel_id: string };
 /** Button ids: "rsvp:<sessionId>:YES". Discord allows up to 100 characters. */
 export const rsvpButtonId = (sessionId: string, status: "YES" | "MAYBE" | "NO") => `rsvp:${sessionId}:${status}`;
 
-function rsvpButtons(sessionId: string, url?: string) {
+function rsvpButtons(sessionId: string, url?: string, foundryUrl?: string | null) {
   return [
     {
-      type: 1, // action row
+      type: 1, // action row (at most five buttons)
       components: [
         { type: 2, style: 3, label: "I'm in", custom_id: rsvpButtonId(sessionId, "YES") },
         { type: 2, style: 2, label: "Maybe", custom_id: rsvpButtonId(sessionId, "MAYBE") },
         { type: 2, style: 4, label: "Can't make it", custom_id: rsvpButtonId(sessionId, "NO") },
         ...(url ? [{ type: 2, style: 5, label: "Open in planner", url }] : []),
+        ...(foundryUrl ? [{ type: 2, style: 5, label: "Join on Foundry", url: foundryUrl }] : []),
       ],
     },
   ];
@@ -64,6 +65,7 @@ async function sessionCard(sessionId: string, announcement: Pick<DiscordEmbed, "
       campaign: {
         select: {
           name: true,
+          foundryUrl: true,
           members: {
             where: { role: "PLAYER" },
             orderBy: { joinedAt: "asc" },
@@ -111,7 +113,9 @@ async function sessionCard(sessionId: string, announcement: Pick<DiscordEmbed, "
     footer: { text: session.campaign.name },
     fields,
   };
-  return { embed, open: status === "PROPOSED" || status === "CONFIRMED" };
+  // Online (or not said) sessions link to the campaign's Foundry, if it has one.
+  const foundryUrl = session.format !== "IN_PERSON" ? session.campaign.foundryUrl : null;
+  return { embed, open: status === "PROPOSED" || status === "CONFIRMED", foundryUrl };
 }
 
 /**
@@ -133,7 +137,7 @@ export async function postSessionMessage(input: {
   const message = await discordApi<DiscordMessage>("POST", `/channels/${input.channelId}/messages`, {
     content: input.content || undefined,
     embeds: [card.embed],
-    components: card.open ? rsvpButtons(input.sessionId, input.embed.url) : [],
+    components: card.open ? rsvpButtons(input.sessionId, input.embed.url, card.foundryUrl) : [],
     allowed_mentions: { parse: [], users: input.mentionDiscordIds ?? [], roles: input.mentionRoleIds ?? [] },
   });
   if (!message?.id) return;
@@ -177,7 +181,7 @@ export async function refreshSessionMessages(sessionId: string) {
       if (!card) return;
       await discordApi("PATCH", `/channels/${m.channelId}/messages/${m.messageId}`, {
         embeds: [card.embed],
-        components: card.open ? rsvpButtons(sessionId, (m.embed as DiscordEmbed).url) : [],
+        components: card.open ? rsvpButtons(sessionId, (m.embed as DiscordEmbed).url, card.foundryUrl) : [],
       });
     }),
   );
@@ -216,7 +220,7 @@ export async function replyToSessionMessage(input: {
 export async function sessionMessage(sessionId: string, announcement: Pick<DiscordEmbed, "title" | "url">) {
   const card = await sessionCard(sessionId, announcement);
   if (!card) return null;
-  return { embeds: [card.embed], components: card.open ? rsvpButtons(sessionId, announcement.url) : [] };
+  return { embeds: [card.embed], components: card.open ? rsvpButtons(sessionId, announcement.url, card.foundryUrl) : [] };
 }
 
 /** The session id in an in-app link like /campaigns/abc/sessions/xyz. */

@@ -26,6 +26,7 @@ import { SessionPrepSection } from "@/components/sessions/session-prep-section";
 import { groupDay, loadCampaignAway, toAwayRanges } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
 import { bookedSessionsOf, clashesForPage } from "@/lib/doubleBooking";
+import { FoundryJoin } from "@/components/sessions/foundry-join";
 
 const statusVariant = {
   DRAFT: "secondary",
@@ -52,6 +53,7 @@ export default async function SessionDetailPage({
       include: {
         rsvps: { include: { member: { include: { user: { select: PUBLIC_USER_SELECT } } } } },
         recapAuthor: { select: { name: true, email: true } },
+        campaign: { select: { foundryUrl: true } },
       },
     }),
     getDateTimePrefs(userId),
@@ -114,6 +116,10 @@ export default async function SessionDetailPage({
             location={proposal.location}
             description={proposal.description}
           />
+
+          {isActive && proposal.campaign.foundryUrl && proposal.format !== "IN_PERSON" && (
+            <FoundryJoin campaignId={campaignId} url={proposal.campaign.foundryUrl} />
+          )}
 
           {proposal.status === "CANCELLED" && proposal.cancelReason && (
             <p className="rounded-md bg-muted p-3 text-sm text-muted-foreground">

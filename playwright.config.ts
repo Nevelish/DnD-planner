@@ -56,6 +56,8 @@ export default defineConfig({
       REMINDER_CHECK_INTERVAL_MS: "2000",
       // Lets pushes go to the fake push service in e2e/push.spec.ts.
       PUSH_ENDPOINT_ALLOW: "127.0.0.1:4700",
+      // Lets the Foundry status check reach the fake Foundry in e2e/foundry.spec.ts.
+      FOUNDRY_STATUS_ALLOW: "127.0.0.1:4710",
       // The Discord bot, talking to a fake Discord the tests run (e2e/discord.ts).
       DISCORD_CLIENT_ID: DISCORD_TEST_APP_ID,
       DISCORD_PUBLIC_KEY: DISCORD_TEST_PUBLIC_KEY,
