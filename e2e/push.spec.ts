@@ -158,9 +158,10 @@ test("the server only sends to real push services", async ({ browser }) => {
   await rin.context().close();
 });
 
-test("the service worker shows a message it's sent", async () => {
+test("the service worker turns a push message into a notification", async () => {
   await go(percy, "/account");
-  const cdp = await percy.context().newCDPSession(percy);
+  const context = percy.context();
+  const cdp = await context.newCDPSession(percy);
   const registrations: { registrationId: string; scopeURL: string }[] = [];
   cdp.on("ServiceWorker.workerRegistrationUpdated", (e) => registrations.push(...e.registrations));
   await cdp.send("ServiceWorker.enable");
@@ -171,16 +172,29 @@ test("the service worker shows a message it's sent", async () => {
   await expect.poll(() => registrations.some((r) => r.scopeURL === `${BASE_URL}/`)).toBe(true);
   const { registrationId } = registrations.find((r) => r.scopeURL === `${BASE_URL}/`)!;
 
+  // Whether the browser may then display it is the browser's business (and
+  // Playwright's headless shell never may), so the test records what the
+  // worker asks it to show.
+  const worker =
+    context.serviceWorkers().find((w) => w.url().endsWith("/sw.js")) ?? (await context.waitForEvent("serviceworker"));
+  await worker.evaluate(() => {
+    const sw = self as unknown as {
+      shown: unknown[];
+      registration: { showNotification: (title: string, options: NotificationOptions) => Promise<void> };
+    };
+    sw.shown = [];
+    sw.registration.showNotification = async (title, options) => {
+      sw.shown.push({ title, body: options.body, tag: options.tag, url: (options.data as { url?: string })?.url });
+    };
+  });
+
   await cdp.send("ServiceWorker.deliverPushMessage", {
     origin: BASE_URL,
     registrationId,
     data: JSON.stringify({ title: "Session confirmed", body: "Friday at 19:00", url: `/campaigns/${cid}`, tag: "t1" }),
   });
-  const shown = () =>
-    percy.evaluate(async () =>
-      (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => ({ title: n.title, body: n.body, url: n.data?.url })),
-    );
-  await expect.poll(shown).toEqual([{ title: "Session confirmed", body: "Friday at 19:00", url: `/campaigns/${cid}` }]);
+  const shown = () => worker.evaluate(() => (self as unknown as { shown: unknown[] }).shown);
+  await expect.poll(shown).toEqual([{ title: "Session confirmed", body: "Friday at 19:00", tag: "t1", url: `/campaigns/${cid}` }]);
 });
 
 test("turning it off forgets the device", async () => {
