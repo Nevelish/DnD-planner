@@ -123,6 +123,7 @@ export default async function CampaignOverviewPage({
         lastPlace={lastPlace}
         clashes={clashes}
         booked={booked}
+        foundryUrl={campaign.foundryUrl}
       />
 
       {lastRecap?.recap && (

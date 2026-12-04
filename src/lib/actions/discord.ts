@@ -9,6 +9,8 @@ import { recordRsvp, rsvpNeedsReason } from "@/lib/rsvp";
 import { readJoinToken } from "@/lib/discord/joinLink";
 import { linkedDiscordId } from "@/lib/discord/accounts";
 import { giveCampaignRole } from "@/lib/discord/roles";
+import { refreshSessionMessages } from "@/lib/discord/sessionPosts";
+import { normalizeFoundryUrl } from "@/lib/foundry";
 import { UserError } from "@/lib/userError";
 
 /**
@@ -82,4 +84,23 @@ export async function setDiscordAssignRole(campaignId: string, enabled: boolean)
   await requireDM(campaignId);
   await prisma.campaign.update({ where: { id: campaignId }, data: { discordAssignRole: enabled } });
   revalidatePath(`/campaigns/${campaignId}/settings`);
+}
+
+/** The campaign's Foundry VTT address, or null to remove it. The bot's
+ * posts about upcoming sessions get (or lose) their "Join on Foundry" button. */
+export async function setFoundryUrl(campaignId: string, input: string | null) {
+  await requireDM(campaignId);
+  const text = (input ?? "").trim();
+  const foundryUrl = text ? normalizeFoundryUrl(text) : null;
+  if (text && (!foundryUrl || foundryUrl.length > 300)) {
+    throw new UserError("That doesn't look like a web address. Use the one players open Foundry with, like https://foundry.example.com.");
+  }
+  await prisma.campaign.update({ where: { id: campaignId }, data: { foundryUrl } });
+
+  const posted = await prisma.sessionProposal.findMany({
+    where: { campaignId, status: { in: ["PROPOSED", "CONFIRMED"] }, startsAt: { gt: new Date() }, discordMessages: { some: {} } },
+    select: { id: true },
+  });
+  void Promise.all(posted.map((s) => refreshSessionMessages(s.id))).catch(() => {});
+  revalidatePath(`/campaigns/${campaignId}`, "layout");
 }

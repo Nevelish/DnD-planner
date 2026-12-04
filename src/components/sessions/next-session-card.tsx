@@ -19,6 +19,7 @@ import { CancelProposalButton } from "@/components/sessions/cancel-proposal-butt
 import { SessionPlace } from "@/components/sessions/session-place";
 import type { RsvpStatus, SessionFormat, SessionProposalStatus } from "@prisma/client";
 import type { BookedSession, ClashView } from "@/lib/doubleBooking";
+import { FoundryJoin } from "@/components/sessions/foundry-join";
 
 type Proposal = {
   id: string;
@@ -46,6 +47,7 @@ export function NextSessionCard({
   lastPlace,
   clashes,
   booked,
+  foundryUrl,
 }: {
   campaignId: string;
   proposal: Proposal;
@@ -58,6 +60,8 @@ export function NextSessionCard({
   clashes?: ClashView[];
   /** The DM's own upcoming sessions, to warn about double booking. */
   booked?: BookedSession[];
+  /** The campaign's Foundry address, for "Join on Foundry" on online sessions. */
+  foundryUrl?: string | null;
 }) {
   if (!proposal) {
     return (
@@ -101,6 +105,8 @@ export function NextSessionCard({
           location={proposal.location}
           description={proposal.description}
         />
+
+        {foundryUrl && proposal.format !== "IN_PERSON" && <FoundryJoin campaignId={campaignId} url={foundryUrl} />}
 
         {!isDM && (
           <RsvpButtonGroup

@@ -7,6 +7,7 @@ import { DiscordWebhookForm } from "@/components/campaigns/discord-webhook-form"
 import { RecurringRuleForm } from "@/components/sessions/recurring-rule-form";
 import { DiscordBotCard } from "@/components/campaigns/discord-bot-card";
 import { DiscordRoleForm } from "@/components/campaigns/discord-role-form";
+import { FoundryForm } from "@/components/campaigns/foundry-form";
 import { discordApi, discordBotConfig } from "@/lib/discord/api";
 import { linkedDiscordId } from "@/lib/discord/accounts";
 
@@ -54,6 +55,15 @@ export default async function CampaignSettingsPage({
             name={campaign.name}
             description={campaign.description}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Foundry VTT</CardTitle>
+        </CardHeader>
+        <CardContent className="pb-6">
+          <FoundryForm campaignId={campaignId} foundryUrl={campaign.foundryUrl} />
         </CardContent>
       </Card>
 
