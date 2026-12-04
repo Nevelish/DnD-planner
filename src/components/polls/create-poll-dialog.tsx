@@ -10,7 +10,9 @@ import { MAX_POLL_OPTIONS } from "@/lib/validations/poll";
 import {
   addMinutesToLocalValue,
   localInputToISO,
+  toLocalInputValue,
 } from "@/lib/localDateTimeInput";
+import { DateSuggestions } from "@/components/polls/date-suggestions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,11 +44,13 @@ function PollFormFields({
   campaignId,
   away,
   booked,
+  defaultStartTime,
   onDone,
 }: {
   campaignId: string;
   away: AwayRange[];
   booked: BookedSession[];
+  defaultStartTime: string;
   onDone: () => void;
 }) {
   const router = useRouter();
@@ -65,6 +69,17 @@ function PollFormFields({
     const last = [...dates].reverse().find(Boolean) ?? "";
     setDates((prev) => [...prev, last ? addMinutesToLocalValue(last, 24 * 60) : ""]);
   }
+
+  /** A suggested date goes in the first empty row, or a new one. */
+  function addSuggested(iso: string) {
+    const value = toLocalInputValue(new Date(iso));
+    setDates((prev) => {
+      const empty = prev.findIndex((d) => !d);
+      if (empty >= 0) return prev.map((d, i) => (i === empty ? value : d));
+      return prev.length < MAX_POLL_OPTIONS ? [...prev, value] : prev;
+    });
+  }
+  const pickedDates = new Set(dates.map(localInputToISO).filter((d): d is string => !!d));
 
   function removeDate(index: number) {
     setDates((prev) => prev.filter((_, i) => i !== index));
@@ -117,6 +132,14 @@ function PollFormFields({
           </SelectContent>
         </Select>
       </div>
+      <DateSuggestions
+        campaignId={campaignId}
+        durationMinutes={Number(durationMinutes)}
+        defaultStartTime={defaultStartTime}
+        picked={pickedDates}
+        onPick={addSuggested}
+        canAddMore={dates.some((d) => !d) || dates.length < MAX_POLL_OPTIONS}
+      />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-sm font-medium">Dates to choose from</legend>
         {dates.map((value, index) => (
@@ -165,9 +188,12 @@ export function CreatePollDialog({
   campaignId,
   away = [],
   booked = [],
+  defaultStartTime = "19:00",
 }: {
   campaignId: string;
   away?: AwayRange[];
+  /** The campaign's usual start time, for suggesting dates. */
+  defaultStartTime?: string;
   /** The DM's own upcoming sessions, to warn about double booking. */
   booked?: BookedSession[];
 }) {
@@ -188,7 +214,13 @@ export function CreatePollDialog({
             for them, then you pick the winner.
           </DialogDescription>
         </DialogHeader>
-        {open && <PollFormFields campaignId={campaignId} away={away} booked={booked} onDone={() => setOpen(false)} />}
+        {open && <PollFormFields
+            campaignId={campaignId}
+            away={away}
+            booked={booked}
+            defaultStartTime={defaultStartTime}
+            onDone={() => setOpen(false)}
+          />}
       </DialogContent>
     </Dialog>
   );

@@ -38,6 +38,12 @@ import, and in-app notifications.
   work, anyone can suggest another date (they're counted as a Yes, and
   everyone who already voted is asked about it). Picking a date proposes
   the session with everyone's RSVP pre-filled from their vote.
+- **Usual availability and suggested dates**: on the Calendar page, each
+  person ticks the weekdays they can usually play and from when to when. When
+  the DM makes a date poll, **Suggest dates** lists the evenings in the next
+  four weeks that suit the most players (at the campaign's usual start time),
+  leaving out evenings the DM can't do and counting away dates and other
+  booked sessions. One click adds a suggestion to the poll.
 - **Away dates**: on the Calendar page, mark days you can't play (a holiday,
   exams), with an optional note. Everyone in your campaigns sees them on
   their calendar. The DM is warned when proposing a session or offering a

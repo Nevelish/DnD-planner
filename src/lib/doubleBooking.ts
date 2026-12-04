@@ -171,3 +171,34 @@ export async function pollDateClashes(
     }),
   );
 }
+
+/**
+ * For each of these people, the upcoming sessions they're booked for (said
+ * Yes or Maybe, or run as DM) that start in [from, to), with when each ends.
+ * Used to leave clashing evenings out of date suggestions.
+ */
+export async function bookedByUser(userIds: string[], from: Date, to: Date) {
+  const result = new Map<string, { start: Date; end: Date }[]>(userIds.map((id) => [id, []]));
+  if (userIds.length === 0) return result;
+  const sessions = await prisma.sessionProposal.findMany({
+    where: {
+      status: { in: ["PROPOSED", "CONFIRMED"] },
+      startsAt: { gte: new Date(from.getTime() - MAX_DURATION_MS), lt: to },
+      OR: [
+        { campaign: { members: { some: { userId: { in: userIds }, role: "DM" } } } },
+        { rsvps: { some: { member: { userId: { in: userIds } }, status: { in: ["YES", "MAYBE"] } } } },
+      ],
+    },
+    select: {
+      startsAt: true,
+      durationMinutes: true,
+      campaign: { select: { members: { where: { userId: { in: userIds }, role: "DM" }, select: { userId: true } } } },
+      rsvps: { where: { member: { userId: { in: userIds } }, status: { in: ["YES", "MAYBE"] } }, select: { member: { select: { userId: true } } } },
+    },
+  });
+  for (const s of sessions) {
+    const who = new Set([...s.campaign.members.map((m) => m.userId), ...s.rsvps.map((r) => r.member.userId)]);
+    for (const id of who) result.get(id)?.push({ start: s.startsAt, end: endOf(s) });
+  }
+  return result;
+}

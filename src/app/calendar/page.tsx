@@ -6,6 +6,8 @@ import { getRequestOrigin } from "@/lib/requestOrigin";
 import { getDateTimePrefs, weekStartsOnForUser } from "@/lib/sessionDateFormat";
 import { CampaignCalendar, type CalendarSession } from "@/components/calendar/campaign-calendar";
 import { AwayDatesCard } from "@/components/calendar/away-dates-card";
+import { AvailabilityCard } from "@/components/calendar/availability-card";
+import { getServerTimeZone } from "@/lib/timezone";
 import { dayOf, groupToday } from "@/lib/away";
 import { formatDayRange } from "@/lib/awayDays";
 import { completePastSessions } from "@/lib/completeSessions";
@@ -81,6 +83,11 @@ export default async function CalendarPage() {
       note: awayPeriods.find((p) => p.id === a.key)?.note ?? null,
     }));
 
+  const availability = await prisma.weeklyAvailability.findMany({
+    where: { userId },
+    select: { weekday: true, startTime: true, endTime: true },
+  });
+
   const sessions = proposals.map((p) => ({
     id: p.id,
     campaignId: p.campaignId,
@@ -99,6 +106,12 @@ export default async function CalendarPage() {
         <CampaignCalendar sessions={sessions} away={away} weekStartsOn={weekStartsOnForUser(prefs)} />
 
         <AwayDatesCard periods={myUpcoming} today={today} />
+
+        <AvailabilityCard
+          windows={availability}
+          weekStartsOn={weekStartsOnForUser(prefs)}
+          timeZone={getServerTimeZone()}
+        />
 
         <Card>
           <CardHeader>
