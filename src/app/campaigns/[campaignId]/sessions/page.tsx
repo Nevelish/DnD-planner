@@ -20,6 +20,7 @@ import { getLastSessionPlace } from "@/lib/lastSessionPlace";
 import { SESSION_FORMAT_LABELS } from "@/lib/sessionPlace";
 import { loadCampaignAway, toAwayRanges } from "@/lib/away";
 import { bookedSessionsOf } from "@/lib/doubleBooking";
+import { usualStartTime } from "@/lib/dateSuggestions";
 
 const statusVariant = {
   DRAFT: "secondary",
@@ -52,6 +53,7 @@ export default async function SessionsPage({
   ]);
   // The DM's own upcoming sessions, to warn about double booking.
   const booked = isDM ? await bookedSessionsOf(userId, prefs) : [];
+  const startTime = isDM ? await usualStartTime(campaignId) : "19:00";
 
   return (
     <div className="flex flex-col gap-4">
@@ -65,7 +67,7 @@ export default async function SessionsPage({
           </Button>
           {isDM && (
             <>
-              <CreatePollDialog campaignId={campaignId} away={away} booked={booked} />
+              <CreatePollDialog campaignId={campaignId} away={away} booked={booked} defaultStartTime={startTime} />
               <ProposeSessionDialog campaignId={campaignId} mode="create" defaultValues={lastPlace} away={away} booked={booked} />
             </>
           )}

@@ -63,6 +63,7 @@ model User {
   recapsEdited      SessionProposal[] @relation("RecapAuthor")
   avatar            UserAvatar?
   awayPeriods       AwayPeriod[]
+  availability      WeeklyAvailability[]
   notebookImages    NotebookImage[]   @relation("NotebookImages")
   uploadedImages    NotebookImage[]   @relation("NotebookImagesUploaded")
   campaignRemovals  CampaignRemoval[]
@@ -501,6 +502,20 @@ model NotebookPage {
 /// Days someone can't play (a holiday, exams). Belongs to the person, not a
 /// campaign, so every campaign they're in sees it. The days are calendar
 /// dates in the group's timezone (the server's TZ), like the reminders.
+/// When someone can usually play: one window per weekday, in the group's
+/// timezone (the server's TZ, as for away dates). Used to suggest poll dates.
+model WeeklyAvailability {
+  id        String @id @default(cuid())
+  userId    String
+  weekday   Int // 1 = Monday … 7 = Sunday
+  startTime String // "18:00"
+  endTime   String // "23:30", or "24:00" for until midnight
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekday])
+}
+
 model AwayPeriod {
   id        String   @id @default(cuid())
   userId    String
