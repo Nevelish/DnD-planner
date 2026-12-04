@@ -54,6 +54,8 @@ export default defineConfig({
       TZ: "Europe/Oslo",
       // Look for due session reminders every two seconds, not every five minutes.
       REMINDER_CHECK_INTERVAL_MS: "2000",
+      // Lets pushes go to the fake push service in e2e/push.spec.ts.
+      PUSH_ENDPOINT_ALLOW: "127.0.0.1:4700",
       // The Discord bot, talking to a fake Discord the tests run (e2e/discord.ts).
       DISCORD_CLIENT_ID: DISCORD_TEST_APP_ID,
       DISCORD_PUBLIC_KEY: DISCORD_TEST_PUBLIC_KEY,

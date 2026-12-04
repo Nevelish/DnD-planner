@@ -4,6 +4,7 @@ import { postToDiscordWebhook } from "@/lib/discordWebhook";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import type { NotificationType } from "@prisma/client";
 import { MENTION_EVENT_TYPES } from "@/lib/notificationPrefs";
+import { pushToRecipients } from "@/lib/push";
 import { discordBotConfig } from "@/lib/discord/api";
 import {
   postChannelMessage,
@@ -206,6 +207,16 @@ async function notifyDiscord(
   });
 }
 
+/** A notification as a phone/browser notification: opens its page when tapped. */
+function pushPayload(input: { type: NotificationType; title: string; body?: string; link?: string }) {
+  return {
+    title: input.title,
+    body: input.body,
+    url: input.link ?? "/notifications",
+    tag: `${input.type}:${input.link ?? ""}`,
+  };
+}
+
 export async function createNotification(input: {
   recipientId: string;
   campaignId?: string;
@@ -224,6 +235,7 @@ export async function createNotification(input: {
   if (recipient && !recipient.mutedNotificationTypes.includes(input.type)) {
     await prisma.notification.create({ data: input });
   }
+  void pushToRecipients([input.recipientId], input.type, pushPayload(input));
   await notifyDiscord(input.campaignId, { ...input, mentionUserIds: [input.recipientId] });
 }
 
@@ -246,17 +258,23 @@ export async function notifyCampaignMembers(
     color?: number;
   },
 ) {
-  const members = await prisma.campaignMember.findMany({
-    where: {
-      campaignId,
-      userId: {
-        ...(input.excludeUserId ? { not: input.excludeUserId } : {}),
-        ...(input.onlyUserIds ? { in: input.onlyUserIds } : {}),
-      },
-      user: { NOT: { mutedNotificationTypes: { has: input.type } } },
+  const audience = {
+    campaignId,
+    userId: {
+      ...(input.excludeUserId ? { not: input.excludeUserId } : {}),
+      ...(input.onlyUserIds ? { in: input.onlyUserIds } : {}),
     },
+  };
+  const members = await prisma.campaignMember.findMany({
+    where: { ...audience, user: { NOT: { mutedNotificationTypes: { has: input.type } } } },
     select: { userId: true },
   });
+  // Phones and browsers have their own on/off per type, so they go to the
+  // whole audience, whatever each person chose for the bell.
+  void prisma.campaignMember
+    .findMany({ where: audience, select: { userId: true } })
+    .then((all) => pushToRecipients(all.map((m) => m.userId), input.type, pushPayload(input)))
+    .catch((e) => console.error("Sending push notifications failed:", e));
 
   if (members.length > 0) {
     await prisma.notification.createMany({

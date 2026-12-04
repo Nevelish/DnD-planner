@@ -45,12 +45,14 @@ export async function updateNotificationPrefs(formData: FormData) {
 
   const inApp = new Set(formData.getAll("inApp").map(String));
   const mention = new Set(formData.getAll("mention").map(String));
+  const push = new Set(formData.getAll("push").map(String));
 
   await prisma.user.update({
     where: { id: userId },
     data: {
       mutedNotificationTypes: NOTIFICATION_PREF_TYPES.filter((t) => !inApp.has(t)),
       mutedMentionTypes: MENTION_EVENT_TYPES.filter((t) => !mention.has(t)),
+      mutedPushTypes: NOTIFICATION_PREF_TYPES.filter((t) => !push.has(t)),
     },
   });
   revalidatePath("/account");

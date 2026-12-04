@@ -19,6 +19,10 @@ test("no page sends anyone's secrets to the browser", async ({ browser }) => {
   sql(`INSERT INTO "SessionProposal" (id, "campaignId", "proposedById", title, "startsAt", status, recap, "recapAuthorId", "updatedAt")
        VALUES ('scanpast', '${cid}', '${dmId}', 'Played', now() - interval '3 days', 'COMPLETED', 'It went well.', '${dmId}', now())`);
 
+  // The app's push key pair: the public half goes to browsers, the private half never may.
+  sql(`INSERT INTO "AppSettings" (id, "vapidPublicKey", "vapidPrivateKey", "updatedAt") VALUES ('default', 'scan-vapid-public', 'scan-vapid-private-key', now())
+       ON CONFLICT (id) DO UPDATE SET "vapidPublicKey" = 'scan-vapid-public', "vapidPrivateKey" = 'scan-vapid-private-key'`);
+
   const users = sql(`SELECT email || '|' || "passwordHash" || '|' || "calendarToken" || '|' || "discordUserId" FROM "User"`)
     .split("\n")
     .map((line) => {
@@ -45,6 +49,7 @@ test("no page sends anyone's secrets to the browser", async ({ browser }) => {
           if (html.includes(secret)) leaks.push(`${me} gets ${user.email}'s ${secret.slice(0, 10)}… on ${path}`);
         }
       }
+      if (html.includes("scan-vapid-private-key")) leaks.push(`${me} gets the push private key on ${path}`);
     }
     await page.context().close();
   }

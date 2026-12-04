@@ -100,6 +100,13 @@ import, and in-app notifications.
   exact matches first; words of three letters or fewer match as typed. It only
   finds what you can already see: never another player's private notebook,
   and for players, never the DM's notebook, prep or draft sessions.
+- **Phone and browser notifications**: on the Account page, turn
+  notifications on for each phone or computer, and they arrive like any
+  app's, even with the planner closed (Web Push; on iPhone and iPad, add the
+  planner to the Home Screen first). A **Phone** column next to "In app" and
+  "Discord ping" picks which events go to devices; RSVP changes and
+  players joining or leaving start off. Needs the site on https (it is,
+  behind the Cloudflare tunnel); the key pair is made automatically.
 - **Notification settings**: each person picks which events show up in
   their bell and which ones @mention them on Discord (e.g. keep reminders,
   skip every RSVP change). Everything is on until you switch it off.

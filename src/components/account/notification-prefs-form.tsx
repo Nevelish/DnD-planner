@@ -35,14 +35,17 @@ function Toggle({
 export function NotificationPrefsForm({
   mutedNotificationTypes,
   mutedMentionTypes,
+  mutedPushTypes,
   hasDiscordId,
 }: {
   mutedNotificationTypes: NotificationType[];
   mutedMentionTypes: NotificationType[];
+  mutedPushTypes: NotificationType[];
   hasDiscordId: boolean;
 }) {
   const [mutedInApp, setMutedInApp] = useState(() => new Set(mutedNotificationTypes));
   const [mutedMention, setMutedMention] = useState(() => new Set(mutedMentionTypes));
+  const [mutedPush, setMutedPush] = useState(() => new Set(mutedPushTypes));
   const [isPending, startTransition] = useTransition();
 
   function toggle(
@@ -65,6 +68,7 @@ export function NotificationPrefsForm({
     for (const { items } of NOTIFICATION_PREF_GROUPS) {
       for (const { type } of items) {
         if (!mutedInApp.has(type)) formData.append("inApp", type);
+        if (!mutedPush.has(type)) formData.append("push", type);
         if (MENTION_EVENT_TYPES.includes(type) && !mutedMention.has(type)) {
           formData.append("mention", type);
         }
@@ -94,6 +98,9 @@ export function NotificationPrefsForm({
                 In app
               </th>
               <th scope="col" className={`w-16 pb-2 text-center text-xs font-normal text-muted-foreground ${i > 0 ? "pt-5" : ""}`}>
+                Phone
+              </th>
+              <th scope="col" className={`w-16 pb-2 text-center text-xs font-normal text-muted-foreground ${i > 0 ? "pt-5" : ""}`}>
                 Discord ping
               </th>
             </tr>
@@ -107,6 +114,13 @@ export function NotificationPrefsForm({
                       label={`${label}: in app`}
                       checked={!mutedInApp.has(type)}
                       onChange={(on) => toggle(setMutedInApp, type, on)}
+                    />
+                  </td>
+                  <td className="py-2 text-center">
+                    <Toggle
+                      label={`${label}: phone`}
+                      checked={!mutedPush.has(type)}
+                      onChange={(on) => toggle(setMutedPush, type, on)}
                     />
                   </td>
                   <td className="py-2 text-center">
