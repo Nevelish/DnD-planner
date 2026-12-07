@@ -60,7 +60,7 @@ export default async function CampaignOverviewPage({
     prisma.sessionProposal.findFirst({
       where: { campaignId, status: "COMPLETED", recap: { not: null } },
       orderBy: { startsAt: "desc" },
-      select: { id: true, title: true, startsAt: true, recap: true },
+      select: { id: true, title: true, startsAt: true, recap: true, inWorldDate: true },
     }),
   ]);
 

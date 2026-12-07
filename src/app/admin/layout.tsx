@@ -11,6 +11,7 @@ export default async function AdminLayout({
   const tabs = [
     { href: "/admin/settings", label: "Settings" },
     { href: "/admin/users", label: "Users" },
+    { href: "/admin/backups", label: "Backups" },
   ];
 
   return (

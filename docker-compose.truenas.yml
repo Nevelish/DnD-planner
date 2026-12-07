@@ -39,6 +39,10 @@ services:
       # The Discord bot (RSVP buttons in Discord), optional; see the README:
       # DISCORD_BOT_TOKEN: REPLACE_ME
       # DISCORD_PUBLIC_KEY: REPLACE_ME
+    volumes:
+      # The backups folder (the same one as the backup service's below), read-only,
+      # for Admin -> Backups and the alerts when a backup fails.
+      - /mnt/REPLACE_ME/apps/dnd-planner/backups:/backups:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -83,6 +87,7 @@ services:
       - |
         # Nightly backups of the planner's database (pg_dump), kept for BACKUP_KEEP
         # days. Runs in the official postgres image, so pg_dump matches the server.
+        # .status says how the last run went, for the app's Admin -> Backups page.
         set -u
         dir="$${BACKUP_DIR:-/backups}"
         mkdir -p "$$dir"
@@ -91,10 +96,12 @@ services:
           if pg_dump --format=custom --file="$$dir/.partial-$$name"; then
             mv "$$dir/.partial-$$name" "$$dir/$$name"
             echo "$$(date '+%F %T') backup saved: $$name ($$(du -h "$$dir/$$name" | cut -f1))"
+            echo "ok $$(date +%s) $$name" > "$$dir/.status"
             ls -1t "$$dir"/dnd_planner-*.dump | tail -n "+$$((BACKUP_KEEP + 1))" | xargs -r rm -f --
           else
             rm -f "$$dir/.partial-$$name"
             echo "$$(date '+%F %T') BACKUP FAILED" >&2
+            echo "failed $$(date +%s)" > "$$dir/.status"
           fi
         }
         until pg_isready -q; do sleep 5; done

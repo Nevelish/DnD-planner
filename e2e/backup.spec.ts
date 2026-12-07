@@ -93,6 +93,8 @@ test("it makes a backup that restores to the same data", () => {
   expect(out).toMatch(/backup saved: dnd_planner-\d{4}-\d{2}-\d{2}_\d{6}\.dump \(/);
   expect(dumps()).toHaveLength(1);
   expect(fs.readdirSync(dir).some((f) => f.startsWith(".partial"))).toBe(false);
+  // .status tells the app's Admin -> Backups page how it went.
+  expect(fs.readFileSync(path.join(dir, ".status"), "utf8")).toMatch(new RegExp(`^ok \\d+ ${dumps()[0]}\n$`));
 
   sql(`DROP DATABASE IF EXISTS ${RESTORE_DB}`);
   sql(`CREATE DATABASE ${RESTORE_DB}`);
@@ -142,6 +144,7 @@ test("a failed backup says so and leaves nothing half-written", () => {
     stdio: ["ignore", "pipe", "pipe"],
   });
   expect(out).not.toContain("backup saved");
+  expect(fs.readFileSync(path.join(dir, ".status"), "utf8")).toMatch(/^failed \d+\n$/);
   expect(dumps()).toEqual(before);
   expect(fs.readdirSync(dir).some((f) => f.startsWith(".partial"))).toBe(false);
 });

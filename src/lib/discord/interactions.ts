@@ -693,7 +693,7 @@ async function recapCommand(interaction: Interaction) {
   const session = await prisma.sessionProposal.findFirst({
     where: { campaignId: campaign.id, status: "COMPLETED", recap: { not: null } },
     orderBy: { startsAt: "desc" },
-    select: { id: true, title: true, startsAt: true, recap: true, recapAuthor: { select: { name: true } } },
+    select: { id: true, title: true, startsAt: true, recap: true, inWorldDate: true, recapAuthor: { select: { name: true } } },
   });
   if (!session?.recap?.trim()) {
     return privately(
@@ -708,7 +708,7 @@ async function recapCommand(interaction: Interaction) {
     author: { name: "Previously on…" },
     title: session.title || "Last session",
     url,
-    description: `Played ${when(session.startsAt)}\n\n${text}${cut ? `\n\n[Read the rest on the planner](${url})` : ""}`,
+    description: `${session.inWorldDate ? `*${session.inWorldDate}* · ` : ""}Played ${when(session.startsAt)}\n\n${text}${cut ? `\n\n[Read the rest on the planner](${url})` : ""}`,
     color: 0x6c8ebf,
     footer: { text: session.recapAuthor?.name ? `${campaign.name} · written by ${session.recapAuthor.name}` : campaign.name },
   };

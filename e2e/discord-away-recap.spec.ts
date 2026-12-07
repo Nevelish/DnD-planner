@@ -153,6 +153,11 @@ test.describe("/recap", () => {
       /^Played <t:\d+:F>\n\n\*\*The heist\*\*\n\nWe robbed the baron at the Docks\.\n\n☑ Steal the crown\n☐ Get paid\n\nSee \[the map\]\(http:\/\/localhost:\d+\/campaigns\/x\/notes\/y\)\.$/,
     );
     expect(reply.data.components![0].components[0].label).toBe("Open in planner");
+
+    // With an in-world date, it leads.
+    sql(`UPDATE "SessionProposal" SET "inWorldDate" = 'Day 14' WHERE id = 'heist'`);
+    expect((await run(request, P1_DISCORD, "recap")).data.embeds![0].description).toMatch(/^\*Day 14\* · Played <t:\d+:F>\n\n/);
+    sql(`UPDATE "SessionProposal" SET "inWorldDate" = NULL WHERE id = 'heist'`);
   });
 
   test("share posts it in the channel; a long recap is cut with a link to the rest", async ({ request }) => {
