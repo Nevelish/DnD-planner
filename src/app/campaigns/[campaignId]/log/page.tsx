@@ -23,7 +23,7 @@ export default async function CampaignLogPage({
     prisma.sessionProposal.findMany({
       where: { campaignId, status: "COMPLETED" },
       orderBy: { startsAt: "asc" },
-      select: { id: true, title: true, startsAt: true, recap: true },
+      select: { id: true, title: true, startsAt: true, recap: true, inWorldDate: true },
     }),
     getDateTimePrefs(userId),
   ]);
@@ -59,7 +59,12 @@ export default async function CampaignLogPage({
                       {s.title || `Session ${i + 1}`}
                     </Link>
                   </CardTitle>
-                  <CardDescription>{formatSessionDateTimeForUser(s.startsAt, prefs)}</CardDescription>
+                  <CardDescription>
+                    {s.inWorldDate && (
+                      <span className="font-medium text-foreground">{s.inWorldDate} · </span>
+                    )}
+                    Played {formatSessionDateTimeForUser(s.startsAt, prefs)}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent className="pb-6">
                   {s.recap ? (

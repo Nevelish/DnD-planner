@@ -201,6 +201,7 @@ model SessionProposal {
   recap           String?               @db.Text // "what happened", written by anyone in the campaign once it's COMPLETED
   recapUpdatedAt  DateTime? // doubles as the optimistic-concurrency version for recap edits
   recapAuthorId   String? // whoever last edited the recap
+  inWorldDate     String? // when it happens in the story, free text ("3rd of Mirtul, 1492 DR", "Day 14")
   status          SessionProposalStatus @default(PROPOSED)
   recurringRuleId String?
   cancelReason    String?               @db.Text

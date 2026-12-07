@@ -38,7 +38,7 @@ function byScore<T extends { id: string }>(rows: T[], scores: Map<string, number
  *   prep, for the DM; their private one for a player) and the party notebook.
  *   Never another player's private notebook, for the DM either.
  * - recaps of played sessions, which everyone in the campaign can read.
- * - sessions: title, notes for players and place. Drafts only for the DM.
+ * - sessions: title, in-world date, notes for players and place. Drafts only for the DM.
  * - characters on the roster.
  *
  * Which rows each person may see is decided here, with Prisma; the fuzzy
@@ -105,7 +105,7 @@ export async function searchCampaign(input: {
     prisma.sessionProposal.findMany({
       where: { ...visible.sessions, id: matched(sessionScores) },
       orderBy: { startsAt: "desc" },
-      select: { id: true, title: true, startsAt: true, status: true, description: true, location: true },
+      select: { id: true, title: true, startsAt: true, status: true, description: true, location: true, inWorldDate: true },
     }),
     prisma.character.findMany({
       where: { ...visible.characters, id: matched(characterScores) },
@@ -144,7 +144,7 @@ export async function searchCampaign(input: {
     sessions: byScore(sessions, sessionScores).map((s) => ({
       id: s.id,
       title: s.title || "Session",
-      where: `${s.status === "DRAFT" ? "Draft · " : s.status === "CANCELLED" ? "Cancelled · " : ""}${day(s.startsAt)}`,
+      where: `${s.status === "DRAFT" ? "Draft · " : s.status === "CANCELLED" ? "Cancelled · " : ""}${day(s.startsAt)}${s.inWorldDate ? ` · ${s.inWorldDate}` : ""}`,
       href: `${base}/sessions/${s.id}`,
       snippet: snippetOf(s.description, terms) ?? snippetOf(s.location, terms) ?? openingOf(s.description),
     })),

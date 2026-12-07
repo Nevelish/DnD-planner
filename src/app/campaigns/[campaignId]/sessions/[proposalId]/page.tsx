@@ -27,6 +27,7 @@ import { groupDay, loadCampaignAway, toAwayRanges } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
 import { bookedSessionsOf, clashesForPage } from "@/lib/doubleBooking";
 import { FoundryJoin } from "@/components/sessions/foundry-join";
+import { InWorldDate } from "@/components/sessions/in-world-date";
 
 const statusVariant = {
   DRAFT: "secondary",
@@ -77,6 +78,18 @@ export default async function SessionDetailPage({
   ]);
   if (!proposal) notFound();
 
+  // The in-world date of the last session before this one, as a hint when dating this one.
+  const previousInWorld = await prisma.sessionProposal.findFirst({
+    where: {
+      campaignId,
+      startsAt: { lt: proposal.startsAt },
+      inWorldDate: { not: null },
+      status: isDM ? { not: "CANCELLED" } : { in: ["PROPOSED", "CONFIRMED", "COMPLETED"] },
+    },
+    orderBy: { startsAt: "desc" },
+    select: { inWorldDate: true },
+  });
+
   const myRsvp = proposal.rsvps.find((r) => r.member.id === membership.id);
   const me = await prisma.user.findUniqueOrThrow({
     where: { id: userId },
@@ -111,6 +124,14 @@ export default async function SessionDetailPage({
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 pb-6">
+          {/* The DM can date any session; players can once it's been played, as with recaps. */}
+          <InWorldDate
+            campaignId={campaignId}
+            proposalId={proposal.id}
+            initialValue={proposal.inWorldDate}
+            previous={previousInWorld?.inWorldDate ?? null}
+            canEdit={isDM ? proposal.status !== "CANCELLED" : proposal.status === "COMPLETED"}
+          />
           <SessionPlace
             format={proposal.format}
             location={proposal.location}

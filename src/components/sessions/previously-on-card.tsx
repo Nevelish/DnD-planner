@@ -13,7 +13,7 @@ export function PreviouslyOnCard({
   prefs,
 }: {
   campaignId: string;
-  session: { id: string; title: string | null; startsAt: Date; recap: string };
+  session: { id: string; title: string | null; startsAt: Date; recap: string; inWorldDate?: string | null };
   prefs: DateTimePrefs;
 }) {
   return (
@@ -22,6 +22,7 @@ export function PreviouslyOnCard({
         <CardTitle>Previously on…</CardTitle>
         <CardDescription>
           {session.title ? `${session.title} · ` : ""}
+          {session.inWorldDate ? `${session.inWorldDate} · ` : ""}
           {formatSessionDateTimeForUser(session.startsAt, prefs)}
         </CardDescription>
       </CardHeader>

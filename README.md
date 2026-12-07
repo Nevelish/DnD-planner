@@ -53,6 +53,12 @@ import, and in-app notifications.
   can write up what happened (markdown). The latest one shows as "Previously
   on…" on the campaign overview, and the campaign log collects them all, so
   whoever missed a night can catch up.
+- **In-world calendar**: each session can say when it happens in the story
+  ("3rd of Mirtul, 1492 DR", "Day 14": free text, so any setting's calendar
+  works). The DM can set it on any session, players once it's been played.
+  It shows under the session's title, on the campaign log (which then reads
+  as the story's timeline), on "Previously on…", in `/recap` and in search,
+  and the box hints the session before's date so the timeline stays straight.
 - **Safety tools**: a Safety tab with lines & veils that anyone can add to,
   anonymously (nobody, not even the DM, sees who added what), and the DM's
   Session Zero answers: tone, character death, PvP, how to stop a scene,

@@ -31,7 +31,7 @@ function scoreOf(term: string) {
 const TABLES = {
   page: { table: "DmPage", columns: ["title", "content"] },
   recap: { table: "SessionProposal", columns: ["recap"] },
-  session: { table: "SessionProposal", columns: ["title", "description", "location"] },
+  session: { table: "SessionProposal", columns: ["title", "inWorldDate", "description", "location"] },
   character: { table: "Character", columns: ["name", "class", "race", "notes"] },
 } as const;
 

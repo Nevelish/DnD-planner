@@ -70,3 +70,40 @@ export async function saveRecap(campaignId: string, proposalId: string, formData
   revalidatePath(`/campaigns/${campaignId}`);
   return { updatedAt: now.toISOString() };
 }
+
+const MAX_IN_WORLD_DATE_LENGTH = 100;
+
+/**
+ * Sets when a session happens in the story ("3rd of Mirtul, 1492 DR",
+ * "Day 14"), free text so it fits any setting's calendar. Empty clears it.
+ * The DM can set it on any session, ahead of time too; everyone else only
+ * on played ones, the same as recaps.
+ */
+export async function setInWorldDate(campaignId: string, proposalId: string, value: string) {
+  const membership = await requireMember(campaignId);
+
+  const inWorldDate = String(value ?? "").replace(/\s+/g, " ").trim() || null;
+  if (inWorldDate && inWorldDate.length > MAX_IN_WORLD_DATE_LENGTH) {
+    throw new UserError(`Keep the in-world date under ${MAX_IN_WORLD_DATE_LENGTH} characters.`);
+  }
+
+  const session = await prisma.sessionProposal.findFirst({
+    where: { id: proposalId, campaignId },
+    select: { status: true },
+  });
+  // Players never see the DM's drafts, so they can't date them either.
+  if (!session || (session.status === "DRAFT" && membership.role !== "DM")) {
+    throw new UserError("Session not found.");
+  }
+  if (membership.role !== "DM" && session.status !== "COMPLETED") {
+    throw new UserError("Only the DM can set the in-world date before the session has been played.");
+  }
+
+  await prisma.sessionProposal.update({ where: { id: proposalId }, data: { inWorldDate } });
+
+  revalidatePath(`/campaigns/${campaignId}/sessions/${proposalId}`);
+  revalidatePath(`/campaigns/${campaignId}/sessions`);
+  revalidatePath(`/campaigns/${campaignId}/log`);
+  revalidatePath(`/campaigns/${campaignId}`);
+  return { inWorldDate };
+}
