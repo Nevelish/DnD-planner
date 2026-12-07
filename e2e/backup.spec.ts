@@ -29,12 +29,22 @@ const db = new URL(DATABASE_URL);
 const RESTORE_DB = `${db.pathname.slice(1)}_restore`;
 let dir: string;
 
+/** pg_dump and pg_restore of the server's own major version, as the backup
+ * container has (a newer pg_dump writes settings an older server rejects).
+ * Debian and Ubuntu keep each version's tools in /usr/lib/postgresql/<n>/bin. */
+let toolsPath = process.env.PATH ?? "";
+const tool = (name: string) => {
+  const dir = toolsPath.split(":")[0];
+  return dir && fs.existsSync(path.join(dir, name)) ? path.join(dir, name) : name;
+};
+
 function runBackup(extra: Record<string, string> = {}) {
   return execFileSync("sh", ["-c", backupScript("docker-compose.truenas.yml")], {
     encoding: "utf8",
     stdio: "pipe",
     env: {
       ...process.env,
+      PATH: toolsPath,
       PGHOST: db.hostname,
       PGPORT: db.port || "5432",
       PGUSER: decodeURIComponent(db.username),
@@ -59,6 +69,9 @@ const countsIn = (url?: string) => {
 };
 
 test.beforeAll(() => {
+  const major = Math.floor(Number(sql("SHOW server_version_num")) / 10000);
+  const matching = `/usr/lib/postgresql/${major}/bin`;
+  if (fs.existsSync(path.join(matching, "pg_dump"))) toolsPath = `${matching}:${toolsPath}`;
   resetDatabase();
   sql(`INSERT INTO "DmPage" (id, "campaignId", kind, title, content, "updatedAt")
        SELECT 'canary', id, 'DM', 'Backup canary', 'Ærendil and the Mötley crew', now() FROM "Campaign" LIMIT 1`);
@@ -83,7 +96,7 @@ test("it makes a backup that restores to the same data", () => {
 
   sql(`DROP DATABASE IF EXISTS ${RESTORE_DB}`);
   sql(`CREATE DATABASE ${RESTORE_DB}`);
-  execFileSync("pg_restore", ["--no-owner", "--exit-on-error", "-d", restoreUrl(), path.join(dir, dumps()[0])], { stdio: "pipe" });
+  execFileSync(tool("pg_restore"), ["--no-owner", "--exit-on-error", "-d", restoreUrl(), path.join(dir, dumps()[0])], { stdio: "pipe" });
   expect(countsIn(restoreUrl())).toBe(countsIn());
   expect(
     execFileSync("psql", [restoreUrl(), "-X", "-q", "-t", "-A", "-c", `SELECT content FROM "DmPage" WHERE id = 'canary'`], { encoding: "utf8" }).trim(),
@@ -116,6 +129,7 @@ test("a failed backup says so and leaves nothing half-written", () => {
     encoding: "utf8",
     env: {
       ...process.env,
+      PATH: toolsPath,
       PGHOST: db.hostname,
       PGPORT: db.port || "5432",
       PGUSER: decodeURIComponent(db.username),
