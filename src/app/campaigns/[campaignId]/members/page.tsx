@@ -7,6 +7,9 @@ import { InviteCodeBox } from "@/components/campaigns/invite-code-box";
 import { MemberList } from "@/components/campaigns/member-list";
 import { RemovedPlayers } from "@/components/campaigns/removed-players";
 import { formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
+import { formatInTimeZone } from "date-fns-tz";
+import { attendanceOverview } from "@/lib/attendance";
+import { AttendanceCard } from "@/components/campaigns/attendance-card";
 
 export default async function MembersPage({
   params,
@@ -17,7 +20,7 @@ export default async function MembersPage({
   const { userId, membership } = await requireMembershipForPage(campaignId);
   const isDM = membership.role === "DM";
 
-  const [campaign, members, origin, removals, prefs] = await Promise.all([
+  const [campaign, members, origin, removals, prefs, attendance] = await Promise.all([
     prisma.campaign.findUniqueOrThrow({ where: { id: campaignId } }),
     prisma.campaignMember.findMany({
       where: { campaignId },
@@ -33,6 +36,8 @@ export default async function MembersPage({
         })
       : [],
     getDateTimePrefs(userId),
+    // DM only: how each player answered the last played sessions.
+    isDM ? attendanceOverview(campaignId) : null,
   ]);
 
   return (
@@ -65,6 +70,25 @@ export default async function MembersPage({
           />
         </CardContent>
       </Card>
+
+      {attendance && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Attendance</CardTitle>
+            <CardDescription>
+              The last {attendance.sessions.length || 10} played sessions, from how each player answered. Only you see
+              this. Someone who&apos;s missed a few may want a catch-up, or the recaps.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pb-6">
+            <AttendanceCard
+              campaignId={campaignId}
+              overview={attendance}
+              dayLabel={(date) => formatInTimeZone(date, prefs.timeZone, prefs.dateFormat === "DMY" ? "d MMM" : "MMM d")}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       {removals.length > 0 && (
         <Card>
