@@ -13,6 +13,7 @@ import {
 } from "@/lib/validations/admin";
 import { UserError } from "@/lib/userError";
 import { linkedDiscordIdOf, takeCampaignRoles } from "@/lib/discord/roles";
+import { formatBytes, runBackup } from "@/lib/backups";
 
 export type ActionResult = { error?: string; success?: boolean };
 
@@ -150,4 +151,32 @@ export async function updatePublicUrlAction(
 
   revalidatePath("/admin/settings");
   return { success: true };
+}
+
+/** When the nightly backup runs, and how many to keep (Admin -> Backups). */
+export async function saveBackupSettings(formData: FormData) {
+  await requireAdmin();
+  const time = String(formData.get("time") ?? "").trim();
+  const keep = Number(formData.get("keep"));
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+    throw new UserError("Pick a time of day, like 04:00.");
+  }
+  if (!Number.isInteger(keep) || keep < 1 || keep > 365) {
+    throw new UserError("Keep between 1 and 365 backups.");
+  }
+  await prisma.appSettings.upsert({
+    where: { id: "default" },
+    create: { id: "default", backupTime: time, backupKeep: keep },
+    update: { backupTime: time, backupKeep: keep },
+  });
+  revalidatePath("/admin/backups");
+}
+
+/** Makes a backup straight away, e.g. before an update. */
+export async function backupNow() {
+  await requireAdmin();
+  const result = await runBackup();
+  revalidatePath("/admin/backups");
+  if (!result.ok) throw new UserError(`The backup failed: ${result.error}`);
+  return { name: result.file.name, size: formatBytes(result.file.size) };
 }

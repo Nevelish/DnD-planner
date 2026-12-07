@@ -23,8 +23,8 @@ jobs:
   e2e:
     name: e2e
     # Pinned (not ubuntu-latest): Ubuntu 24.04 still packages the PostgreSQL
-    # 16 client tools, which the backup test needs to match the postgres:16
-    # service below and the backup container. Move up together with them.
+    # 16 client tools, which the backup tests need to match the postgres:16
+    # service below and the Docker image. Move up together with them.
     runs-on: ubuntu-24.04
     # A normal run takes about 5 minutes; don't let a hung step sit for hours.
     timeout-minutes: 30
@@ -56,9 +56,9 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       # The PostgreSQL 16 client tools, to match the postgres:16 service: the
-      # backup test dumps and restores with them, as the backup container
-      # does with its own (the runner's default pg_dump is newer, and its
-      # dumps don't restore into 16).
+      # app's backups use them in the tests, as it does in the Docker image
+      # (the runner's default pg_dump is newer, and its dumps don't restore
+      # into 16).
       - name: Install Chromium for Playwright, and the PostgreSQL 16 client tools
         run: |
           npx playwright install --with-deps chromium
@@ -84,6 +84,33 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  docker-build:
+    name: Docker image builds
+    # Pull requests only: checks the image still builds (a base image or
+    # package change can break it), without publishing it. Main publishes.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build (not published)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: false
+          load: true
+          tags: dnd-planner:ci
+          platforms: linux/amd64
+          cache-from: type=gha
+
+      # The app's backups need PostgreSQL 16's pg_dump, to match the database.
+      - name: The image has pg_dump 16
+        run: docker run --rm --entrypoint pg_dump dnd-planner:ci --version | tee /dev/stderr | grep -q "PostgreSQL) 16\."
 
   publish:
     name: Publish Docker image

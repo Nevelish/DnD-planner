@@ -120,6 +120,10 @@ model AppSettings {
   vapidPublicKey  String? // made on first use: the key pair phone/browser notifications are signed with
   vapidPrivateKey String?
   backupAlert     String? // the backup problem admins were last told about ("failed:<time>", "stale:<file>"), so each is told once
+  backupTime      String    @default("04:00") // when the nightly backup runs, 24-hour clock in the server's TZ
+  backupKeep      Int       @default(14) // how many nightly backups to keep
+  backupLastRunAt DateTime? // the last backup attempt, scheduled or "Back up now"
+  backupLastError String?   @db.Text // why that attempt failed (pg_dump's message); null if it worked
   updatedAt DateTime @updatedAt
 }
 

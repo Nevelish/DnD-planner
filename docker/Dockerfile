@@ -1,6 +1,10 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22-alpine AS base
+# Alpine 3.23, not the newest: it's the last that packages the PostgreSQL 16
+# client tools, which the app's backups need to match the postgres:16 database
+# (a newer pg_dump's backups don't restore into 16). Move up together with
+# the database. The PR build in CI checks the image still builds.
+FROM node:22-alpine3.23 AS base
 
 # ---- deps: install full dependency tree (needed for prisma generate + build) ----
 FROM base AS deps
@@ -27,7 +31,9 @@ FROM base AS runner
 # tzdata: Alpine ships without timezone files, so a TZ env var (e.g.
 # Europe/Oslo, used for scheduled reminder text) would otherwise be ignored
 # by everything but Node's own bundled zone data.
-RUN apk add --no-cache openssl tzdata
+# postgresql16-client: pg_dump for the nightly backups (Admin -> Backups),
+# and pg_restore/psql for restoring one.
+RUN apk add --no-cache openssl tzdata postgresql16-client
 WORKDIR /app
 ENV NODE_ENV=production
 
@@ -46,7 +52,8 @@ COPY docker/entrypoint.sh ./entrypoint.sh
 # "/bin/sh\r" interpreter, which fails with "no such file or directory".
 RUN sed -i 's/\r$//' ./entrypoint.sh \
   && chmod +x ./entrypoint.sh \
-  && chown -R nextjs:nodejs /app
+  && chown -R nextjs:nodejs /app \
+  && mkdir -p /backups && chown nextjs:nodejs /backups
 
 USER nextjs
 
