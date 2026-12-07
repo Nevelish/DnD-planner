@@ -219,6 +219,8 @@ importer deploys images, it doesn't build them.
 2. Create a dataset for Postgres's data, e.g. `tank/apps/dnd-planner/pgdata`,
    so it's visible to TrueNAS's own snapshot/backup tooling instead of
    living in a Docker-managed volume.
+   Create another for the nightly backups, e.g.
+   `tank/apps/dnd-planner/backups` (see [Backups](#backups)).
 3. Copy `docker-compose.truenas.yml`, fill in every `REPLACE_ME` (secrets,
    the dataset path, and `NEXTAUTH_URL` — your public domain, e.g. a
    Cloudflare Tunnel hostname), and paste it into the Custom App YAML editor.
@@ -227,6 +229,56 @@ importer deploys images, it doesn't build them.
 5. Sign in once — since no admin exists yet, you become the admin
    automatically — then set the same public address in `/admin/settings` →
    Public URL, so invite and calendar links use it instead of `localhost`.
+
+## Backups
+
+Both compose files include a `backup` service. Every night at
+`BACKUP_TIME` (04:00 by default, in `TZ`) it saves a `pg_dump` of the whole
+database (notebooks, recaps, pictures, settings and all) as one file, like
+`dnd_planner-2026-12-08_040000.dump`. It keeps the newest `BACKUP_KEEP` (14),
+and makes one straight away whenever it starts. Its log says
+`backup saved: … (size)` each time, or `BACKUP FAILED`.
+
+- **TrueNAS:** create a dataset for them (e.g. `tank/apps/dnd-planner/backups`),
+  put its path and the database password in the `backup` service, and
+  redeploy. Backups on the same pool as the database don't survive the pool,
+  so also copy that dataset elsewhere with a **Cloud Sync** or
+  **Replication** task.
+- **Docker Compose:** backups go to `./backups` next to the compose file.
+
+The commands below run inside the backup container. Find its name with
+`docker ps --filter name=backup` (on TrueNAS it's something like
+`ix-dnd-planner-backup-1`) and use it in place of `<backup>`.
+
+**Take one now**, e.g. before an update. Files not named `dnd_planner-…` are
+never cleaned up:
+
+```bash
+docker exec <backup> sh -c 'pg_dump --format=custom --file=/backups/manual-$(date +%F).dump'
+```
+
+**Check a backup** by restoring it into a scratch database, without touching
+the real one:
+
+```bash
+docker exec <backup> createdb dnd_planner_check
+docker exec <backup> pg_restore --no-owner -d dnd_planner_check /backups/dnd_planner-2026-12-08_040000.dump
+docker exec <backup> psql -d dnd_planner_check -c 'SELECT count(*) FROM "User"'
+docker exec <backup> dropdb dnd_planner_check
+```
+
+**Restore one** (this replaces everything in the database):
+
+1. Stop the `app` container (on TrueNAS, stop the app, then start only
+   `postgres` and `backup` again; or `docker stop` the app's container).
+2. List the backups and pick one: `docker exec <backup> ls -lt /backups`
+3. Restore it:
+
+   ```bash
+   docker exec <backup> pg_restore --clean --if-exists --no-owner -d dnd_planner /backups/dnd_planner-2026-12-08_040000.dump
+   ```
+
+4. Start the app again. It applies any newer migrations itself.
 
 ## Local development (without Docker for the app)
 
