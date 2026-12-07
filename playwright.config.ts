@@ -1,7 +1,9 @@
+import fs from "node:fs";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 import { DISCORD_TEST_APP_ID, DISCORD_TEST_PUBLIC_KEY, FAKE_DISCORD_PORT } from "./e2e/discord";
-import { E2E_BACKUP_DIR } from "./e2e/backupDir";
+import { E2E_BACKUP_DIR, E2E_PG_DUMP_FAIL } from "./e2e/backupDir";
 
 /**
  * End-to-end tests: a production build of the app against a real Postgres
@@ -9,6 +11,9 @@ import { E2E_BACKUP_DIR } from "./e2e/backupDir";
  */
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 export const E2E_BASE_URL = `http://localhost:${PORT}`;
+// PostgreSQL 16's own pg_dump if it's installed alongside others (as on CI),
+// to match the postgres:16 test database, as the Docker image does.
+const PG16_BIN = "/usr/lib/postgresql/16/bin";
 export const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ?? "postgresql://dnd:dnd@localhost:5432/dnd_planner_e2e";
 
@@ -59,8 +64,11 @@ export default defineConfig({
       PUSH_ENDPOINT_ALLOW: "127.0.0.1:4700",
       // Lets the Foundry status check reach the fake Foundry in e2e/foundry.spec.ts.
       FOUNDRY_STATUS_ALLOW: "127.0.0.1:4710",
-      // Where Admin -> Backups looks (see e2e/backup-status.spec.ts).
+      // The app's backups (see e2e/backups.spec.ts), with a pg_dump the tests can make fail.
       BACKUP_DIR: E2E_BACKUP_DIR,
+      PG_BIN_DIR: path.join(__dirname, "e2e", "fake-pg-bin"),
+      E2E_PG_DUMP_FAIL,
+      E2E_REAL_PG_BIN: fs.existsSync(path.join(PG16_BIN, "pg_dump")) ? PG16_BIN : "",
       // The Discord bot, talking to a fake Discord the tests run (e2e/discord.ts).
       DISCORD_CLIENT_ID: DISCORD_TEST_APP_ID,
       DISCORD_PUBLIC_KEY: DISCORD_TEST_PUBLIC_KEY,

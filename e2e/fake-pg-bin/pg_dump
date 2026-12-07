@@ -1,0 +1,8 @@
+#!/bin/sh
+# pg_dump for the app under test (PG_BIN_DIR in playwright.config.ts): the
+# real one, except while e2e/backups.spec.ts asks it to fail.
+if [ -n "${E2E_PG_DUMP_FAIL:-}" ] && [ -e "$E2E_PG_DUMP_FAIL" ]; then
+  echo "pg_dump: error: connection to server failed: the tests said no" >&2
+  exit 1
+fi
+exec "${E2E_REAL_PG_BIN:+$E2E_REAL_PG_BIN/}pg_dump" "$@"

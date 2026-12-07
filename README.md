@@ -226,7 +226,8 @@ importer deploys images, it doesn't build them.
    so it's visible to TrueNAS's own snapshot/backup tooling instead of
    living in a Docker-managed volume.
    Create another for the nightly backups, e.g.
-   `tank/apps/dnd-planner/backups` (see [Backups](#backups)).
+   `tank/apps/dnd-planner/backups`, that user ID 1001 can write to (see
+   [Backups](#backups)).
 3. Copy `docker-compose.truenas.yml`, fill in every `REPLACE_ME` (secrets,
    the dataset path, and `NEXTAUTH_URL` — your public domain, e.g. a
    Cloudflare Tunnel hostname), and paste it into the Custom App YAML editor.
@@ -238,62 +239,63 @@ importer deploys images, it doesn't build them.
 
 ## Backups
 
-Both compose files include a `backup` service. Every night at
-`BACKUP_TIME` (04:00 by default, in `TZ`) it saves a `pg_dump` of the whole
-database (notebooks, recaps, pictures, settings and all) as one file, like
-`dnd_planner-2026-12-08_040000.dump`. It keeps the newest `BACKUP_KEEP` (14),
-and makes one straight away whenever it starts. Its log says
-`backup saved: … (size)` each time, or `BACKUP FAILED`.
+The app backs up its own database. Every night (04:00 by default, in the
+server's `TZ`) it saves a `pg_dump` of everything (notebooks, recaps,
+pictures, settings and all) as one file, like
+`dnd_planner-2026-12-08_040000.dump`, and keeps the newest 14. The first one
+is made a few minutes after it starts.
 
-- **TrueNAS:** create a dataset for them (e.g. `tank/apps/dnd-planner/backups`),
-  put its path and the database password in the `backup` service, and
-  redeploy. Backups on the same pool as the database don't survive the pool,
-  so also copy that dataset elsewhere with a **Cloud Sync** or
-  **Replication** task.
-- **Docker Compose:** backups go to `./backups` next to the compose file.
+All it needs is a folder, mounted into the `app` service at `/backups`:
 
-**Admin → Backups** shows how they're doing: when the last one was made,
-how big it is, and every backup kept. Admins get a notification (in the app,
-and on their phone if they've turned that on) when a backup fails, when none
-has been made for 36 hours, and again once they're working. For this the
-`app` service mounts the same folder, read-only, at `/backups` (both compose
-files do; on TrueNAS, use the same path as the `backup` service's). The app
-never writes to it. If the page says the app isn't allowed to read the
-folder, give everyone read access to the dataset.
+- **TrueNAS:** create a dataset for them (e.g. `tank/apps/dnd-planner/backups`)
+  and put its path in the `app` service's `volumes` in
+  `docker-compose.truenas.yml`. The app runs as user ID 1001, so that user
+  needs write access to the dataset: in **Datasets**, select it, **Edit**
+  its permissions, and give it (or "other") read, write and execute.
+  Backups on the same pool as the database don't survive the pool, so also
+  copy that dataset elsewhere with a **Cloud Sync** or **Replication** task.
+- **Docker Compose:** `docker-compose.yml` keeps them in the `backups` volume.
 
-The commands below run inside the backup container. Find its name with
-`docker ps --filter name=backup` (on TrueNAS it's something like
-`ix-dnd-planner-backup-1`) and use it in place of `<backup>`.
+**Admin → Backups** shows how they're doing: when the last one was made, the
+time they run and how many are kept (both can be changed there), and every
+backup, with a **Download** button to keep a copy somewhere else. **Back up
+now** makes one straight away, e.g. before an update. Admins get a
+notification (in the app, and on their phone if they've turned that on) when
+a backup fails, with pg_dump's reason, when none has been made for 36 hours,
+and again once they're working. Files in the folder not named
+`dnd_planner-…` are never cleaned up.
 
-**Take one now**, e.g. before an update. Files not named `dnd_planner-…` are
-never cleaned up:
-
-```bash
-docker exec <backup> sh -c 'pg_dump --format=custom --file=/backups/manual-$(date +%F).dump'
-```
+The commands below are run on the server (on TrueNAS: **System → Shell**).
+Find the database container's name with `docker ps` (on TrueNAS it's
+something like `ix-dnd-planner-postgres-1`) and use it in place of
+`<postgres>`; the app's is `<app>`. Replace the backup's path with yours.
 
 **Check a backup** by restoring it into a scratch database, without touching
 the real one:
 
 ```bash
-docker exec <backup> createdb dnd_planner_check
-docker exec <backup> pg_restore --no-owner -d dnd_planner_check /backups/dnd_planner-2026-12-08_040000.dump
-docker exec <backup> psql -d dnd_planner_check -c 'SELECT count(*) FROM "User"'
-docker exec <backup> dropdb dnd_planner_check
+docker exec <postgres> createdb -U dnd dnd_planner_check
+docker exec -i <postgres> pg_restore --no-owner -U dnd -d dnd_planner_check < /mnt/tank/apps/dnd-planner/backups/dnd_planner-2026-12-08_040000.dump
+docker exec <postgres> psql -U dnd -d dnd_planner_check -c 'SELECT count(*) FROM "User"'
+docker exec <postgres> dropdb -U dnd dnd_planner_check
 ```
 
 **Restore one** (this replaces everything in the database):
 
-1. Stop the `app` container (on TrueNAS, stop the app, then start only
-   `postgres` and `backup` again; or `docker stop` the app's container).
-2. List the backups and pick one: `docker exec <backup> ls -lt /backups`
-3. Restore it:
+1. Stop the app, so nothing changes mid-restore: `docker stop <app>`
+2. Restore the backup:
 
    ```bash
-   docker exec <backup> pg_restore --clean --if-exists --no-owner -d dnd_planner /backups/dnd_planner-2026-12-08_040000.dump
+   docker exec -i <postgres> pg_restore --clean --if-exists --no-owner -U dnd -d dnd_planner < /mnt/tank/apps/dnd-planner/backups/dnd_planner-2026-12-08_040000.dump
    ```
 
-4. Start the app again. It applies any newer migrations itself.
+3. Start the app again: `docker start <app>`. It applies any newer
+   migrations itself.
+
+**Moving from the old `backup` service:** delete that service from your
+YAML, keep the same folder mounted into `app` (without `:ro`), and give user
+ID 1001 write access as above. The backups already there show up on Admin →
+Backups and count towards how many are kept.
 
 ## Local development (without Docker for the app)
 
