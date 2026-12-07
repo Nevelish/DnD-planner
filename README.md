@@ -252,6 +252,15 @@ and makes one straight away whenever it starts. Its log says
   **Replication** task.
 - **Docker Compose:** backups go to `./backups` next to the compose file.
 
+**Admin → Backups** shows how they're doing: when the last one was made,
+how big it is, and every backup kept. Admins get a notification (in the app,
+and on their phone if they've turned that on) when a backup fails, when none
+has been made for 36 hours, and again once they're working. For this the
+`app` service mounts the same folder, read-only, at `/backups` (both compose
+files do; on TrueNAS, use the same path as the `backup` service's). The app
+never writes to it. If the page says the app isn't allowed to read the
+folder, give everyone read access to the dataset.
+
 The commands below run inside the backup container. Find its name with
 `docker ps --filter name=backup` (on TrueNAS it's something like
 `ix-dnd-planner-backup-1`) and use it in place of `<backup>`.

@@ -86,6 +86,7 @@ const DEFAULT_DISCORD_EMBED_COLORS: Record<NotificationType, number> = {
   SAFETY_TOOL_ADDED: 0xd9822b,
   RSVP_CHANGED: 0xb87e40,
   RECURRING_DRAFT_READY: 0x8e6fbd,
+  BACKUP_ALERT: 0xd9534f,
 };
 
 /** Mirrors whatever just got written to the in-app Notification to the

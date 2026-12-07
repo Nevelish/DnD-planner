@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 import { DISCORD_TEST_APP_ID, DISCORD_TEST_PUBLIC_KEY, FAKE_DISCORD_PORT } from "./e2e/discord";
+import { E2E_BACKUP_DIR } from "./e2e/backupDir";
 
 /**
  * End-to-end tests: a production build of the app against a real Postgres
@@ -58,6 +59,8 @@ export default defineConfig({
       PUSH_ENDPOINT_ALLOW: "127.0.0.1:4700",
       // Lets the Foundry status check reach the fake Foundry in e2e/foundry.spec.ts.
       FOUNDRY_STATUS_ALLOW: "127.0.0.1:4710",
+      // Where Admin -> Backups looks (see e2e/backup-status.spec.ts).
+      BACKUP_DIR: E2E_BACKUP_DIR,
       // The Discord bot, talking to a fake Discord the tests run (e2e/discord.ts).
       DISCORD_CLIENT_ID: DISCORD_TEST_APP_ID,
       DISCORD_PUBLIC_KEY: DISCORD_TEST_PUBLIC_KEY,

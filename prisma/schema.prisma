@@ -119,6 +119,7 @@ model AppSettings {
   publicUrl String? // overrides NEXTAUTH_URL for building absolute links (invites, calendar feed)
   vapidPublicKey  String? // made on first use: the key pair phone/browser notifications are signed with
   vapidPrivateKey String?
+  backupAlert     String? // the backup problem admins were last told about ("failed:<time>", "stale:<file>"), so each is told once
   updatedAt DateTime @updatedAt
 }
 
@@ -417,6 +418,7 @@ enum NotificationType {
   SAFETY_TOOL_ADDED
   DATE_POLL_OPENED
   PAGE_REVEALED // the DM shared a page from their notebook with the party
+  BACKUP_ALERT // to admins: a nightly backup failed or stopped, or is working again
 }
 
 model Notification {

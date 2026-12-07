@@ -1,4 +1,5 @@
 import { sendDueReminders } from "@/lib/sessionReminders";
+import { checkBackups } from "@/lib/backups";
 
 // Every five minutes; the end-to-end tests set a shorter interval so they
 // don't have to wait for a reminder.
@@ -15,8 +16,11 @@ const scheduler = globalThis as typeof globalThis & {
 export function startReminderScheduler() {
   if (scheduler.__sessionReminderTimer) return;
 
-  const check = () =>
-    sendDueReminders().catch((err) => console.error("[reminders] check failed:", err));
+  const check = () => {
+    void sendDueReminders().catch((err) => console.error("[reminders] check failed:", err));
+    // Also: tell the admins if the nightly backups have failed or stopped.
+    void checkBackups().catch((err) => console.error("[backups] check failed:", err));
+  };
 
   scheduler.__sessionReminderTimer = setInterval(check, CHECK_INTERVAL_MS);
   setTimeout(check, FIRST_CHECK_DELAY_MS);
