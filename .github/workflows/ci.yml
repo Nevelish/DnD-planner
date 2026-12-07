@@ -22,7 +22,10 @@ concurrency:
 jobs:
   e2e:
     name: e2e
-    runs-on: ubuntu-latest
+    # Pinned (not ubuntu-latest): Ubuntu 24.04 still packages the PostgreSQL
+    # 16 client tools, which the backup test needs to match the postgres:16
+    # service below and the backup container. Move up together with them.
+    runs-on: ubuntu-24.04
     # A normal run takes about 5 minutes; don't let a hung step sit for hours.
     timeout-minutes: 30
     services:
