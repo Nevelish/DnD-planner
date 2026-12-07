@@ -29,5 +29,55 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Nightly database backups: a pg_dump of everything (notebooks, recaps,
+  # pictures, settings) at BACKUP_TIME, keeping the last BACKUP_KEEP. See
+  # "Backups" in the README for restoring one. The script is inline (not a
+  # file) so this compose file works pasted into TrueNAS's YAML installer.
+  backup:
+    image: postgres:16-alpine
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      BACKUP_TIME: "04:00" # 24-hour clock, in TZ
+      BACKUP_KEEP: "14" # how many to keep
+      TZ: Europe/Oslo
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        # Nightly backups of the planner's database (pg_dump), kept for BACKUP_KEEP
+        # days. Runs in the official postgres image, so pg_dump matches the server.
+        set -u
+        dir="$${BACKUP_DIR:-/backups}"
+        mkdir -p "$$dir"
+        backup() {
+          name="dnd_planner-$$(date +%Y-%m-%d_%H%M%S).dump"
+          if pg_dump --format=custom --file="$$dir/.partial-$$name"; then
+            mv "$$dir/.partial-$$name" "$$dir/$$name"
+            echo "$$(date '+%F %T') backup saved: $$name ($$(du -h "$$dir/$$name" | cut -f1))"
+            ls -1t "$$dir"/dnd_planner-*.dump | tail -n "+$$((BACKUP_KEEP + 1))" | xargs -r rm -f --
+          else
+            rm -f "$$dir/.partial-$$name"
+            echo "$$(date '+%F %T') BACKUP FAILED" >&2
+          fi
+        }
+        until pg_isready -q; do sleep 5; done
+        backup
+        [ "$${BACKUP_ONCE:-}" = "1" ] && exit 0
+        while true; do
+          now=$$(date +%s)
+          next=$$(date -d "$$(date +%F) $$BACKUP_TIME" +%s)
+          [ "$$next" -le "$$now" ] && next=$$((next + 86400))
+          sleep $$((next - now))
+          backup
+        done
+    restart: unless-stopped
+
 volumes:
   pgdata:

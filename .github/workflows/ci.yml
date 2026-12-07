@@ -22,7 +22,10 @@ concurrency:
 jobs:
   e2e:
     name: e2e
-    runs-on: ubuntu-latest
+    # Pinned (not ubuntu-latest): Ubuntu 24.04 still packages the PostgreSQL
+    # 16 client tools, which the backup test needs to match the postgres:16
+    # service below and the backup container. Move up together with them.
+    runs-on: ubuntu-24.04
     # A normal run takes about 5 minutes; don't let a hung step sit for hours.
     timeout-minutes: 30
     services:
@@ -52,10 +55,14 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Install Chromium for Playwright, and psql for test fixtures
+      # The PostgreSQL 16 client tools, to match the postgres:16 service: the
+      # backup test dumps and restores with them, as the backup container
+      # does with its own (the runner's default pg_dump is newer, and its
+      # dumps don't restore into 16).
+      - name: Install Chromium for Playwright, and the PostgreSQL 16 client tools
         run: |
           npx playwright install --with-deps chromium
-          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          sudo apt-get update && sudo apt-get install -y postgresql-client-16
 
       - name: Lint
         run: npm run lint
