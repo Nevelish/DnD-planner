@@ -132,7 +132,11 @@ jobs:
           if curl -sI http://localhost:3000/signin | grep -qi "^x-powered-by"; then echo "X-Powered-By is showing"; exit 1; fi
 
       - name: Image size
-        run: docker image ls dnd-planner:ci --format 'Image size - {{.Size}}' | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          docker image ls dnd-planner:ci --format 'Image size - {{.Size}}' | tee -a "$GITHUB_STEP_SUMMARY"
+          docker history dnd-planner:ci --format '{{.Size}}\t{{.CreatedBy}}' | cut -c1-120
+          docker run --rm --entrypoint sh dnd-planner:ci -c \
+            'du -sh /app/node_modules /app/.next; cd /app/node_modules && du -sh * @*/* | sort -h | tail -20'
 
   publish:
     name: Publish Docker image
