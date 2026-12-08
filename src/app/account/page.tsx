@@ -14,6 +14,7 @@ import { ConnectDiscordButton } from "@/components/account/connect-discord-butto
 import { NotificationPrefsForm } from "@/components/account/notification-prefs-form";
 import { AvatarUploader } from "@/components/account/avatar-uploader";
 import { PushNotificationsCard } from "@/components/account/push-notifications-card";
+import { PasskeysCard } from "@/components/account/passkeys-card";
 import { vapidKeys } from "@/lib/push";
 import { formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 
@@ -25,7 +26,7 @@ export default async function AccountPage() {
     select: { id: true },
   });
   const discordEnabled = !!process.env.DISCORD_CLIENT_ID;
-  const [{ publicKey }, devices, prefs] = await Promise.all([
+  const [{ publicKey }, devices, prefs, passkeys] = await Promise.all([
     vapidKeys(),
     prisma.pushSubscription.findMany({
       where: { userId },
@@ -33,6 +34,11 @@ export default async function AccountPage() {
       select: { id: true, endpoint: true, label: true, createdAt: true },
     }),
     getDateTimePrefs(userId),
+    prisma.passkey.findMany({
+      where: { userId },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, name: true, createdAt: true, lastUsedAt: true, backedUp: true },
+    }),
   ]);
 
   return (
@@ -124,6 +130,27 @@ export default async function AccountPage() {
               mutedMentionTypes={user.mutedMentionTypes}
               mutedPushTypes={user.mutedPushTypes}
               hasDiscordId={!!user.discordUserId}
+            />
+          </CardContent>
+        </Card>
+
+        <Card id="passkeys" className="scroll-mt-20">
+          <CardHeader>
+            <CardTitle>Passkeys</CardTitle>
+            <CardDescription>
+              Sign in with your fingerprint, face or screen lock instead of a password. A passkey can&apos;t be
+              guessed or phished, and your password and Discord sign-in keep working too.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pb-6">
+            <PasskeysCard
+              passkeys={passkeys.map((p) => ({
+                id: p.id,
+                name: p.name,
+                addedOn: formatDateOnlyForUser(p.createdAt, prefs),
+                lastUsedOn: p.lastUsedAt ? formatDateOnlyForUser(p.lastUsedAt, prefs) : null,
+                backedUp: p.backedUp,
+              }))}
             />
           </CardContent>
         </Card>

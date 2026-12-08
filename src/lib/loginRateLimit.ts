@@ -60,6 +60,24 @@ export function recordLoginFailure(email: string, ip: string, now = Date.now()) 
   }
 }
 
+/**
+ * Passkey sign-ins, limited per IP only. A passkey can't be guessed, so
+ * this just stops one machine hammering the server; and with no email to
+ * count against, a stranger can't use failed passkey attempts to lock
+ * someone out of their password.
+ */
+export function passkeyRetryAfterMs(ip: string, now = Date.now()): number {
+  const counter = live(`passkey-ip:${ip}`, now);
+  return counter && counter.failures >= MAX_FAILURES_PER_IP ? counter.windowEndsAt - now : 0;
+}
+
+export function recordPasskeyFailure(ip: string, now = Date.now()) {
+  const key = `passkey-ip:${ip}`;
+  const counter = live(key, now);
+  if (counter) counter.failures += 1;
+  else counters.set(key, { failures: 1, windowEndsAt: now + WINDOW_MS });
+}
+
 export function clearLoginFailures(email: string) {
   counters.delete(keys(email, "").email.key);
 }

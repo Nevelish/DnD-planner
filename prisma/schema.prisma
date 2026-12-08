@@ -74,6 +74,7 @@ model User {
   safetyEntries     SafetyEntry[]
   oneShotWaitlists  OneShotWaitlist[]
   dmRequests        DmRequest[]
+  passkeys          Passkey[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -494,6 +495,26 @@ enum NotificationType {
   ONE_SHOT_SEAT // a seat in a one-shot came free for someone on its waitlist
   DM_REQUEST_SENT // to the DM: a player sent downtime or a question (private, never posted)
   DM_REQUEST_ANSWERED // to the player: the DM answered it, saved it for a session, or dealt with it
+  PASSKEY_ADDED // to the account's owner: a passkey was added, so one they didn't add stands out
+}
+
+/// A passkey that signs in to this account. Only the public key is kept:
+/// the private key never leaves the person's device or password manager.
+model Passkey {
+  id           String    @id @default(cuid())
+  userId       String
+  credentialId String    @unique // base64url, as the browser sends it back when signing in
+  publicKey    Bytes
+  counter      BigInt    @default(0) // the signature counter; one going backwards means a cloned key
+  transports   String[]  @default([])
+  backedUp     Boolean   @default(false) // synced to the person's password manager (iCloud, Google, ...)
+  name         String // "Chrome on Android", renamable
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Notification {

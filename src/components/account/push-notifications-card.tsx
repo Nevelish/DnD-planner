@@ -7,6 +7,7 @@ import { BellRingIcon, SmartphoneIcon, XIcon } from "lucide-react";
 
 import { removePushSubscription, savePushSubscription, sendTestPush } from "@/lib/actions/push";
 import { errorMessage } from "@/lib/userError";
+import { deviceLabel } from "@/lib/deviceLabel";
 import { Button } from "@/components/ui/button";
 
 export type PushDevice = { id: string; endpoint: string; label: string | null; addedOn: string };
@@ -29,14 +30,6 @@ function browserSupport(): Support {
   return ios && !installed ? "install-first" : "unsupported";
 }
 const noSubscription = () => () => {};
-
-/** "Chrome on Android", for the list of devices. */
-function deviceLabel() {
-  const ua = navigator.userAgent;
-  const browser = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Browser";
-  const os = /Android/.test(ua) ? "Android" : /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "";
-  return os ? `${browser} on ${os}` : browser;
-}
 
 /**
  * Phone and browser notifications: switch them on for this device, send a

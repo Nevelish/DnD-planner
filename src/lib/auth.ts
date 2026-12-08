@@ -16,10 +16,16 @@ import {
   loginRetryAfterMs,
   recordLoginFailure,
 } from "@/lib/loginRateLimit";
+import { verifyPasskeySignIn } from "@/lib/passkeys";
 
 /** Too many failed sign-ins for this email or IP; the form shows a wait message. */
 class TooManyAttempts extends CredentialsSignin {
   code = "too_many_attempts";
+}
+
+/** A passkey that isn't on any account here (removed, or made for another planner). */
+class UnknownPasskey extends CredentialsSignin {
+  code = "unknown_passkey";
 }
 
 /**
@@ -85,6 +91,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           image: user.image,
         };
+      },
+    }),
+    // Signing in with a passkey: the browser's signed answer to a challenge
+    // from lib/passkeys.ts, posted by the sign-in page's passkey button.
+    Credentials({
+      id: "passkey",
+      name: "Passkey",
+      credentials: { response: {} },
+      async authorize(rawCredentials, request) {
+        const result = await verifyPasskeySignIn(rawCredentials?.response, clientIp(request?.headers));
+        if (result.ok) return result.user;
+        if (result.reason === "too-many") throw new TooManyAttempts();
+        if (result.reason === "unknown") throw new UnknownPasskey();
+        return null;
       },
     }),
   ],

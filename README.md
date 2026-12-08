@@ -10,7 +10,15 @@ import, and in-app notifications.
 
 ## Features
 
-- **Sign in** with email/password or Discord.
+- **Sign in** with email/password, Discord, or a passkey.
+- **Passkeys**: under Account → Passkeys, add one on your phone or computer,
+  then sign in with your fingerprint, face or screen lock instead of a
+  password (no email to type: the device offers its passkeys, also in the
+  email field's suggestions). Add as many as you like, rename or remove
+  them, and you get a notification whenever one is added. Passkeys belong
+  to the planner's public address (the admin's public URL setting, else
+  `NEXTAUTH_URL`), so they only work there, over HTTPS; if that address
+  ever changes, sign in with your password or Discord and add new ones.
 - **Per-campaign roles** — the same account can DM one campaign and play in
   another.
 - **Campaigns**: create, invite players via a shareable link or invite code
@@ -190,7 +198,8 @@ import, and in-app notifications.
   are cropped, shrunk and re-encoded on upload, which also strips hidden
   data like phone GPS tags, and they're stored in Postgres (no extra
   volume needed).
-- **Account settings**: change your password (email/password accounts only).
+- **Account settings**: change your password (email/password accounts only)
+  and manage your passkeys.
 - **Dark mode**: light/dark/system, toggle in the nav.
 - **Admin panel**: the first person to ever sign in becomes admin
   automatically — no setup step or env var needed. Admins can set the
@@ -207,7 +216,11 @@ import, and in-app notifications.
   other devices.
 - Sign-in is rate limited: 5 wrong passwords for an account, or 20 from one
   IP, lock that out for 15 minutes (the counters live in memory and reset
-  when the app restarts).
+  when the app restarts). Failed passkey sign-ins count per IP only.
+- Passkeys keep only the public key on the server. Each sign-in signs a
+  one-time challenge that expires after 5 minutes, needs the person's
+  fingerprint, face or PIN, and is refused if the key's signature counter
+  goes backwards (a copied key). Disabled accounts can't sign in with one.
 - Responses carry standard security headers (no framing by other sites,
   no MIME sniffing, a strict referrer policy).
 - `GET /api/health` returns `{"status":"ok"}` while the app and database are
