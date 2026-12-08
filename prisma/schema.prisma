@@ -73,6 +73,7 @@ model User {
   notebookPagesMade NotebookPage[]    @relation("NotebookPagesCreated")
   safetyEntries     SafetyEntry[]
   oneShotWaitlists  OneShotWaitlist[]
+  dmRequests        DmRequest[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -175,6 +176,41 @@ model Campaign {
   notebookImages   NotebookImage[]
   removals         CampaignRemoval[]
   waitlist         OneShotWaitlist[]
+  dmRequests       DmRequest[]
+}
+
+enum DmRequestKind {
+  DOWNTIME // what their character does between sessions
+  QUESTION // something they'd like to know, or check with the DM
+}
+
+enum DmRequestStatus {
+  OPEN // waiting for the DM
+  NEXT_SESSION // the DM will pick it up at a session (sessionProposalId)
+  RESOLVED // answered, or dealt with at the table
+}
+
+/// A player's private downtime request or question to the DM. Only they
+/// and the DM ever see it.
+model DmRequest {
+  id                String          @id @default(cuid())
+  campaignId        String
+  authorId          String
+  kind              DmRequestKind
+  body              String          @db.Text
+  status            DmRequestStatus @default(OPEN)
+  answer            String?         @db.Text
+  answeredAt        DateTime?
+  sessionProposalId String? // the session the DM saved it for
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  campaign Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  author   User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  session  SessionProposal? @relation(fields: [sessionProposalId], references: [id], onDelete: SetNull)
+
+  @@index([campaignId, status])
+  @@index([sessionProposalId])
 }
 
 enum CampaignKind {
@@ -252,6 +288,7 @@ model SessionProposal {
   datePoll        DatePoll?
   prepPage        NotebookPage?
   discordMessages DiscordSessionMessage[]
+  dmRequests      DmRequest[]
 
   @@index([campaignId, startsAt])
 }
@@ -455,6 +492,8 @@ enum NotificationType {
   BACKUP_ALERT // to admins: a nightly backup failed or stopped, or is working again
   ONE_SHOT_POSTED // to everyone: someone is running a one-shot with seats to claim
   ONE_SHOT_SEAT // a seat in a one-shot came free for someone on its waitlist
+  DM_REQUEST_SENT // to the DM: a player sent downtime or a question (private, never posted)
+  DM_REQUEST_ANSWERED // to the player: the DM answered it, saved it for a session, or dealt with it
 }
 
 model Notification {

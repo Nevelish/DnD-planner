@@ -33,6 +33,20 @@ import, and in-app notifications.
   players. New sessions start from the last session's place, and moving a
   session (or taking it online) notifies the party. Both show up in the
   .ics feed, so they land in everyone's calendar app.
+- **Downtime and questions to the DM**: on a campaign's **Requests** tab,
+  players send the DM what their character does between sessions, or a
+  question ("Would I know who the masked woman was?"). Only that player and
+  the DM ever see it, and it's never posted to Discord. The DM gets a
+  notification and a count on the tab, then answers it, saves it for the
+  next session (where it shows up on that session's page, next to their
+  prep), or marks it done once it's been played out. The player is told
+  each time, and can change or withdraw it until the DM picks it up.
+- **Campaign stats**: the **Stats** tab shows everyone sessions played,
+  hours at the table, the average and longest session, the usual game day,
+  recaps written, how far the story has come (from the in-world dates), and
+  each player's sessions and attendance streaks. A **year in review** sums
+  up each year (busiest month, who never missed one, who joined, the top
+  recap writer), and the DM can post it to the campaign's Discord channel.
 - **One-shots**: anyone can run one from **One-shots → Run a one-shot**:
   a name, a pitch, when and where, how many seats, and what to bring for
   characters (e.g. "Level 5, bring your own on D&D Beyond" or "pregens

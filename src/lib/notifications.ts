@@ -68,6 +68,9 @@ async function postViaBot(input: {
   }
 }
 
+// Never posted to Discord, whatever the campaign's settings say.
+const PRIVATE_TYPES: NotificationType[] = ["SAFETY_TOOL_ADDED", "DM_REQUEST_SENT", "DM_REQUEST_ANSWERED"];
+
 // Fallback embed color per event type, used whenever a call site doesn't
 // supply its own override (e.g. RSVP_CHANGED's Yes/No-specific color).
 const DEFAULT_DISCORD_EMBED_COLORS: Record<NotificationType, number> = {
@@ -89,6 +92,9 @@ const DEFAULT_DISCORD_EMBED_COLORS: Record<NotificationType, number> = {
   BACKUP_ALERT: 0xd9534f,
   ONE_SHOT_POSTED: 0x8e6fbd,
   ONE_SHOT_SEAT: 0x57a64a,
+  // Private between a player and the DM: never posted.
+  DM_REQUEST_SENT: 0x8e6fbd,
+  DM_REQUEST_ANSWERED: 0x8e6fbd,
 };
 
 /** Mirrors whatever just got written to the in-app Notification to the
@@ -117,8 +123,9 @@ async function notifyDiscord(
   },
 ) {
   if (!campaignId) return;
-  // Lines and veils are private to the group; never post them to a channel.
-  if (input.type === "SAFETY_TOOL_ADDED") return;
+  // Lines and veils are private to the group, and requests to the DM are
+  // private to the player and the DM; never post them to a channel.
+  if (PRIVATE_TYPES.includes(input.type)) return;
 
   const campaign = await prisma.campaign.findUnique({
     where: { id: campaignId },

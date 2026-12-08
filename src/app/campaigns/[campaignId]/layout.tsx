@@ -6,6 +6,7 @@ import { requireMembershipForPage } from "@/lib/permissions";
 import { Badge } from "@/components/ui/badge";
 import { TabNav } from "@/components/layout/tab-nav";
 import { CampaignSearchBox } from "@/components/campaigns/campaign-search-box";
+import { openRequestCount } from "@/lib/dmRequests";
 
 export default async function CampaignLayout({
   children,
@@ -24,12 +25,15 @@ export default async function CampaignLayout({
   if (!campaign) notFound();
 
   const isDM = membership.role === "DM";
+  const waiting = isDM ? await openRequestCount(campaignId) : 0;
 
   const tabs = [
     { href: `/campaigns/${campaignId}`, label: "Overview" },
     { href: `/campaigns/${campaignId}/sessions`, label: "Sessions" },
     { href: `/campaigns/${campaignId}/roster`, label: "Roster" },
     { href: `/campaigns/${campaignId}/notes`, label: "Notes" },
+    { href: `/campaigns/${campaignId}/requests`, label: waiting ? `Requests (${waiting})` : "Requests" },
+    { href: `/campaigns/${campaignId}/stats`, label: "Stats" },
     { href: `/campaigns/${campaignId}/safety`, label: "Safety" },
     { href: `/campaigns/${campaignId}/members`, label: "Members" },
     ...(isDM
