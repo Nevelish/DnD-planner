@@ -10,6 +10,7 @@ export const MENTION_EVENT_TYPES: readonly NotificationType[] = [
   "SESSION_CANCELLED",
   "SESSION_REMINDER",
   "DATE_POLL_OPENED",
+  "ONE_SHOT_SEAT", // a ping in the one-shot's post when a seat comes free for them
 ];
 
 type PrefItem = { type: NotificationType; label: string };
@@ -31,6 +32,13 @@ export const NOTIFICATION_PREF_GROUPS: { heading: string; items: PrefItem[] }[] 
       { type: "PAGE_REVEALED", label: "The DM reveals a page to the party" },
       { type: "RSVP_CHANGED", label: "Someone's RSVP changes" },
       { type: "SAFETY_TOOL_ADDED", label: "A line or veil is added" },
+    ],
+  },
+  {
+    heading: "One-shots",
+    items: [
+      { type: "ONE_SHOT_POSTED", label: "Someone posts a one-shot" },
+      { type: "ONE_SHOT_SEAT", label: "You get a seat from the waitlist" },
     ],
   },
   {

@@ -39,10 +39,10 @@ export function JoinByCodeDialog() {
 
     startTransition(async () => {
       try {
-        const { campaignId } = await joinCampaignByCode(inviteCode);
+        const { url } = await joinCampaignByCode(inviteCode);
         setOpen(false);
         setCode("");
-        router.push(`/campaigns/${campaignId}`);
+        router.push(url);
       } catch (e) {
         toast.error(errorMessage(e));
       }

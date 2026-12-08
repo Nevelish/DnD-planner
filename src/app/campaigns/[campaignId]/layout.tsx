@@ -19,7 +19,7 @@ export default async function CampaignLayout({
 
   const campaign = await prisma.campaign.findUnique({
     where: { id: campaignId },
-    select: { name: true },
+    select: { name: true, kind: true },
   });
   if (!campaign) notFound();
 
@@ -44,6 +44,7 @@ export default async function CampaignLayout({
         <Badge variant={isDM ? "default" : "secondary"}>
           {isDM ? "DM" : "Player"}
         </Badge>
+        {campaign.kind === "ONE_SHOT" && <Badge variant="outline">One-shot</Badge>}
         <Suspense>
           <CampaignSearchBox campaignId={campaignId} className="w-full sm:ml-auto sm:w-64" />
         </Suspense>

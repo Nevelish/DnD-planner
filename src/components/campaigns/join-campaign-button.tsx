@@ -15,8 +15,8 @@ export function JoinCampaignButton({ inviteCode }: { inviteCode: string }) {
   function handleJoin() {
     startTransition(async () => {
       try {
-        const { campaignId } = await joinCampaignByCode(inviteCode);
-        router.push(`/campaigns/${campaignId}`);
+        const { url } = await joinCampaignByCode(inviteCode);
+        router.push(url);
       } catch (e) {
         toast.error(errorMessage(e));
       }

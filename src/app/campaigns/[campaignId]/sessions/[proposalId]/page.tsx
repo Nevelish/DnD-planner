@@ -54,7 +54,7 @@ export default async function SessionDetailPage({
       include: {
         rsvps: { include: { member: { include: { user: { select: PUBLIC_USER_SELECT } } } } },
         recapAuthor: { select: { name: true, email: true } },
-        campaign: { select: { foundryUrl: true } },
+        campaign: { select: { foundryUrl: true, kind: true } },
       },
     }),
     getDateTimePrefs(userId),
@@ -148,7 +148,7 @@ export default async function SessionDetailPage({
             </p>
           )}
 
-          {!isDM && isActive && (
+          {!isDM && isActive && proposal.campaign.kind !== "ONE_SHOT" && (
             <RsvpButtonGroup
               campaignId={campaignId}
               proposalId={proposal.id}

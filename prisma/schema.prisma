@@ -72,6 +72,7 @@ model User {
   notebookPages     NotebookPage[]    @relation("NotebookPages")
   notebookPagesMade NotebookPage[]    @relation("NotebookPagesCreated")
   safetyEntries     SafetyEntry[]
+  oneShotWaitlists  OneShotWaitlist[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -150,6 +151,13 @@ model Campaign {
   discordAssignRole    Boolean            @default(false) // the bot gives that role to players who join from Discord, and takes it back when they leave
   discordGuildId       String? // the Discord server the channel and role are in (needed to give out the role)
   foundryUrl           String? // the campaign's Foundry VTT address, for "Join on Foundry" on online sessions
+  kind                 CampaignKind       @default(CAMPAIGN)
+  // One-shots only: anyone with an account can claim one of `seats` (the
+  // DM's not counted) until `signupClosesAt` or the game starts; then they
+  // join a waitlist, which moves up by itself when a seat frees up.
+  seats                Int?
+  signupClosesAt       DateTime?
+  characterNote        String?            @db.Text // e.g. "Level 5, bring your own" or "Pregens provided"
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
@@ -166,6 +174,28 @@ model Campaign {
   notebookPages    NotebookPage[]
   notebookImages   NotebookImage[]
   removals         CampaignRemoval[]
+  waitlist         OneShotWaitlist[]
+}
+
+enum CampaignKind {
+  CAMPAIGN
+  ONE_SHOT
+}
+
+/// Someone waiting for a seat in a one-shot, in the order they asked
+/// (`position`, which the DM can change).
+model OneShotWaitlist {
+  id         String   @id @default(cuid())
+  campaignId String
+  userId     String
+  position   Int
+  createdAt  DateTime @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, userId])
+  @@index([campaignId, position])
 }
 
 model CampaignMember {
@@ -423,6 +453,8 @@ enum NotificationType {
   DATE_POLL_OPENED
   PAGE_REVEALED // the DM shared a page from their notebook with the party
   BACKUP_ALERT // to admins: a nightly backup failed or stopped, or is working again
+  ONE_SHOT_POSTED // to everyone: someone is running a one-shot with seats to claim
+  ONE_SHOT_SEAT // a seat in a one-shot came free for someone on its waitlist
 }
 
 model Notification {

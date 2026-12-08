@@ -33,6 +33,25 @@ import, and in-app notifications.
   players. New sessions start from the last session's place, and moving a
   session (or taking it online) notifies the party. Both show up in the
   .ics feed, so they land in everyone's calendar app.
+- **One-shots**: anyone can run one from **One-shots → Run a one-shot**:
+  a name, a pitch, when and where, how many seats, and what to bring for
+  characters (e.g. "Level 5, bring your own on D&D Beyond" or "pregens
+  provided"), with an optional time for sign-ups to close. Everyone on the
+  planner is told (in the app, and on their phone if they've turned that
+  on), and can claim a seat on the One-shots page; once they're gone, they
+  join a waitlist instead. When a seat frees up (someone gives theirs up,
+  the DM removes someone or adds seats), the first person waiting gets it
+  straight away and is told, including a ping on Discord. The DM can move
+  people up the waitlist or take them off it from the one-shot's page, and
+  change the seats on its Settings tab. A seat is the RSVP, so there's no
+  Yes/Maybe/No; otherwise a one-shot works like a small campaign (session
+  page, recap, notes, D&D Beyond roster), and once it's played it moves to
+  **Past one-shots**. If the DM runs a campaign the Discord bot posts in,
+  the bot can announce it in that channel, with **Claim a seat** (or **Join
+  the waitlist**) and **Can't make it anymore** buttons and the seats and
+  waitlist kept up to date on the post. Those buttons work for anyone whose
+  planner account is linked to their Discord (by signing in with Discord
+  once); anyone else gets a link to do that first.
 - **Date polls**: not sure which day works? The DM offers a few dates,
   players mark each Yes/Maybe/No, and the best one is highlighted. If none
   work, anyone can suggest another date (they're counted as a Yes, and
