@@ -16,6 +16,7 @@ export default async function AdminUsersPage() {
       disabled: true,
       passwordHash: true,
       createdAt: true,
+      _count: { select: { passkeys: true } },
     },
   });
 
@@ -26,6 +27,7 @@ export default async function AdminUsersPage() {
     role: u.role,
     disabled: u.disabled,
     hasPassword: u.passwordHash !== null,
+    passkeys: u._count.passkeys,
     createdAt: u.createdAt.toISOString(),
   }));
 

@@ -19,6 +19,10 @@ import, and in-app notifications.
   to the planner's public address (the admin's public URL setting, else
   `NEXTAUTH_URL`), so they only work there, over HTTPS; if that address
   ever changes, sign in with your password or Discord and add new ones.
+  Lost or stolen phone: the person signs in another way and removes it, or
+  an admin uses **Remove passkeys** on the admin page, which deletes all of
+  their passkeys and signs them out everywhere (a password reset alone
+  wouldn't stop a passkey).
 - **Per-campaign roles** — the same account can DM one campaign and play in
   another.
 - **Campaigns**: create, invite players via a shareable link or invite code
@@ -205,8 +209,9 @@ import, and in-app notifications.
   automatically — no setup step or env var needed. Admins can set the
   server's public URL (so invite/calendar links don't show `localhost`
   behind a reverse proxy or tunnel), create accounts, promote/demote other
-  admins, disable/re-enable accounts, and reset a forgotten password for
-  any email/password account — all without needing an email server.
+  admins, disable/re-enable accounts, reset a forgotten password for
+  any email/password account, and remove someone's passkeys after a lost
+  phone — all without needing an email server.
 
 ## Security
 

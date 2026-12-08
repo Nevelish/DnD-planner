@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
-import { BASE_URL, PLAYER1, PLAYER2, go, login, resetDatabase, sql, tamper, userId } from "./support";
+import { BASE_URL, DM, PLAYER1, PLAYER2, go, login, resetDatabase, sql, tamper, userId } from "./support";
 
 /**
  * Passkeys: added in Account settings, then used to sign in with no
@@ -180,6 +180,32 @@ test("a made-up passkey answer posted straight to Auth.js doesn't sign in", asyn
   };
   expect(await directPasskeySignIn(browser, JSON.stringify(fake))).toBe(false);
   expect(await directPasskeySignIn(browser, "not json")).toBe(false);
+});
+
+test("after a lost phone, an admin removes someone's passkeys and signs them out", async ({ browser }) => {
+  sql(`UPDATE "User" SET role = 'ADMIN' WHERE email = '${DM}'`);
+  const admin = await login(browser, DM);
+  await go(admin, "/admin/users");
+  const row = admin.getByRole("listitem").filter({ hasText: "Rin Rogue" });
+  await expect(row).toContainText("1 passkey");
+  await admin.getByRole("button", { name: "Actions for Rin Rogue" }).click();
+  await admin.getByRole("menuitem", { name: "Remove passkeys (1)" }).click();
+  await expect(admin.getByText("Passkeys removed. Rin Rogue is signed out everywhere.")).toBeVisible();
+  await expect(row).not.toContainText("passkey");
+  expect(passkeyCount(PLAYER2)).toBe("0");
+  expect(sql(`SELECT title FROM "Notification" WHERE type = 'PASSKEYS_REMOVED' AND "recipientId" = '${userId(PLAYER2)}'`)).toBe(
+    "An admin removed your passkeys",
+  );
+  // The admin's own passkeys are managed in Account settings, not here.
+  await admin.getByRole("button", { name: /^Actions for Dana/ }).click();
+  await expect(admin.getByRole("menuitem", { name: /Remove passkeys/ })).toHaveCount(0);
+  await admin.context().close();
+
+  // Whoever has the phone is signed out, and its passkey no longer works.
+  await go(rin, "/dashboard");
+  expect(new URL(rin.url()).pathname).toBe("/signin");
+  await rin.getByRole("button", { name: "Sign in with a passkey" }).click();
+  await expect(rin.getByText("That passkey isn't on any account here any more.", { exact: false })).toBeVisible();
 });
 
 async function directPasskeySignIn(browser: Browser, response: string) {

@@ -496,6 +496,7 @@ enum NotificationType {
   DM_REQUEST_SENT // to the DM: a player sent downtime or a question (private, never posted)
   DM_REQUEST_ANSWERED // to the player: the DM answered it, saved it for a session, or dealt with it
   PASSKEY_ADDED // to the account's owner: a passkey was added, so one they didn't add stands out
+  PASSKEYS_REMOVED // to the account's owner: an admin removed their passkeys (a lost or stolen device)
 }
 
 /// A passkey that signs in to this account. Only the public key is kept:

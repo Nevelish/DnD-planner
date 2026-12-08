@@ -14,6 +14,7 @@ import {
 import { UserError } from "@/lib/userError";
 import { linkedDiscordIdOf, takeCampaignRoles } from "@/lib/discord/roles";
 import { formatBytes, runBackup } from "@/lib/backups";
+import { createNotification } from "@/lib/notifications";
 
 export type ActionResult = { error?: string; success?: boolean };
 
@@ -126,6 +127,33 @@ export async function adminResetPassword(userId: string, newPassword: string) {
     where: { id: userId },
     data: { passwordHash, sessionVersion: { increment: 1 } },
   });
+}
+
+/**
+ * For a lost or stolen phone: removes all of someone's passkeys, so none of
+ * them can sign in, and signs them out everywhere (a password reset alone
+ * wouldn't stop a passkey). They sign in again with their password or
+ * Discord and add new ones.
+ */
+export async function adminRemovePasskeys(userId: string) {
+  const adminId = await requireAdmin();
+  if (userId === adminId) {
+    throw new UserError("Remove your own passkeys in Account settings.");
+  }
+  const [{ count }] = await prisma.$transaction([
+    prisma.passkey.deleteMany({ where: { userId } }),
+    prisma.user.update({ where: { id: userId }, data: { sessionVersion: { increment: 1 } } }),
+  ]);
+  if (!count) throw new UserError("They have no passkeys.");
+  await createNotification({
+    recipientId: userId,
+    type: "PASSKEYS_REMOVED",
+    title: "An admin removed your passkeys",
+    body: "They can't sign in to your account any more, and you were signed out everywhere. Add new ones in Account settings.",
+    link: "/account#passkeys",
+  });
+  revalidatePath("/admin/users");
+  return count;
 }
 
 export async function updatePublicUrlAction(

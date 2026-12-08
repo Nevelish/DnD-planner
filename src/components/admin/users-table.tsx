@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
+  FingerprintIcon,
   KeyRoundIcon,
   MoreVerticalIcon,
   ShieldIcon,
@@ -12,7 +13,7 @@ import {
   UserXIcon,
 } from "lucide-react";
 
-import { setUserDisabled, setUserRole } from "@/lib/actions/admin";
+import { adminRemovePasskeys, setUserDisabled, setUserRole } from "@/lib/actions/admin";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +34,7 @@ type UserRow = {
   role: "ADMIN" | "USER";
   disabled: boolean;
   hasPassword: boolean;
+  passkeys: number;
   createdAt: string;
 };
 
@@ -82,6 +84,11 @@ export function UsersTable({
                     {user.email}
                   </span>
                 )}
+                {user.passkeys > 0 && (
+                  <span className="text-xs text-muted-foreground">
+                    {user.passkeys} {user.passkeys === 1 ? "passkey" : "passkeys"}
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
@@ -127,6 +134,27 @@ export function UsersTable({
                     {user.hasPassword && (
                       <DropdownMenuItem onSelect={() => setResetTarget(user)}>
                         <KeyRoundIcon /> Reset password
+                      </DropdownMenuItem>
+                    )}
+                    {user.passkeys > 0 && !isSelf && (
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          const name = user.name ?? user.email ?? "this person";
+                          const count = user.passkeys === 1 ? "their passkey" : `their ${user.passkeys} passkeys`;
+                          if (
+                            !window.confirm(
+                              `Remove ${count} and sign ${name} out everywhere? Use this for a lost or stolen device. They sign in again with their password or Discord and can add new ones.`,
+                            )
+                          ) {
+                            return;
+                          }
+                          run(
+                            () => adminRemovePasskeys(user.id).then(() => {}),
+                            `Passkeys removed. ${name} is signed out everywhere.`,
+                          );
+                        }}
+                      >
+                        <FingerprintIcon /> Remove passkeys ({user.passkeys})
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuSeparator />

@@ -1,5 +1,6 @@
 -- AlterEnum
 ALTER TYPE "NotificationType" ADD VALUE 'PASSKEY_ADDED';
+ALTER TYPE "NotificationType" ADD VALUE 'PASSKEYS_REMOVED';
 
 -- CreateTable
 CREATE TABLE "Passkey" (
