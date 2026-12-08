@@ -32,6 +32,7 @@ export const NOTIFICATION_PREF_GROUPS: { heading: string; items: PrefItem[] }[] 
       { type: "PAGE_REVEALED", label: "The DM reveals a page to the party" },
       { type: "RSVP_CHANGED", label: "Someone's RSVP changes" },
       { type: "SAFETY_TOOL_ADDED", label: "A line or veil is added" },
+      { type: "DM_REQUEST_ANSWERED", label: "The DM answers your downtime or question" },
     ],
   },
   {
@@ -46,6 +47,7 @@ export const NOTIFICATION_PREF_GROUPS: { heading: string; items: PrefItem[] }[] 
     items: [
       { type: "MEMBER_JOINED", label: "A player joins" },
       { type: "MEMBER_LEFT", label: "A player leaves" },
+      { type: "DM_REQUEST_SENT", label: "A player sends you downtime or a question" },
       { type: "RECURRING_DRAFT_READY", label: "Recurring draft ready to review" },
     ],
   },

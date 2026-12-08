@@ -16,6 +16,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { RsvpButtonGroup } from "@/components/sessions/rsvp-button-group";
 import { RsvpList } from "@/components/sessions/rsvp-list";
+import { loadRequests } from "@/lib/dmRequests";
+import { RequestItem } from "@/components/requests/request-item";
 import { ProposeSessionDialog } from "@/components/sessions/propose-session-dialog";
 import { proposalDefaults } from "@/lib/proposalDefaults";
 import { ConfirmProposalButton } from "@/components/sessions/confirm-proposal-button";
@@ -77,6 +79,9 @@ export default async function SessionDetailPage({
       : Promise.resolve([]),
   ]);
   if (!proposal) notFound();
+
+  // DM-only: downtime and questions saved for this session.
+  const requests = isDM ? await loadRequests({ campaignId, sessionProposalId: proposalId }, prefs) : [];
 
   // The in-world date of the last session before this one, as a hint when dating this one.
   const previousInWorld = await prisma.sessionProposal.findFirst({
@@ -196,6 +201,24 @@ export default async function SessionDetailPage({
               initialPrep={prep && { ...prep, updatedAt: prep.updatedAt.toISOString() }}
               linkablePages={linkablePages}
             />
+          </CardContent>
+        </Card>
+      )}
+
+      {requests.length > 0 && (
+        <Card id="requests" className="scroll-mt-20">
+          <CardHeader>
+            <CardTitle>Downtime and questions</CardTitle>
+            <CardDescription>
+              What players asked you to pick up at this session. Only you see these, and each player sees their own.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pb-6">
+            <ul className="flex flex-col gap-3">
+              {requests.map((r) => (
+                <RequestItem key={r.id} campaignId={campaignId} request={r} viewer="dm" />
+              ))}
+            </ul>
           </CardContent>
         </Card>
       )}

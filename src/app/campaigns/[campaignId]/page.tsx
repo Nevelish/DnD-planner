@@ -24,6 +24,7 @@ import { bookedSessionsOf, clashesForPage } from "@/lib/doubleBooking";
 import { loadOneShots } from "@/lib/oneShotBoard";
 import { MarkdownRenderer } from "@/components/notes/markdown-renderer";
 import { SeatsCard } from "@/components/one-shots/seats-card";
+import { openRequestCount } from "@/lib/dmRequests";
 
 export default async function CampaignOverviewPage({
   params,
@@ -67,6 +68,7 @@ export default async function CampaignOverviewPage({
     }),
   ]);
 
+  const waitingRequests = isDM ? await openRequestCount(campaignId) : 0;
   const oneShot = campaign.kind === "ONE_SHOT" ? (await loadOneShots(userId, { ids: [campaignId] }))[0] : undefined;
 
   // Other sessions at the same time this player is already booked for.
@@ -116,6 +118,22 @@ export default async function CampaignOverviewPage({
           </Card>
         )}
       </div>
+
+      {waitingRequests > 0 && (
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
+            <p>
+              <span className="font-medium">
+                {waitingRequests === 1 ? "1 player request is" : `${waitingRequests} player requests are`} waiting
+              </span>{" "}
+              for you: downtime or questions.
+            </p>
+            <Button asChild size="sm">
+              <Link href={`/campaigns/${campaignId}/requests`}>See requests</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {draftProposal && (
         <DraftProposalCard campaignId={campaignId} proposal={draftProposal} prefs={prefs} booked={booked} />
