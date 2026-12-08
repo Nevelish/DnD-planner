@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card";
 import { SignInForm } from "@/components/auth/signin-form";
 import { DiscordButton } from "@/components/auth/discord-button";
+import { PasskeySignIn } from "@/components/auth/passkey-sign-in";
 
 export default async function SignInPage({
   searchParams,
@@ -25,6 +26,7 @@ export default async function SignInPage({
       </CardHeader>
       <CardContent className="flex flex-col gap-4 pb-6">
         <SignInForm callbackUrl={callbackUrl} />
+        <PasskeySignIn callbackUrl={callbackUrl} />
         {discordEnabled && (
           <>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">

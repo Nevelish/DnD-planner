@@ -69,7 +69,7 @@ async function postViaBot(input: {
 }
 
 // Never posted to Discord, whatever the campaign's settings say.
-const PRIVATE_TYPES: NotificationType[] = ["SAFETY_TOOL_ADDED", "DM_REQUEST_SENT", "DM_REQUEST_ANSWERED"];
+const PRIVATE_TYPES: NotificationType[] = ["SAFETY_TOOL_ADDED", "DM_REQUEST_SENT", "DM_REQUEST_ANSWERED", "PASSKEY_ADDED", "PASSKEYS_REMOVED"];
 
 // Fallback embed color per event type, used whenever a call site doesn't
 // supply its own override (e.g. RSVP_CHANGED's Yes/No-specific color).
@@ -95,6 +95,9 @@ const DEFAULT_DISCORD_EMBED_COLORS: Record<NotificationType, number> = {
   // Private between a player and the DM: never posted.
   DM_REQUEST_SENT: 0x8e6fbd,
   DM_REQUEST_ANSWERED: 0x8e6fbd,
+  // About the person's own account, never a campaign's: never posted.
+  PASSKEY_ADDED: 0xb87e40,
+  PASSKEYS_REMOVED: 0xd9822b,
 };
 
 /** Mirrors whatever just got written to the in-app Notification to the
