@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
 import { ensureUpcomingProposals } from "@/lib/recurring";
 import { completePastSessions } from "@/lib/completeSessions";
+import { loadOneShots } from "@/lib/oneShotBoard";
 import {
   formatCompactDateTimeForUser,
   getDateTimePrefs,
@@ -54,14 +55,57 @@ export default async function DashboardPage() {
     orderBy: { joinedAt: "asc" },
   });
 
-  const dmCampaigns = memberships.filter((m) => m.role === "DM");
-  const playerCampaigns = memberships.filter((m) => m.role === "PLAYER");
+  const campaigns = memberships.filter((m) => m.campaign.kind === "CAMPAIGN");
+  const dmCampaigns = campaigns.filter((m) => m.role === "DM");
+  const playerCampaigns = campaigns.filter((m) => m.role === "PLAYER");
+
+  // Upcoming one-shots: the ones they're in or waiting for, and how many
+  // others still have seats to claim.
+  const oneShots = (await loadOneShots(userId))
+    .filter((o) => o.upcoming)
+    .sort((a, b) => a.session!.startsAt.getTime() - b.session!.startsAt.getTime());
+  const myOneShots = oneShots.filter((o) => o.viewer !== "none");
+  const openSeats = oneShots.filter((o) => o.viewer === "none" && !o.closedReason && o.seated.length < o.seats).length;
 
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
       <h1 className="mb-6 font-display text-2xl font-semibold tracking-tight">Dashboard</h1>
 
-      {memberships.length === 0 ? (
+      {(myOneShots.length > 0 || openSeats > 0) && (
+        <section aria-label="One-shots" className="mb-8 flex flex-col gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-sm font-medium text-muted-foreground">One-shots</h2>
+            {openSeats > 0 && (
+              <Link href="/one-shots" className="text-sm font-medium underline underline-offset-2">
+                {openSeats === 1 ? "1 one-shot has" : `${openSeats} one-shots have`} seats free
+              </Link>
+            )}
+          </div>
+          {myOneShots.length > 0 && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {myOneShots.map((o) => (
+                <Link key={o.id} href={o.viewer === "waiting" ? `/one-shots#${o.id}` : `/campaigns/${o.id}`}>
+                  <Card className="h-full py-6 transition-colors hover:border-primary/50">
+                    <CardHeader>
+                      <div className="flex items-center justify-between gap-2">
+                        <CardTitle className="text-base">{o.name}</CardTitle>
+                        <Badge variant={o.viewer === "dm" ? "default" : o.viewer === "seated" ? "secondary" : "outline"}>
+                          {o.viewer === "dm" ? "DM" : o.viewer === "seated" ? "Seated" : `Waitlist #${o.place}`}
+                        </Badge>
+                      </div>
+                      <CardDescription>
+                        {formatCompactDateTimeForUser(o.session!.startsAt, prefs)} · {o.seated.length}/{o.seats} seats
+                      </CardDescription>
+                    </CardHeader>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {campaigns.length === 0 ? (
         <Card>
           <CardHeader>
             <CardTitle>Welcome!</CardTitle>

@@ -11,6 +11,7 @@ import { createNotification } from "@/lib/notifications";
 import { postToDiscordWebhook } from "@/lib/discordWebhook";
 import { UserError } from "@/lib/userError";
 import { addPlayerToCampaign, recordRemoval } from "@/lib/membership";
+import { afterSeatFreed, giveUpSeat, signUp } from "@/lib/oneShots";
 import { takeCampaignRoles } from "@/lib/discord/roles";
 
 export async function createCampaign(formData: FormData) {
@@ -96,10 +97,18 @@ export async function joinCampaignByCode(inviteCode: string) {
     throw new UserError("That invite link is invalid or has expired.");
   }
 
+  // A one-shot's invite link claims a seat, or a place on its waitlist.
+  if (campaign.kind === "ONE_SHOT") {
+    const { outcome } = await signUp(campaign.id, userId);
+    revalidatePath("/one-shots");
+    const seated = outcome === "seated" || outcome === "already-seated";
+    return { campaignId: campaign.id, url: seated ? `/campaigns/${campaign.id}` : `/one-shots#${campaign.id}` };
+  }
+
   await addPlayerToCampaign(campaign.id, userId);
 
   revalidatePath(`/campaigns/${campaign.id}`);
-  return { campaignId: campaign.id };
+  return { campaignId: campaign.id, url: `/campaigns/${campaign.id}` };
 }
 
 export async function leaveCampaign(campaignId: string) {
@@ -113,6 +122,13 @@ export async function leaveCampaign(campaignId: string) {
     throw new UserError(
       "The DM can't leave their own campaign — delete it instead.",
     );
+  }
+
+  if (campaign.kind === "ONE_SHOT") {
+    await giveUpSeat(campaignId, userId); // tells the DM, and the waitlist moves up
+    revalidatePath("/one-shots");
+    revalidatePath("/campaigns");
+    return;
   }
 
   await prisma.campaignMember.delete({ where: { id: membership.id } });
@@ -150,6 +166,7 @@ export async function removeMember(campaignId: string, memberId: string) {
   await prisma.campaignMember.delete({ where: { id: memberId } });
   await recordRemoval(campaignId, member.userId);
   void takeCampaignRoles(member.userId, [campaignId]);
+  await afterSeatFreed(campaignId); // in a one-shot, the next on the waitlist gets the seat
   revalidatePath(`/campaigns/${campaignId}/members`);
 }
 

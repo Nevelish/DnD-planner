@@ -10,6 +10,7 @@ import { DiscordRoleForm } from "@/components/campaigns/discord-role-form";
 import { FoundryForm } from "@/components/campaigns/foundry-form";
 import { discordApi, discordBotConfig } from "@/lib/discord/api";
 import { linkedDiscordId } from "@/lib/discord/accounts";
+import { OneShotSettingsForm } from "@/components/one-shots/one-shot-settings-form";
 
 // Read Messages, Send Messages, Embed Links, Read Message History, and
 // Manage Roles (to give players the campaign's role, if the DM wants that).
@@ -42,12 +43,13 @@ export default async function CampaignSettingsPage({
     : null;
   const botConnected = !!bot && !!campaign.discordChannelId;
   const dmDiscordLinked = bot ? (await linkedDiscordId(userId)) !== null : false;
+  const oneShot = campaign.kind === "ONE_SHOT";
 
   return (
     <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>Campaign details</CardTitle>
+          <CardTitle>{oneShot ? "Name and pitch" : "Campaign details"}</CardTitle>
         </CardHeader>
         <CardContent className="pb-6">
           <EditCampaignForm
@@ -58,6 +60,26 @@ export default async function CampaignSettingsPage({
         </CardContent>
       </Card>
 
+      {oneShot && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Seats and sign-ups</CardTitle>
+            <CardDescription>
+              More seats go to the waitlist straight away. To take someone&apos;s seat away, remove them on the
+              Members tab.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pb-6">
+            <OneShotSettingsForm
+              campaignId={campaignId}
+              seats={campaign.seats ?? 1}
+              characterNote={campaign.characterNote}
+              signupClosesAt={campaign.signupClosesAt}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle>Foundry VTT</CardTitle>
@@ -67,16 +89,18 @@ export default async function CampaignSettingsPage({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Recurring sessions</CardTitle>
-        </CardHeader>
-        <CardContent className="pb-6">
-          <RecurringRuleForm campaignId={campaignId} rule={recurringRule} />
-        </CardContent>
-      </Card>
+      {!oneShot && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Recurring sessions</CardTitle>
+          </CardHeader>
+          <CardContent className="pb-6">
+            <RecurringRuleForm campaignId={campaignId} rule={recurringRule} />
+          </CardContent>
+        </Card>
+      )}
 
-      {bot && (
+      {bot && !oneShot && (
         <Card>
           <CardHeader>
             <CardTitle>Discord bot</CardTitle>
@@ -113,20 +137,22 @@ export default async function CampaignSettingsPage({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Discord mentions</CardTitle>
-        </CardHeader>
-        <CardContent className="pb-6">
-          <DiscordRoleForm
-            campaignId={campaignId}
-            roleId={campaign.discordRoleId}
-            roleName={campaign.discordRoleName}
-            botConnected={botConnected}
-            assignRole={campaign.discordAssignRole}
-          />
-        </CardContent>
-      </Card>
+      {!oneShot && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Discord mentions</CardTitle>
+          </CardHeader>
+          <CardContent className="pb-6">
+            <DiscordRoleForm
+              campaignId={campaignId}
+              roleId={campaign.discordRoleId}
+              roleName={campaign.discordRoleName}
+              botConnected={botConnected}
+              assignRole={campaign.discordAssignRole}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

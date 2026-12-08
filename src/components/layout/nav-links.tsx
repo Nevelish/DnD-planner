@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/campaigns", label: "Campaigns" },
+  { href: "/one-shots", label: "One-shots" },
   { href: "/calendar", label: "Calendar" },
 ];
 

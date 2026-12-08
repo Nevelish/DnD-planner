@@ -21,6 +21,9 @@ import { getOpenPolls } from "@/lib/openPolls";
 import { getLastSessionPlace } from "@/lib/lastSessionPlace";
 import { PreviouslyOnCard } from "@/components/sessions/previously-on-card";
 import { bookedSessionsOf, clashesForPage } from "@/lib/doubleBooking";
+import { loadOneShots } from "@/lib/oneShotBoard";
+import { MarkdownRenderer } from "@/components/notes/markdown-renderer";
+import { SeatsCard } from "@/components/one-shots/seats-card";
 
 export default async function CampaignOverviewPage({
   params,
@@ -64,6 +67,8 @@ export default async function CampaignOverviewPage({
     }),
   ]);
 
+  const oneShot = campaign.kind === "ONE_SHOT" ? (await loadOneShots(userId, { ids: [campaignId] }))[0] : undefined;
+
   // Other sessions at the same time this player is already booked for.
   const clashes = nextProposal && !isDM ? await clashesForPage(userId, nextProposal.id, prefs) : [];
   // The DM's own upcoming sessions, to warn about double booking.
@@ -77,26 +82,39 @@ export default async function CampaignOverviewPage({
             <CardTitle>About</CardTitle>
           </CardHeader>
           <CardContent className="pb-6">
-            <CardDescription className="whitespace-pre-wrap text-foreground">
-              {campaign.description || "No description yet."}
-            </CardDescription>
+            {oneShot && campaign.description ? (
+              <MarkdownRenderer content={campaign.description} />
+            ) : (
+              <CardDescription className="whitespace-pre-wrap text-foreground">
+                {campaign.description || "No description yet."}
+              </CardDescription>
+            )}
+            {campaign.characterNote && (
+              <p className="mt-4 text-sm">
+                <span className="font-medium">Characters:</span> {campaign.characterNote}
+              </p>
+            )}
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>At a glance</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2 pb-6 text-sm">
-            <p className="text-muted-foreground">
-              {memberCount} {memberCount === 1 ? "member" : "members"}
-            </p>
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/campaigns/${campaignId}/members`}>
-                View members
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
+        {oneShot ? (
+          <SeatsCard oneShot={oneShot} />
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>At a glance</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2 pb-6 text-sm">
+              <p className="text-muted-foreground">
+                {memberCount} {memberCount === 1 ? "member" : "members"}
+              </p>
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/campaigns/${campaignId}/members`}>
+                  View members
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {draftProposal && (
@@ -124,6 +142,7 @@ export default async function CampaignOverviewPage({
         clashes={clashes}
         booked={booked}
         foundryUrl={campaign.foundryUrl}
+        oneShot={!!oneShot}
       />
 
       {lastRecap?.recap && (

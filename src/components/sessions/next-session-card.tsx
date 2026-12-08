@@ -48,6 +48,7 @@ export function NextSessionCard({
   clashes,
   booked,
   foundryUrl,
+  oneShot = false,
 }: {
   campaignId: string;
   proposal: Proposal;
@@ -62,6 +63,8 @@ export function NextSessionCard({
   booked?: BookedSession[];
   /** The campaign's Foundry address, for "Join on Foundry" on online sessions. */
   foundryUrl?: string | null;
+  /** In a one-shot, a seat is the RSVP: the seats card has the buttons. */
+  oneShot?: boolean;
 }) {
   if (!proposal) {
     return (
@@ -108,7 +111,7 @@ export function NextSessionCard({
 
         {foundryUrl && proposal.format !== "IN_PERSON" && <FoundryJoin campaignId={campaignId} url={foundryUrl} />}
 
-        {!isDM && (
+        {!isDM && !oneShot && (
           <RsvpButtonGroup
             campaignId={campaignId}
             proposalId={proposal.id}

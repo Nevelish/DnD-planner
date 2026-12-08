@@ -6,6 +6,7 @@ import { discordApi } from "@/lib/discord/api";
 import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
 import { describePlace } from "@/lib/sessionPlace";
+import { isUpcoming, signupsClosedReason } from "@/lib/oneShotRules";
 
 export type DiscordEmbed = {
   author?: { name: string };
@@ -38,12 +39,72 @@ function rsvpButtons(sessionId: string, url?: string, foundryUrl?: string | null
   ];
 }
 
+/** One-shot seat buttons: "seat:<campaignId>:take" claims a seat (or a
+ * place on the waitlist), "seat:<campaignId>:leave" gives it up. */
+export const seatButtonId = (campaignId: string, action: "take" | "leave") => `seat:${campaignId}:${action}`;
+
+function seatButtons(input: {
+  campaignId: string;
+  full: boolean;
+  closed: boolean;
+  url?: string;
+  foundryUrl?: string | null;
+}) {
+  return [
+    {
+      type: 1,
+      components: [
+        {
+          type: 2,
+          style: input.full ? 1 : 3,
+          label: input.closed ? "Sign-ups closed" : input.full ? "Join the waitlist" : "Claim a seat",
+          custom_id: seatButtonId(input.campaignId, "take"),
+          disabled: input.closed,
+        },
+        { type: 2, style: 4, label: "Can't make it anymore", custom_id: seatButtonId(input.campaignId, "leave") },
+        ...(input.url ? [{ type: 2, style: 5, label: "Open in planner", url: input.url }] : []),
+        ...(input.foundryUrl ? [{ type: 2, style: 5, label: "Join on Foundry", url: input.foundryUrl }] : []),
+      ],
+    },
+  ];
+}
+
+const excerpt = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
+
 const LINE = { YES: "Going", MAYBE: "Maybe", NO: "Can't make it" } as const;
 
 const STATUS_COLOR = { PROPOSED: 0x3a7ca5, CONFIRMED: 0x57a64a, CANCELLED: 0xd9534f, COMPLETED: 0x8a8a8a } as const;
 
 /** Discord renders <t:…> in each reader's own timezone and language. */
 const at = (date: Date, style: "F" | "R") => `<t:${Math.floor(date.getTime() / 1000)}:${style}>`;
+
+const CARD_SELECT = {
+  title: true,
+  status: true,
+  startsAt: true,
+  format: true,
+  location: true,
+  campaignId: true,
+  rsvps: { select: { status: true, memberId: true } },
+  campaign: {
+    select: {
+      name: true,
+      foundryUrl: true,
+      kind: true,
+      description: true,
+      seats: true,
+      signupClosesAt: true,
+      characterNote: true,
+      owner: { select: { name: true, email: true } },
+      waitlist: { orderBy: { position: "asc" }, select: { user: { select: { name: true, email: true } } } },
+      members: {
+        where: { role: "PLAYER" },
+        orderBy: { joinedAt: "asc" },
+        select: { id: true, userId: true, user: { select: { name: true, email: true } } },
+      },
+    },
+  },
+} satisfies Prisma.SessionProposalSelect;
 
 /**
  * A bot post about a session, as it should look right now: what was
@@ -52,30 +113,9 @@ const at = (date: Date, style: "F" | "R") => `<t:${Math.floor(date.getTime() / 1
  * time, so a reschedule or confirmation shows on the original post.
  */
 async function sessionCard(sessionId: string, announcement: Pick<DiscordEmbed, "title" | "url">) {
-  const session = await prisma.sessionProposal.findUnique({
-    where: { id: sessionId },
-    select: {
-      title: true,
-      status: true,
-      startsAt: true,
-      format: true,
-      location: true,
-      campaignId: true,
-      rsvps: { select: { status: true, memberId: true } },
-      campaign: {
-        select: {
-          name: true,
-          foundryUrl: true,
-          members: {
-            where: { role: "PLAYER" },
-            orderBy: { joinedAt: "asc" },
-            select: { id: true, userId: true, user: { select: { name: true, email: true } } },
-          },
-        },
-      },
-    },
-  });
+  const session = await loadCardSession(sessionId);
   if (!session) return null;
+  if (session.campaign.kind === "ONE_SHOT") return oneShotCard(session, announcement);
 
   const answer = new Map<string, RsvpStatus>(session.rsvps.map((r) => [r.memberId, r.status]));
   const away = new Set(awayOn(await loadCampaignAway(session.campaignId), groupDay(session.startsAt)).map((a) => a.userId));
@@ -115,7 +155,65 @@ async function sessionCard(sessionId: string, announcement: Pick<DiscordEmbed, "
   };
   // Online (or not said) sessions link to the campaign's Foundry, if it has one.
   const foundryUrl = session.format !== "IN_PERSON" ? session.campaign.foundryUrl : null;
-  return { embed, open: status === "PROPOSED" || status === "CONFIRMED", foundryUrl };
+  const open = status === "PROPOSED" || status === "CONFIRMED";
+  return { embed, components: open ? rsvpButtons(sessionId, announcement.url, foundryUrl) : [] };
+}
+
+type CardSession = NonNullable<Awaited<ReturnType<typeof loadCardSession>>>;
+const loadCardSession = (id: string) => prisma.sessionProposal.findUnique({ where: { id }, select: CARD_SELECT });
+
+/**
+ * A one-shot's post: the pitch, who's running it, the seats (who has them)
+ * and the waitlist, with buttons to claim a seat or give it up instead of
+ * the usual RSVPs. Joining the game is the RSVP.
+ */
+function oneShotCard(session: CardSession, announcement: Pick<DiscordEmbed, "title" | "url">) {
+  const c = session.campaign;
+  const names = (list: { user: { name: string | null; email: string | null } }[]) =>
+    list.map((m) => m.user.name ?? m.user.email ?? "Someone");
+  const seated = names(c.members);
+  const waiting = names(c.waitlist);
+  const seats = c.seats ?? 0;
+  const closedReason = signupsClosedReason(c, session);
+  const upcoming = isUpcoming(session);
+
+  const lines = [`${at(session.startsAt, "F")} (${at(session.startsAt, "R")})`];
+  const place = describePlace(session.format, session.location);
+  if (place) lines.push(place);
+  lines.push(`Run by ${c.owner.name ?? c.owner.email ?? "the DM"}`);
+  if (session.status === "CANCELLED") lines.push("**Cancelled**");
+  else if (session.status === "COMPLETED") lines.push("Played");
+  else if (!upcoming) lines.push("Under way");
+  else if (closedReason) lines.push("**Sign-ups are closed.**");
+  else if (seated.length >= seats) lines.push("**Full**: join the waitlist, and you'll get the next seat that comes free.");
+  else {
+    const left = seats - seated.length;
+    lines.push(`**${left} ${left === 1 ? "seat" : "seats"} left**: claim one below.`);
+    if (c.signupClosesAt) lines.push(`Sign-ups close ${at(c.signupClosesAt, "R")}.`);
+  }
+  if (c.description) lines.push("", excerpt(c.description, 600));
+  if (c.characterNote) lines.push("", `**Characters:** ${excerpt(c.characterNote, 300)}`);
+
+  const fields = [{ name: `Seats (${seated.length}/${seats})`, value: seated.join(", ") || "—", inline: false }];
+  if (waiting.length) fields.push({ name: `Waitlist (${waiting.length})`, value: waiting.join(", "), inline: false });
+
+  const status = session.status as keyof typeof STATUS_COLOR | "DRAFT";
+  const embed: DiscordEmbed = {
+    author: { name: announcement.title },
+    title: session.title || c.name,
+    url: announcement.url,
+    description: lines.join("\n"),
+    color: status === "DRAFT" ? STATUS_COLOR.PROPOSED : STATUS_COLOR[status],
+    footer: { text: "One-shot" },
+    fields,
+  };
+  const foundryUrl = session.format !== "IN_PERSON" ? c.foundryUrl : null;
+  return {
+    embed,
+    components: upcoming
+      ? seatButtons({ campaignId: session.campaignId, full: seated.length >= seats, closed: !!closedReason, url: announcement.url, foundryUrl })
+      : [],
+  };
 }
 
 /**
@@ -137,7 +235,7 @@ export async function postSessionMessage(input: {
   const message = await discordApi<DiscordMessage>("POST", `/channels/${input.channelId}/messages`, {
     content: input.content || undefined,
     embeds: [card.embed],
-    components: card.open ? rsvpButtons(input.sessionId, input.embed.url, card.foundryUrl) : [],
+    components: card.components,
     allowed_mentions: { parse: [], users: input.mentionDiscordIds ?? [], roles: input.mentionRoleIds ?? [] },
   });
   if (!message?.id) return;
@@ -181,7 +279,7 @@ export async function refreshSessionMessages(sessionId: string) {
       if (!card) return;
       await discordApi("PATCH", `/channels/${m.channelId}/messages/${m.messageId}`, {
         embeds: [card.embed],
-        components: card.open ? rsvpButtons(sessionId, (m.embed as DiscordEmbed).url, card.foundryUrl) : [],
+        components: card.components,
       });
     }),
   );
@@ -220,7 +318,7 @@ export async function replyToSessionMessage(input: {
 export async function sessionMessage(sessionId: string, announcement: Pick<DiscordEmbed, "title" | "url">) {
   const card = await sessionCard(sessionId, announcement);
   if (!card) return null;
-  return { embeds: [card.embed], components: card.open ? rsvpButtons(sessionId, announcement.url, card.foundryUrl) : [] };
+  return { embeds: [card.embed], components: card.components };
 }
 
 /** The session id in an in-app link like /campaigns/abc/sessions/xyz. */

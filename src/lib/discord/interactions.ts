@@ -26,6 +26,7 @@ import { recapForDiscord } from "@/lib/recap";
 import { clashReason, sessionClashes } from "@/lib/doubleBooking";
 import { getServerTimeZone } from "@/lib/timezone";
 import { saveVotesFromList } from "@/lib/pollVotes";
+import { giveUpSeat, leaveWaitlist, oneShotSession, signUp } from "@/lib/oneShots";
 
 // What Discord sends: https://discord.com/developers/docs/interactions/receiving-and-responding
 type DiscordUser = { id: string; username: string; global_name?: string | null; avatar?: string | null };
@@ -143,6 +144,7 @@ export async function handleInteraction(interaction: Interaction): Promise<unkno
       if (kind === "rsvp" && (status === "YES" || status === "MAYBE" || status === "NO")) {
         return await rsvpClick(interaction, id, status);
       }
+      if (kind === "seat" && (status === "take" || status === "leave")) return await seatClick(interaction, id, status);
       if (kind === "connect") return await connectClick(interaction, id);
       if (kind === "pollvote") return await pollVoteClick(interaction, id);
       if (kind === "awayremove") return await awayRemoveChange(interaction);
@@ -176,7 +178,8 @@ async function dmCampaignsOf(discordId: string) {
   const user = await plannerUserFor(discordId);
   if (!user || user.disabled) return null;
   return prisma.campaignMember.findMany({
-    where: { userId: user.id, role: "DM" },
+    // One-shots post where the DM picked when making them; they aren't connected by hand.
+    where: { userId: user.id, role: "DM", campaign: { kind: "CAMPAIGN" } },
     select: { campaign: { select: { id: true, name: true, discordChannelId: true, discordWebhookEvents: true } } },
     orderBy: { joinedAt: "asc" },
     take: 25,
@@ -322,10 +325,13 @@ async function rsvpClick(interaction: Interaction, sessionId: string, status: Rs
       title: true,
       startsAt: true,
       campaignId: true,
-      campaign: { select: { name: true, discordAutoJoin: true, discordChannelId: true } },
+      campaign: { select: { name: true, discordAutoJoin: true, discordChannelId: true, kind: true } },
     },
   });
   if (!session) return privately("That session doesn't exist any more.");
+  if (session.campaign.kind === "ONE_SHOT") {
+    return privately("In a one-shot, your seat is your RSVP. If you can't make it, give up your seat.");
+  }
 
   const who = await memberForClick(interaction, { id: session.campaignId, ...session.campaign }, {
     join: { sessionId, status },
@@ -361,6 +367,55 @@ async function rsvpClick(interaction: Interaction, sessionId: string, status: Rs
     `${welcome ? `Welcome to **${session.campaign.name}**! ` : ""}You're down as **${LABEL[status]}** for ${what}.` +
       (status === "NO" ? "" : await clashNotice(membership.userId, sessionId)),
   );
+}
+
+// ---------- One-shot seats ----------
+
+/** "Claim a seat" / "Join the waitlist" and "Can't make it anymore" on a
+ * one-shot's post. Only for people with a planner account linked to their
+ * Discord: everyone else gets a link to sign in with Discord first. */
+async function seatClick(interaction: Interaction, campaignId: string, action: "take" | "leave") {
+  const oneShot = await prisma.campaign.findUnique({
+    where: { id: campaignId },
+    select: { name: true, kind: true },
+  });
+  if (!oneShot || oneShot.kind !== "ONE_SHOT") return privately("That one-shot doesn't exist any more.");
+  const user = await plannerUserFor(discordUserOf(interaction).id);
+  if (user?.disabled) return privately("Your planner account has been disabled. Ask your admin.");
+  const origin = await getRequestOrigin();
+  if (!user) {
+    return privately(
+      `To ${action === "take" ? "claim a seat in" : "change your seat in"} **${oneShot.name}**, sign in to the planner ` +
+        "with your Discord account once (or link Discord in your account settings). After that, this button just works.",
+      [linkButton("Open the planner", `${origin}/one-shots`)],
+    );
+  }
+  const session = await oneShotSession(campaignId);
+  const game = session ? ` on ${when(session.startsAt)}` : "";
+
+  if (action === "take") {
+    const result = await signUp(campaignId, user.id);
+    switch (result.outcome) {
+      case "seated":
+        return privately(
+          `You've got a seat in **${oneShot.name}**${game}! If you can't make it after all, click ` +
+            "**Can't make it anymore** so someone else gets it." + (session ? await clashNotice(user.id, session.id) : ""),
+        );
+      case "already-seated":
+        return privately(`You already have a seat in **${oneShot.name}**.`);
+      case "waitlisted":
+      case "already-waiting":
+        return privately(
+          `${result.outcome === "waitlisted" ? "It's full, so you're" : "You're already"} **#${result.position} on the waitlist** ` +
+            `for **${oneShot.name}**. You'll get a seat, and a ping, as soon as one comes free.`,
+        );
+    }
+  }
+  if (await giveUpSeat(campaignId, user.id)) {
+    return privately(`You gave up your seat in **${oneShot.name}**. Thanks for letting someone else have it!`);
+  }
+  if (await leaveWaitlist(campaignId, user.id)) return privately(`You're off the waitlist for **${oneShot.name}**.`);
+  return privately(`You don't have a seat in **${oneShot.name}**.`);
 }
 
 /** A heads-up about other sessions at the same time they're already booked
@@ -515,7 +570,8 @@ const NOT_CONNECTED = "This channel isn't connected to a campaign. The DM can co
 async function campaignForChannel(interaction: Interaction) {
   if (!interaction.channel_id) return null;
   const campaigns = await prisma.campaign.findMany({
-    where: { discordChannelId: interaction.channel_id },
+    // One-shots share their campaign's channel, but commands are about the campaign.
+    where: { discordChannelId: interaction.channel_id, kind: "CAMPAIGN" },
     select: { id: true, name: true },
     orderBy: { createdAt: "asc" },
   });

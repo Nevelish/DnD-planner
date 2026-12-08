@@ -45,7 +45,7 @@ export async function recordRsvp(input: {
     }),
     prisma.sessionProposal.findUnique({
       where: { id: proposalId, campaignId },
-      select: { startsAt: true, status: true },
+      select: { startsAt: true, status: true, campaign: { select: { kind: true } } },
     }),
     prisma.user.findUniqueOrThrow({
       where: { id: membership.userId },
@@ -57,6 +57,9 @@ export async function recordRsvp(input: {
   }
   if (proposal.status !== "PROPOSED" && proposal.status !== "CONFIRMED") {
     throw new UserError("This session is no longer open for RSVPs.");
+  }
+  if (proposal.campaign.kind === "ONE_SHOT") {
+    throw new UserError("In a one-shot, your seat is your RSVP. If you can't make it, give up your seat.");
   }
 
   const isCancellation = existing?.status === "YES" && parsed.data.status === "NO";

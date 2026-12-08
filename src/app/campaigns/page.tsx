@@ -9,7 +9,7 @@ import { JoinByCodeDialog } from "@/components/campaigns/join-by-code-dialog";
 export default async function CampaignsPage() {
   const userId = await requireUserId();
   const memberships = await prisma.campaignMember.findMany({
-    where: { userId },
+    where: { userId, campaign: { kind: "CAMPAIGN" } }, // one-shots are on their own page
     include: { campaign: true },
     orderBy: { campaign: { updatedAt: "desc" } },
   });
