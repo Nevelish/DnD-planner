@@ -112,6 +112,28 @@ jobs:
       - name: The image has pg_dump 16
         run: docker run --rm --entrypoint pg_dump dnd-planner:ci --version | tee /dev/stderr | grep -q "PostgreSQL) 16\."
 
+      # Started for real, as TrueNAS runs it: the image is pruned to what the
+      # app needs, so check nothing it needs at runtime went missing.
+      - name: The image starts, applies migrations and serves pages
+        run: |
+          docker network create smoke
+          docker run -d --name db --network smoke -e POSTGRES_USER=dnd -e POSTGRES_PASSWORD=dnd -e POSTGRES_DB=dnd postgres:16-alpine
+          # Over TCP: during its first start Postgres briefly runs on a socket only.
+          for i in $(seq 1 60); do docker exec db pg_isready -h localhost -U dnd >/dev/null 2>&1 && break; sleep 1; done
+          docker run -d --name app --network smoke -p 3000:3000 \
+            -e DATABASE_URL=postgresql://dnd:dnd@db:5432/dnd \
+            -e NEXTAUTH_SECRET=ci-smoke-test-not-a-secret \
+            -e NEXTAUTH_URL=http://localhost:3000 \
+            dnd-planner:ci
+          for i in $(seq 1 120); do curl -sf http://localhost:3000/api/health >/dev/null && break; sleep 1; done
+          docker logs app
+          curl -sf http://localhost:3000/api/health | grep -q '"ok"'
+          curl -sfI http://localhost:3000/signin | tee /dev/stderr | grep -qi "^x-frame-options: DENY"
+          if curl -sI http://localhost:3000/signin | grep -qi "^x-powered-by"; then echo "X-Powered-By is showing"; exit 1; fi
+
+      - name: Image size
+        run: docker image ls dnd-planner:ci --format 'Image size - {{.Size}}' | tee -a "$GITHUB_STEP_SUMMARY"
+
   publish:
     name: Publish Docker image
     needs: e2e
