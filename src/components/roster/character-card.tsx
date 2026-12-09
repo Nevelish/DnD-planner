@@ -11,8 +11,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CharacterForm } from "@/components/roster/character-form";
 import { DeleteCharacterButton } from "@/components/roster/delete-character-button";
-import { DndBeyondLinkField } from "@/components/roster/dndbeyond-link-field";
+import { SheetLinkField } from "@/components/roster/sheet-link-field";
+import type { GameTerms } from "@/lib/gameSystem";
 import type { Character } from "@prisma/client";
+
+/** "Elf", "Woodland Elf", or "Elf (Cavern)": the heritage when it names the ancestry. */
+function people(character: Character, withHeritage: boolean) {
+  const { race, heritage } = character;
+  if (!withHeritage || !heritage) return race;
+  if (!race || heritage.toLowerCase().includes(race.toLowerCase())) return heritage;
+  return `${race} (${heritage})`;
+}
 
 export function CharacterCard({
   campaignId,
@@ -25,8 +34,12 @@ export function CharacterCard({
   character: Character;
   ownerName: string;
   isOwn: boolean;
-  terms: { gm: string; ancestry: string; dndBeyond: boolean };
+  terms: GameTerms;
 }) {
+  const site = terms.sheet;
+  // Linked from this campaign's site (not from the other game's, before a switch).
+  const linked = character.sheetSource === site.source;
+  const who = people(character, terms.heritageAndBackground);
   return (
     <Card>
       <CardHeader>
@@ -47,7 +60,7 @@ export function CharacterCard({
             <div>
               <CardTitle>{character.name}</CardTitle>
               <CardDescription>
-                Level {character.level} {character.race ? `${character.race} ` : ""}
+                Level {character.level} {who ? `${who} ` : ""}
                 {character.class} · played by {ownerName}
               </CardDescription>
             </div>
@@ -63,6 +76,8 @@ export function CharacterCard({
                   class: character.class,
                   level: character.level,
                   race: character.race,
+                  heritage: character.heritage,
+                  background: character.background,
                   notes: character.notes,
                 }}
                 trigger={
@@ -77,29 +92,34 @@ export function CharacterCard({
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 pb-6">
+        {terms.heritageAndBackground && character.background && (
+          <p className="text-sm">{character.background} background</p>
+        )}
         {character.notes && (
           <p className="whitespace-pre-wrap text-sm text-muted-foreground">
             {character.notes}
           </p>
         )}
-        {terms.dndBeyond && character.dndBeyondUrl && (
+        {linked && site.source === "DNDBEYOND" && character.sheetUrl?.startsWith("https://") && (
           <Button variant="outline" size="sm" className="w-fit" asChild>
-            <a href={character.dndBeyondUrl} target="_blank" rel="noopener noreferrer">
+            <a href={character.sheetUrl} target="_blank" rel="noopener noreferrer">
               <ExternalLinkIcon /> Open on D&amp;D Beyond
             </a>
           </Button>
         )}
-        {!terms.dndBeyond ? null : isOwn ? (
-          <DndBeyondLinkField
+        {isOwn ? (
+          <SheetLinkField
             campaignId={campaignId}
             characterId={character.id}
-            dndBeyondUrl={character.dndBeyondUrl}
-            syncStatus={character.dndBeyondSyncStatus}
+            site={site}
+            sheetUrl={linked ? character.sheetUrl : null}
+            syncStatus={linked ? character.sheetSyncStatus : "NOT_LINKED"}
           />
         ) : (
-          character.dndBeyondSyncStatus === "SUCCESS" && (
+          linked &&
+          character.sheetSyncStatus === "SUCCESS" && (
             <Badge variant="success" className="w-fit">
-              Synced from D&amp;D Beyond
+              Synced from {site.name}
             </Badge>
           )
         )}

@@ -64,6 +64,9 @@ export default defineConfig({
       PUSH_ENDPOINT_ALLOW: "127.0.0.1:4700",
       // Lets the Foundry status check reach the fake Foundry in e2e/foundry.spec.ts.
       FOUNDRY_STATUS_ALLOW: "127.0.0.1:4710",
+      // Character sheets come from a fake D&D Beyond and Pathbuilder in e2e/character-sheets.spec.ts.
+      DNDBEYOND_API_URL: "http://127.0.0.1:4720/dndbeyond/",
+      PATHBUILDER_API_URL: "http://127.0.0.1:4720/pathbuilder/json.php",
       // The app's backups (see e2e/backups.spec.ts), with a pg_dump the tests can make fail.
       BACKUP_DIR: E2E_BACKUP_DIR,
       PG_BIN_DIR: path.join(__dirname, "e2e", "fake-pg-bin"),

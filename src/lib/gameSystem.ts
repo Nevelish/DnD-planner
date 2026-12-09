@@ -1,4 +1,14 @@
-import type { GameSystem } from "@prisma/client";
+import type { CharacterSheetSource, GameSystem } from "@prisma/client";
+
+export type SheetSite = {
+  source: CharacterSheetSource;
+  /** "D&D Beyond". */
+  name: string;
+  /** An example of what to paste. */
+  placeholder: string;
+  /** Under the field: what works and where to find it. */
+  hint: string;
+};
 
 export type GameTerms = {
   /** "D&D 5e", for the settings. */
@@ -7,14 +17,38 @@ export type GameTerms = {
   gm: string;
   /** What the roster calls a character's people: "Race" or "Ancestry". */
   ancestry: string;
-  /** Whether characters can be linked to D&D Beyond. */
-  dndBeyond: boolean;
+  /** Pathfinder's heritage and background, on the roster. */
+  heritageAndBackground: boolean;
+  /** Where characters' sheets can be linked from. */
+  sheet: SheetSite;
 };
 
 /** Each game a campaign can be for, and the words the planner uses for it. */
 export const GAME_SYSTEMS: Record<GameSystem, GameTerms> = {
-  DND5E: { label: "D&D 5e", gm: "DM", ancestry: "Race", dndBeyond: true },
-  PF2E: { label: "Pathfinder 2e", gm: "GM", ancestry: "Ancestry", dndBeyond: false },
+  DND5E: {
+    label: "D&D 5e",
+    gm: "DM",
+    ancestry: "Race",
+    heritageAndBackground: false,
+    sheet: {
+      source: "DNDBEYOND",
+      name: "D&D Beyond",
+      placeholder: "https://www.dndbeyond.com/characters/12345678",
+      hint: "Best-effort: only works if the sheet is public on D&D Beyond.",
+    },
+  },
+  PF2E: {
+    label: "Pathfinder 2e",
+    gm: "GM",
+    ancestry: "Ancestry",
+    heritageAndBackground: true,
+    sheet: {
+      source: "PATHBUILDER",
+      name: "Pathbuilder",
+      placeholder: "Build ID, e.g. 123456",
+      hint: "In Pathbuilder, export your character as JSON and paste the ID it gives you (or the link). Best-effort.",
+    },
+  },
 };
 
 export const GAME_SYSTEM_IDS = Object.keys(GAME_SYSTEMS) as GameSystem[];

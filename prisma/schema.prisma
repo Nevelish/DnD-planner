@@ -426,31 +426,41 @@ model RecurringRule {
   proposals SessionProposal[]
 }
 
-enum DndBeyondSyncStatus {
+/// Where a character's sheet is linked from: D&D Beyond for D&D campaigns,
+/// Pathbuilder 2e for Pathfinder ones.
+enum CharacterSheetSource {
+  DNDBEYOND
+  PATHBUILDER
+}
+
+enum SheetSyncStatus {
   NOT_LINKED
   PENDING
   SUCCESS
   FAILED
-  PRIVATE
+  PRIVATE // D&D Beyond: the sheet isn't public. Pathbuilder: no build with that ID.
 }
 
 model Character {
-  id                    String              @id @default(cuid())
-  campaignId            String
-  memberId              String              @unique
-  name                  String
-  class                 String
-  level                 Int
-  race                  String?
-  notes                 String?             @db.Text
-  portraitUrl           String? // from D&D Beyond's avatarUrl on sync; no manual upload path
-  dndBeyondUrl          String?
-  dndBeyondCharacterId  String?
-  dndBeyondSyncStatus   DndBeyondSyncStatus @default(NOT_LINKED)
-  dndBeyondLastSyncedAt DateTime?
-  dndBeyondSnapshot     Json?
-  createdAt             DateTime            @default(now())
-  updatedAt             DateTime            @updatedAt
+  id                String                @id @default(cuid())
+  campaignId        String
+  memberId          String                @unique
+  name              String
+  class             String
+  level             Int
+  race              String? // "ancestry" in Pathfinder
+  heritage          String? // Pathfinder only
+  background        String? // Pathfinder only
+  notes             String?               @db.Text
+  portraitUrl       String? // from D&D Beyond's avatarUrl on sync; no manual upload path
+  sheetSource       CharacterSheetSource? // set while linked
+  sheetUrl          String? // what the player pasted
+  sheetId           String? // the character's id on D&D Beyond, or the Pathbuilder build id
+  sheetSyncStatus   SheetSyncStatus       @default(NOT_LINKED)
+  sheetLastSyncedAt DateTime?
+  sheetSnapshot     Json? // the whole sheet as last fetched
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
 
   campaign Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   member   CampaignMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
