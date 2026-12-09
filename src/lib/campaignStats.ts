@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { cameTo } from "@/lib/attendance";
 
 // Matches the fallback used everywhere else a session has no length.
 const DEFAULT_MINUTES = 180;
@@ -13,13 +14,13 @@ type Played = {
   hasRecap: boolean;
   recapAuthorId: string | null;
   inWorldDate: string | null;
-  came: Set<string>; // member ids who said "I'm in"
+  came: Set<string>; // member ids of who was there (see cameTo)
 };
 
 export type PlayerStats = {
   memberId: string;
   name: string;
-  /** Played sessions they'd said "I'm in" to. */
+  /** Played sessions they were at. */
   sessions: number;
   /** Played sessions since they joined. */
   eligible: number;
@@ -83,7 +84,9 @@ async function load(campaignId: string) {
         recap: true,
         recapAuthorId: true,
         inWorldDate: true,
-        rsvps: { where: { status: "YES" }, select: { memberId: true } },
+        attendanceTakenAt: true,
+        attendance: { select: { memberId: true } },
+        rsvps: { where: { status: "YES" }, select: { memberId: true, status: true } },
       },
     }),
     prisma.sessionProposal.count({ where: { campaignId, status: "CANCELLED" } }),
@@ -101,7 +104,7 @@ async function load(campaignId: string) {
     hasRecap: !!s.recap?.trim(),
     recapAuthorId: s.recapAuthorId,
     inWorldDate: s.inWorldDate,
-    came: new Set(s.rsvps.map((r) => r.memberId)),
+    came: cameTo(s),
   }));
   return { played, cancelled, members };
 }
@@ -153,8 +156,8 @@ const yearOf = (date: Date, timeZone: string) =>
 /**
  * Everything the Stats tab shows: totals, each player's sessions and
  * streaks, and which years have a year in review. Counts played sessions
- * only, and "came" means they'd said "I'm in" (the planner doesn't record
- * who actually turned up). Dates are grouped in `timeZone`.
+ * only. Someone was there if the DM ticked them, or, for sessions the DM
+ * hasn't ticked, if they said "I'm in". Dates are grouped in `timeZone`.
  */
 export async function campaignStats(campaignId: string, timeZone: string): Promise<CampaignStats> {
   const { played, cancelled, members } = await load(campaignId);
