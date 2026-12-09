@@ -4,8 +4,9 @@ import "server-only";
 // undocumented endpoint public character sheets use in the browser. It is
 // explicitly best-effort: it can break if D&D Beyond changes this service,
 // and callers must always fall back to the manually-entered roster fields.
+// DNDBEYOND_API_URL is only for the tests, which run a fake D&D Beyond.
 const CHARACTER_SERVICE_URL =
-  "https://character-service.dndbeyond.com/character/v5/character/";
+  process.env.DNDBEYOND_API_URL || "https://character-service.dndbeyond.com/character/v5/character/";
 
 const CHARACTER_URL_PATTERN = /dndbeyond\.com\/characters\/(\d+)/i;
 

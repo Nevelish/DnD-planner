@@ -6,7 +6,7 @@ A self-hosted campaign planner for D&D 5e and Pathfinder 2e: DMs and GMs run cam
 session prep, propose the next session date, and players RSVP (or back out
 with a reason the group can see). Includes a cross-campaign calendar,
 recurring session scheduling, a party roster with best-effort D&D Beyond
-import, and in-app notifications.
+and Pathbuilder import, and in-app notifications.
 
 ## Features
 
@@ -14,7 +14,8 @@ import, and in-app notifications.
   **Pathfinder 2e**, picked when you create it and changeable in its
   settings. A Pathfinder campaign says **GM** instead of DM everywhere,
   including its Discord posts, and **ancestry** instead of race on the
-  roster, and doesn't offer D&D Beyond links. Pages that aren't about one
+  roster, which also gets **heritage** and **background**. Players link
+  their characters to **Pathbuilder** instead of D&D Beyond. Pages that aren't about one
   campaign say "DM or GM".
 - **Sign in** with email/password, Discord, or a passkey.
 - **Passkeys**: under Account → Passkeys, add one on your phone or computer,
@@ -119,8 +120,9 @@ import, and in-app notifications.
 - **Calendar**: a month view of every proposed/confirmed session across your
   campaigns, plus a private .ics subscription feed (Outlook/Google/Apple
   Calendar) that stays in sync as sessions change.
-- **Roster**: each player's character (name/class/level/race), with an
-  optional best-effort import from a public D&D Beyond sheet.
+- **Roster**: each player's character (name/class/level/race, plus heritage
+  and background in Pathfinder), with an optional best-effort import from a
+  public D&D Beyond sheet or a Pathbuilder build.
 - **DM notebook**: as many private pages as you like (NPCs, locations, plot
   threads), with pinning, search, and templates (NPC, location, session
   prep). Each session also gets its own DM-only prep, started from the
@@ -500,9 +502,22 @@ Commands, in a connected channel:
 
 New commands show up in Discord after the app restarts with the update.
 
-## Notes on the D&D Beyond integration
+## Notes on the D&D Beyond and Pathbuilder imports
 
-D&D Beyond has no official public API. Linking a character fetches from the
+Neither has an official public API, so both are best-effort, and the roster
+fields can always be edited by hand whatever the sync status. **Sync**
+fetches the sheet again (after levelling up, say), and **Unlink** stops
+syncing but keeps what was filled in.
+
+**Pathbuilder** (Pathfinder campaigns): in Pathbuilder, export the character
+as JSON. It gives a build ID; paste that number, or a link with
+`id=<number>` in it. The planner fetches `pathbuilder2e.com/json.php?id=…`,
+the same endpoint Foundry's Pathbuilder importer uses, and fills in name,
+class, level, ancestry, heritage and background. The whole build is kept
+with the character, but only those are shown: the full sheet lives in
+Pathbuilder and Foundry.
+
+**D&D Beyond** (D&D campaigns): D&D Beyond has no official public API. Linking a character fetches from the
 same undocumented endpoint public character sheets use in the browser
 (`character-service.dndbeyond.com`). This only works for **public** sheets,
 is explicitly best-effort, and can break if D&D Beyond changes that service.

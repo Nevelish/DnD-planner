@@ -69,15 +69,16 @@ test("the DM switches the campaign to Pathfinder 2e, and it says GM and ancestry
   await expect(percy.getByText("Visible to the GM and the rest of the party.")).toBeVisible();
 });
 
-test("D&D Beyond can't be linked outside D&D, even from a page opened before the switch", async () => {
+test("a D&D Beyond link isn't taken outside D&D, even from a page opened before the switch", async () => {
   sql(`UPDATE "Campaign" SET "gameSystem" = 'DND5E' WHERE id = '${cid}'`);
   await go(percy, `/campaigns/${cid}/roster`);
   await expect(dndBeyondField(percy)).toBeVisible();
   sql(`UPDATE "Campaign" SET "gameSystem" = 'PF2E' WHERE id = '${cid}'`);
   await dndBeyondField(percy).fill("https://www.dndbeyond.com/characters/12345678");
   await percy.getByRole("button", { name: "Link" }).click();
-  await expect(percy.getByText("D&D Beyond links are only for D&D campaigns.")).toBeVisible();
-  expect(sql(`SELECT count(*) FROM "Character" WHERE "dndBeyondUrl" IS NOT NULL`)).toBe("0");
+  // The campaign is Pathfinder now, so it's read as a Pathbuilder ID, which it isn't.
+  await expect(percy.getByText("That doesn't look like a Pathbuilder build ID.", { exact: false })).toBeVisible();
+  expect(sql(`SELECT count(*) FROM "Character" WHERE "sheetUrl" IS NOT NULL`)).toBe("0");
 });
 
 test("a new campaign can be Pathfinder from the start", async () => {

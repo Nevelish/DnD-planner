@@ -6,7 +6,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireMember } from "@/lib/permissions";
 import { characterSchema } from "@/lib/validations/character";
-import { parseCharacterId, fetchDndBeyondCharacter } from "@/lib/dndbeyond";
+import { SHEET_SITES } from "@/lib/characterSheets";
 import { UserError } from "@/lib/userError";
 import { campaignTerms } from "@/lib/campaignTerms";
 
@@ -16,6 +16,8 @@ function parseCharacterForm(formData: FormData) {
     class: formData.get("class"),
     level: formData.get("level"),
     race: formData.get("race"),
+    heritage: formData.get("heritage"),
+    background: formData.get("background"),
     notes: formData.get("notes"),
   });
   if (!parsed.success) {
@@ -62,70 +64,61 @@ export async function deleteCharacter(campaignId: string, characterId: string) {
   revalidatePath(`/campaigns/${campaignId}/roster`);
 }
 
-export async function linkDndBeyond(
-  campaignId: string,
-  characterId: string,
-  url: string,
-) {
+/** Links the player's character to its sheet on D&D Beyond (D&D campaigns)
+ * or Pathbuilder (Pathfinder ones), and fills in the roster from it. Also
+ * re-syncs an already-linked one. */
+export async function linkCharacterSheet(campaignId: string, characterId: string, input: string) {
   const { character } = await requireOwnCharacter(campaignId, characterId);
-  if (!(await campaignTerms(campaignId)).dndBeyond) {
-    throw new UserError("D&D Beyond links are only for D&D campaigns.");
-  }
+  const { sheet } = await campaignTerms(campaignId);
+  const site = SHEET_SITES[sheet.source];
 
-  const dndBeyondCharacterId = parseCharacterId(url);
-  if (!dndBeyondCharacterId) {
-    throw new UserError("That doesn't look like a D&D Beyond character URL.");
-  }
+  const url = String(input ?? "").trim().slice(0, 500);
+  const sheetId = site.parseId(url);
+  if (!sheetId) throw new UserError(site.badLink);
 
   await prisma.character.update({
     where: { id: characterId },
-    data: { dndBeyondUrl: url, dndBeyondCharacterId, dndBeyondSyncStatus: "PENDING" },
+    data: { sheetSource: sheet.source, sheetUrl: url, sheetId, sheetSyncStatus: "PENDING" },
   });
 
-  const result = await fetchDndBeyondCharacter(dndBeyondCharacterId);
-
-  if (result.status === "SUCCESS") {
-    await prisma.character.update({
-      where: { id: characterId },
-      data: {
-        dndBeyondSyncStatus: "SUCCESS",
-        dndBeyondLastSyncedAt: new Date(),
-        dndBeyondSnapshot: result.snapshot as Prisma.InputJsonValue,
-        name: result.name ?? character.name,
-        race: result.race ?? character.race,
-        level: result.level ?? character.level,
-        class: result.className ?? character.class,
-        portraitUrl: result.avatarUrl ?? character.portraitUrl,
-      },
-    });
-  } else {
-    await prisma.character.update({
-      where: { id: characterId },
-      data: { dndBeyondSyncStatus: result.status },
-    });
-    throw new UserError(
-      result.status === "PRIVATE"
-        ? "That character sheet is private. Make it public on D&D Beyond, or keep editing it manually here."
-        : "Couldn't reach D&D Beyond right now. Your manual details are unchanged.",
-    );
+  const result = await site.fetch(sheetId);
+  if (result.status !== "SUCCESS") {
+    await prisma.character.update({ where: { id: characterId }, data: { sheetSyncStatus: result.status } });
+    revalidatePath(`/campaigns/${campaignId}/roster`);
+    throw new UserError(result.status === "PRIVATE" ? site.private : site.failed);
   }
-
-  revalidatePath(`/campaigns/${campaignId}/roster`);
-}
-
-export async function unlinkDndBeyond(campaignId: string, characterId: string) {
-  await requireOwnCharacter(campaignId, characterId);
 
   await prisma.character.update({
     where: { id: characterId },
     data: {
-      dndBeyondUrl: null,
-      dndBeyondCharacterId: null,
-      dndBeyondSyncStatus: "NOT_LINKED",
-      dndBeyondSnapshot: Prisma.JsonNull,
-      dndBeyondLastSyncedAt: null,
+      sheetSyncStatus: "SUCCESS",
+      sheetLastSyncedAt: new Date(),
+      sheetSnapshot: result.snapshot as Prisma.InputJsonValue,
+      name: result.name ?? character.name,
+      class: result.className ?? character.class,
+      level: result.level ?? character.level,
+      race: result.race ?? character.race,
+      heritage: result.heritage ?? character.heritage,
+      background: result.background ?? character.background,
+      portraitUrl: result.portraitUrl ?? character.portraitUrl,
     },
   });
+  revalidatePath(`/campaigns/${campaignId}/roster`);
+}
 
+/** Stops syncing. What was filled in stays, to edit by hand. */
+export async function unlinkCharacterSheet(campaignId: string, characterId: string) {
+  await requireOwnCharacter(campaignId, characterId);
+  await prisma.character.update({
+    where: { id: characterId },
+    data: {
+      sheetSource: null,
+      sheetUrl: null,
+      sheetId: null,
+      sheetSyncStatus: "NOT_LINKED",
+      sheetSnapshot: Prisma.JsonNull,
+      sheetLastSyncedAt: null,
+    },
+  });
   revalidatePath(`/campaigns/${campaignId}/roster`);
 }

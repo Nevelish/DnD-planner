@@ -19,8 +19,8 @@ export function GameSystemSelect({ defaultValue = "DND5E" }: { defaultValue?: st
         ))}
       </select>
       <p className="text-xs text-muted-foreground">
-        For Pathfinder the planner says GM instead of DM, and ancestry instead of race, and doesn&apos;t offer
-        D&amp;D Beyond links.
+        For Pathfinder the planner says GM instead of DM and ancestry instead of race, adds heritage and
+        background, and players link their characters to Pathbuilder instead of D&amp;D Beyond.
       </p>
     </div>
   );

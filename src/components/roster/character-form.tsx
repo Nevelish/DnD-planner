@@ -29,13 +29,15 @@ export function CharacterForm({
 }: {
   campaignId: string;
   /** The campaign's words for the DM and a character's race. */
-  terms: { gm: string; ancestry: string };
+  terms: { gm: string; ancestry: string; heritageAndBackground: boolean };
   characterId?: string;
   defaultValues?: {
     name: string;
     class: string;
     level: number;
     race: string | null;
+    heritage?: string | null;
+    background?: string | null;
     notes: string | null;
   };
   trigger?: React.ReactNode;
@@ -111,6 +113,18 @@ export function CharacterForm({
               <Input id="race" name="race" defaultValue={defaultValues?.race ?? ""} />
             </div>
           </div>
+          {terms.heritageAndBackground && (
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="heritage">Heritage (optional)</Label>
+                <Input id="heritage" name="heritage" maxLength={60} defaultValue={defaultValues?.heritage ?? ""} />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="background">Background (optional)</Label>
+                <Input id="background" name="background" maxLength={60} defaultValue={defaultValues?.background ?? ""} />
+              </div>
+            </div>
+          )}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="notes">Notes (optional)</Label>
             <Textarea id="notes" name="notes" defaultValue={defaultValues?.notes ?? ""} />
