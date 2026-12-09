@@ -51,8 +51,8 @@ export default async function StatsPage({
         <CardHeader>
           <CardTitle>At the table</CardTitle>
           <CardDescription>
-            Since {date(stats.first!)}. Played sessions only; someone counts as there if they said
-            &ldquo;I&apos;m in&rdquo;.
+            Since {date(stats.first!)}. Played sessions only; someone counts as there if the DM ticked them as
+            there, or, until the DM does, if they said &ldquo;I&apos;m in&rdquo;.
           </CardDescription>
         </CardHeader>
         <CardContent className="pb-6">

@@ -36,7 +36,7 @@ export default async function MembersPage({
         })
       : [],
     getDateTimePrefs(userId),
-    // DM only: how each player answered the last played sessions.
+    // DM only: who came to the last played sessions.
     isDM ? attendanceOverview(campaignId) : null,
   ]);
 
@@ -76,8 +76,9 @@ export default async function MembersPage({
           <CardHeader>
             <CardTitle>Attendance</CardTitle>
             <CardDescription>
-              The last {attendance.sessions.length || 10} played sessions, from how each player answered. Only you see
-              this. Someone who&apos;s missed a few may want a catch-up, or the recaps.
+              The last {attendance.sessions.length || 10} played sessions: who you ticked as there on each session&apos;s
+              page, or, where you haven&apos;t, how each player answered. Only you see this. Someone who&apos;s missed a
+              few may want a catch-up, or the recaps.
             </CardDescription>
           </CardHeader>
           <CardContent className="pb-6">

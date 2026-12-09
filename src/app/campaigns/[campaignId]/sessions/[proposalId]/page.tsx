@@ -30,6 +30,11 @@ import { awayOn } from "@/lib/awayDays";
 import { bookedSessionsOf, clashesForPage } from "@/lib/doubleBooking";
 import { FoundryJoin } from "@/components/sessions/foundry-join";
 import { InWorldDate } from "@/components/sessions/in-world-date";
+import { WhoCame, type WhoCamePlayer } from "@/components/sessions/who-came";
+
+const ANSWER = { YES: "Going", MAYBE: "Maybe", NO: "Can't make it", PENDING: "No answer" } as const;
+// Matches the fallback used everywhere else a session has no length.
+const DEFAULT_MINUTES = 180;
 
 const statusVariant = {
   DRAFT: "secondary",
@@ -107,6 +112,9 @@ export default async function SessionDetailPage({
   // Other sessions at the same time this player is already booked for.
   const clashes = !isDM && isActive ? await clashesForPage(userId, proposal.id, prefs) : [];
   const booked = isDM && isActive ? await bookedSessionsOf(userId, prefs) : [];
+  // DM only, once the session has started: the players to tick off as there.
+  const started = proposal.status === "COMPLETED" || (isActive && proposal.startsAt <= new Date());
+  const whoCame = isDM && started ? await whoCameList(campaignId, proposal) : null;
   const awayThatDay = Object.fromEntries(
     awayOn(away, groupDay(proposal.startsAt)).map((a) => [a.userId, a.note]),
   );
@@ -188,6 +196,20 @@ export default async function SessionDetailPage({
         </CardContent>
       </Card>
 
+      {whoCame && (
+        <Card id="who-came" className="scroll-mt-20">
+          <CardHeader>
+            <CardTitle>Who came?</CardTitle>
+            <CardDescription>
+              Tick who was actually there. Only you see this; the attendance overview and stats go by it.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pb-6">
+            <WhoCame campaignId={campaignId} proposalId={proposal.id} {...whoCame} />
+          </CardContent>
+        </Card>
+      )}
+
       {isDM && (prep || proposal.status !== "CANCELLED") && (
         <Card id="prep" className="scroll-mt-20">
           <CardHeader>
@@ -243,4 +265,46 @@ export default async function SessionDetailPage({
       )}
     </div>
   );
+}
+
+/** The players who could have been at a session (in the campaign by the
+ * time it ended, or already answered or ticked), and who's ticked so far:
+ * the DM's own list once saved, else whoever said "I'm in". */
+async function whoCameList(
+  campaignId: string,
+  session: {
+    id: string;
+    startsAt: Date;
+    durationMinutes: number | null;
+    attendanceTakenAt: Date | null;
+    rsvps: { memberId: string; status: keyof typeof ANSWER }[];
+  },
+): Promise<{ players: WhoCamePlayer[]; initialTicked: string[]; taken: boolean }> {
+  const [members, attended] = await Promise.all([
+    prisma.campaignMember.findMany({
+      where: { campaignId, role: "PLAYER" },
+      orderBy: { joinedAt: "asc" },
+      select: { id: true, joinedAt: true, user: { select: PUBLIC_USER_SELECT } },
+    }),
+    prisma.sessionAttendance.findMany({ where: { sessionProposalId: session.id }, select: { memberId: true } }),
+  ]);
+  const ended = new Date(session.startsAt.getTime() + (session.durationMinutes ?? DEFAULT_MINUTES) * 60_000);
+  const answers = new Map(session.rsvps.map((r) => [r.memberId, r.status]));
+  const ticked = new Set(attended.map((a) => a.memberId));
+  const taken = !!session.attendanceTakenAt;
+  const players = members
+    .filter((m) => m.joinedAt <= ended || answers.has(m.id) || ticked.has(m.id))
+    .map((m) => ({
+      memberId: m.id,
+      name: m.user.name ?? m.user.email ?? "Someone",
+      user: m.user,
+      answer: ANSWER[answers.get(m.id) ?? "PENDING"],
+    }));
+  return {
+    players,
+    initialTicked: taken
+      ? [...ticked]
+      : players.filter((p) => answers.get(p.memberId) === "YES").map((p) => p.memberId),
+    taken,
+  };
 }

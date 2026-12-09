@@ -164,11 +164,15 @@ import, and in-app notifications.
   is running and how many players are in, from Foundry's own `/api/status`.
   The status is only checked for public https addresses, never ones on a
   private network.
+- **Who came** (DM only): once a session has started, its page has a
+  **Who came?** list, ticked from who said "I'm in". Untick anyone who didn't
+  make it, tick anyone who turned up anyway, and save.
 - **Attendance overview** (DM only): on the Members page, a grid of the
-  last ten played sessions and how each player answered (in, maybe, couldn't,
-  away, no answer), with a count per player and a note on anyone who's missed
-  three or more in a row. It's from RSVPs: the planner doesn't record who
-  actually turned up.
+  last ten played sessions and who came to each, with a count per player
+  and a note on anyone who's missed three or more in a row. Sessions where
+  you've ticked who came show who was there, and who said they'd come but
+  didn't; the rest go by how each player answered (in, maybe, couldn't,
+  away, no answer). The stats count the same way.
 - **Notification settings**: each person picks which events show up in
   their bell and which ones @mention them on Discord (e.g. keep reminders,
   skip every RSVP change). Everything is on until you switch it off.
