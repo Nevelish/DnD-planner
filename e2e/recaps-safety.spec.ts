@@ -57,7 +57,7 @@ test.describe("recaps", () => {
     await go(dm, sessionUrl);
     await dm.getByRole("button", { name: "Edit recap" }).click();
     await dm.locator("textarea").fill("## Into the dungeon\n\nDM's note: the map is fake.");
-    await dm.getByRole("button", { name: "Save" }).click();
+    await dm.getByRole("button", { name: "Save", exact: true }).click();
     await expect(dm.getByRole("button", { name: "Edit recap" })).toBeVisible();
 
     await p2.locator("textarea").fill("Player 2's version");
@@ -69,7 +69,7 @@ test.describe("recaps", () => {
     // Saving again straight after a save isn't a false conflict.
     await dm.getByRole("button", { name: "Edit recap" }).click();
     await dm.locator("textarea").fill("## Into the dungeon\n\nThe map is fake. Next: the Sunken Temple.");
-    await dm.getByRole("button", { name: "Save" }).click();
+    await dm.getByRole("button", { name: "Save", exact: true }).click();
     await expect(dm.getByText("Next: the Sunken Temple.")).toBeVisible();
   });
 
@@ -140,7 +140,7 @@ test.describe("safety tools", () => {
     await go(dm, safety());
     await dm.getByLabel("Tone & themes").fill("Heroic fantasy with some horror.");
     await dm.getByLabel("Stopping a scene").fill("Say \"pause\" or tap the X-card.");
-    await dm.getByRole("button", { name: "Save" }).click();
+    await dm.getByRole("button", { name: "Save", exact: true }).click();
     await expect(dm.getByText("Session Zero saved.")).toBeVisible();
 
     await go(p1, safety());
