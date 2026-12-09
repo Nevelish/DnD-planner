@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { GameSystemSelect } from "@/components/campaigns/game-system-select";
 
 export default function NewCampaignPage() {
   return (
@@ -17,7 +18,7 @@ export default function NewCampaignPage() {
       <Card>
         <CardHeader>
           <CardTitle>Create a campaign</CardTitle>
-          <CardDescription>You&apos;ll be the DM of this campaign.</CardDescription>
+          <CardDescription>You&apos;ll run it, as its DM or GM.</CardDescription>
         </CardHeader>
         <CardContent className="pb-6">
           <form action={createCampaign} className="flex flex-col gap-4">
@@ -38,6 +39,7 @@ export default function NewCampaignPage() {
                 placeholder="What's this campaign about?"
               />
             </div>
+            <GameSystemSelect />
             <Button type="submit">Create campaign</Button>
           </form>
         </CardContent>

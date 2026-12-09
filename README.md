@@ -2,7 +2,7 @@
 
 # DnD Planner
 
-A self-hosted D&D campaign planner: DMs run campaigns with private notes and
+A self-hosted campaign planner for D&D 5e and Pathfinder 2e: DMs and GMs run campaigns with private notes and
 session prep, propose the next session date, and players RSVP (or back out
 with a reason the group can see). Includes a cross-campaign calendar,
 recurring session scheduling, a party roster with best-effort D&D Beyond
@@ -10,6 +10,12 @@ import, and in-app notifications.
 
 ## Features
 
+- **D&D or Pathfinder**: each campaign (and one-shot) is for **D&D 5e** or
+  **Pathfinder 2e**, picked when you create it and changeable in its
+  settings. A Pathfinder campaign says **GM** instead of DM everywhere,
+  including its Discord posts, and **ancestry** instead of race on the
+  roster, and doesn't offer D&D Beyond links. Pages that aren't about one
+  campaign say "DM or GM".
 - **Sign in** with email/password, Discord, or a passkey.
 - **Passkeys**: under Account → Passkeys, add one on your phone or computer,
   then sign in with your fingerprint, face or screen lock instead of a

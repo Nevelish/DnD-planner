@@ -8,6 +8,7 @@ import { notifyCampaignMembers } from "@/lib/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { recapExcerpt } from "@/lib/recap";
 import { UserError } from "@/lib/userError";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 const MAX_RECAP_LENGTH = 50_000;
 
@@ -96,7 +97,7 @@ export async function setInWorldDate(campaignId: string, proposalId: string, val
     throw new UserError("Session not found.");
   }
   if (membership.role !== "DM" && session.status !== "COMPLETED") {
-    throw new UserError("Only the DM can set the in-world date before the session has been played.");
+    throw new UserError(`Only the ${(await campaignTerms(campaignId)).gm} can set the in-world date before the session has been played.`);
   }
 
   await prisma.sessionProposal.update({ where: { id: proposalId }, data: { inWorldDate } });

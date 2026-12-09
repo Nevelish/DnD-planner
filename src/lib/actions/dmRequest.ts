@@ -8,6 +8,7 @@ import { requireDM, requireMember } from "@/lib/permissions";
 import { createNotification } from "@/lib/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { UserError } from "@/lib/userError";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 /**
  * Downtime and questions: a player sends the DM something private between
@@ -79,7 +80,7 @@ async function ownOpenRequest(campaignId: string, id: string) {
   const member = await requireMember(campaignId);
   const request = await prisma.dmRequest.findFirst({ where: { id, campaignId, authorId: member.userId } });
   if (!request) throw new UserError("That request doesn't exist any more.");
-  if (request.status !== "OPEN") throw new UserError("The DM has already picked this one up, so it can't be changed.");
+  if (request.status !== "OPEN") throw new UserError(`The ${(await campaignTerms(campaignId)).gm} has already picked this one up, so it can't be changed.`);
   return request;
 }
 
@@ -126,7 +127,7 @@ export async function answerDmRequest(campaignId: string, id: string, input: { a
     data: { answer, status: "RESOLVED", answeredAt: request.answeredAt ?? new Date() },
   });
   if (!request.answer) {
-    await tellAuthor(request, `The DM answered your ${KIND_WORD[request.kind]}`, excerpt(answer));
+    await tellAuthor(request, `The ${(await campaignTerms(campaignId)).gm} answered your ${KIND_WORD[request.kind]}`, excerpt(answer));
   }
   revalidate(campaignId, [request.sessionProposalId]);
 }
@@ -143,7 +144,7 @@ export async function saveDmRequestForNextSession(campaignId: string, id: string
   await prisma.dmRequest.update({ where: { id }, data: { status: "NEXT_SESSION", sessionProposalId: next.id } });
   await tellAuthor(
     request,
-    `The DM will pick up your ${KIND_WORD[request.kind]} at the next session`,
+    `The ${(await campaignTerms(campaignId)).gm} will pick up your ${KIND_WORD[request.kind]} at the next session`,
     await formatSessionDateTime(next.startsAt),
   );
   revalidate(campaignId, [request.sessionProposalId, next.id]);
@@ -154,7 +155,7 @@ export async function resolveDmRequest(campaignId: string, id: string) {
   const request = await requestForDM(campaignId, id);
   if (request.status === "RESOLVED") return;
   await prisma.dmRequest.update({ where: { id }, data: { status: "RESOLVED" } });
-  await tellAuthor(request, `The DM has dealt with your ${KIND_WORD[request.kind]}`);
+  await tellAuthor(request, `The ${(await campaignTerms(campaignId)).gm} has dealt with your ${KIND_WORD[request.kind]}`);
   revalidate(campaignId, [request.sessionProposalId]);
 }
 

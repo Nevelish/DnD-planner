@@ -25,6 +25,7 @@ import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayName, awayOn } from "@/lib/awayDays";
 import { bookedSessionsOf } from "@/lib/doubleBooking";
 import { BookedWarning, overlapping } from "@/components/sessions/booked-warning";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 const statusBadge = {
   OPEN: { label: "Voting open", variant: "secondary" },
@@ -46,6 +47,7 @@ export default async function DatePollPage({
 }) {
   const { campaignId, pollId } = await params;
   const { userId, membership } = await requireMembershipForPage(campaignId);
+  const { gm } = await campaignTerms(campaignId);
   const isDM = membership.role === "DM";
 
   const [poll, players, prefs, away] = await Promise.all([
@@ -140,7 +142,7 @@ export default async function DatePollPage({
         {isOpen && !isDM && (
           <p className="text-sm text-muted-foreground">
             Mark every date you could make. You can change your answers until
-            the DM picks one.
+            the {gm} picks one.
           </p>
         )}
 

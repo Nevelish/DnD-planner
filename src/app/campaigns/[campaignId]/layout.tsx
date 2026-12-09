@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { TabNav } from "@/components/layout/tab-nav";
 import { CampaignSearchBox } from "@/components/campaigns/campaign-search-box";
 import { openRequestCount } from "@/lib/dmRequests";
+import { termsFor } from "@/lib/gameSystem";
+import { GameTermsProvider } from "@/components/campaigns/game-terms";
 
 export default async function CampaignLayout({
   children,
@@ -20,11 +22,12 @@ export default async function CampaignLayout({
 
   const campaign = await prisma.campaign.findUnique({
     where: { id: campaignId },
-    select: { name: true, kind: true },
+    select: { name: true, kind: true, gameSystem: true },
   });
   if (!campaign) notFound();
 
   const isDM = membership.role === "DM";
+  const terms = termsFor(campaign.gameSystem);
   const waiting = isDM ? await openRequestCount(campaignId) : 0;
 
   const tabs = [
@@ -46,7 +49,7 @@ export default async function CampaignLayout({
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-2xl font-semibold tracking-tight">{campaign.name}</h1>
         <Badge variant={isDM ? "default" : "secondary"}>
-          {isDM ? "DM" : "Player"}
+          {isDM ? terms.gm : "Player"}
         </Badge>
         {campaign.kind === "ONE_SHOT" && <Badge variant="outline">One-shot</Badge>}
         <Suspense>
@@ -54,7 +57,7 @@ export default async function CampaignLayout({
         </Suspense>
       </div>
       <TabNav tabs={tabs} />
-      {children}
+      <GameTermsProvider terms={terms}>{children}</GameTermsProvider>
     </div>
   );
 }

@@ -22,7 +22,7 @@ export default async function SignUpPage({
       <CardHeader>
         <CardTitle>Create an account</CardTitle>
         <CardDescription>
-          Sign up once — you can DM one campaign and play in another, all from
+          Sign up once — you can run one campaign and play in another, all from
           the same account.
         </CardDescription>
       </CardHeader>

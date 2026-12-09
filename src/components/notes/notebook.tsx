@@ -42,6 +42,7 @@ import { NotesEditor } from "@/components/notes/notes-editor";
 import { NotebookMarkdown, type LinkablePage } from "@/components/notes/notebook-markdown";
 import { RevealDialog } from "@/components/notes/reveal-dialog";
 import { errorMessage } from "@/lib/userError";
+import { useGameTerms } from "@/components/campaigns/game-terms";
 
 export type NotebookPage = {
   id: string;
@@ -92,6 +93,7 @@ function NewPageDialog({
   kind: NotebookKindName;
   onCreated: (pageId: string) => void;
 }) {
+  const { gm } = useGameTerms();
   const [open, setOpen] = useState(false);
   const [template, setTemplate] = useState<NoteTemplateKey>("blank");
   const [isPending, startTransition] = useTransition();
@@ -125,7 +127,7 @@ function NewPageDialog({
             {kind === "dm"
               ? "Only you can see your notebook."
               : kind === "player"
-                ? "Only you can see your notebook, not even the DM."
+                ? `Only you can see your notebook, not even the ${gm}.`
                 : "Everyone in the campaign can see and edit party pages."}
           </DialogDescription>
         </DialogHeader>
@@ -241,6 +243,7 @@ export function Notebook({
   /** DM notebook only: the party notebook's page titles, for "Reveal to party". */
   partyTitles?: string[];
 }) {
+  const { gm } = useGameTerms();
   const router = useRouter();
   const pathname = usePathname();
   const [dirty, setDirty] = useState(false);
@@ -504,7 +507,7 @@ export function Notebook({
             )}
             {selected.revealedOn && (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <EyeIcon className="size-4" aria-hidden /> Revealed by the DM on {selected.revealedOn}.
+                <EyeIcon className="size-4" aria-hidden /> Revealed by the {gm} on {selected.revealedOn}.
               </p>
             )}
             {revealing && partyTitles && (

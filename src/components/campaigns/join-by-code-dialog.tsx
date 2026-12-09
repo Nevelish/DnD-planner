@@ -60,7 +60,7 @@ export function JoinByCodeDialog() {
         <DialogHeader>
           <DialogTitle>Join a campaign</DialogTitle>
           <DialogDescription>
-            Enter the invite code your DM shared with you — or paste the whole
+            Enter the invite code your DM or GM shared with you — or paste the whole
             invite link, that works too.
           </DialogDescription>
         </DialogHeader>

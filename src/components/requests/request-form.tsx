@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useGameTerms } from "@/components/campaigns/game-terms";
 
 const KINDS = [
   {
@@ -24,7 +25,7 @@ const KINDS = [
     value: "QUESTION",
     label: "Question",
     icon: MessageCircleQuestionIcon,
-    hint: "Something you'd like to know, or check with the DM",
+    hint: "Something you'd like to know, or check with the {gm}",
     placeholder: "Would my character know who the masked woman at the docks was?",
   },
 ] as const;
@@ -32,6 +33,7 @@ const KINDS = [
 /** A player's private note to the DM: downtime, or a question. */
 export function RequestForm({ campaignId }: { campaignId: string }) {
   const router = useRouter();
+  const { gm } = useGameTerms();
   const [pending, startTransition] = useTransition();
   const [kind, setKind] = useState<(typeof KINDS)[number]["value"]>("DOWNTIME");
   const [body, setBody] = useState("");
@@ -41,7 +43,7 @@ export function RequestForm({ campaignId }: { campaignId: string }) {
     startTransition(async () => {
       try {
         await sendDmRequest(campaignId, { kind, body });
-        toast.success("Sent to the DM. You'll be told when they answer.");
+        toast.success(`Sent to the ${gm}. You'll be told when they answer.`);
         setBody("");
         router.refresh();
       } catch (e) {
@@ -68,7 +70,7 @@ export function RequestForm({ campaignId }: { campaignId: string }) {
             </Button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">{current.hint}. Only the DM sees it.</p>
+        <p className="text-xs text-muted-foreground">{current.hint.replace("{gm}", gm)}. Only the {gm} sees it.</p>
       </fieldset>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="request-body">Your {kind === "DOWNTIME" ? "downtime" : "question"}</Label>
@@ -84,7 +86,7 @@ export function RequestForm({ campaignId }: { campaignId: string }) {
       </div>
       <div>
         <Button type="submit" disabled={pending || !body.trim()}>
-          {pending ? "Sending…" : "Send to the DM"}
+          {pending ? "Sending…" : `Send to the ${gm}`}
         </Button>
       </div>
     </form>

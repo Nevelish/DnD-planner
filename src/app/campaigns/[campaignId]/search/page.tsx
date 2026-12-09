@@ -4,6 +4,7 @@ import { requireMembershipForPage } from "@/lib/permissions";
 import { getDateTimePrefs } from "@/lib/sessionDateFormat";
 import { searchCampaign, type SearchHit } from "@/lib/campaignSearch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 function Results({ heading, hits }: { heading: string; hits: SearchHit[] }) {
   if (hits.length === 0) return null;
@@ -48,6 +49,7 @@ export default async function CampaignSearchPage({
   const { campaignId } = await params;
   const { q = "" } = await searchParams;
   const { userId, membership } = await requireMembershipForPage(campaignId);
+  const { gm } = await campaignTerms(campaignId);
   const isDM = membership.role === "DM";
 
   const results = await searchCampaign({
@@ -66,7 +68,7 @@ export default async function CampaignSearchPage({
         <CardTitle>Search</CardTitle>
         <CardDescription>
           {isDM
-            ? "Your DM notebook and session prep, the party notebook, recaps, sessions and characters."
+            ? `Your ${gm} notebook and session prep, the party notebook, recaps, sessions and characters.`
             : "Your notebook, the party notebook, recaps, sessions and characters."}
         </CardDescription>
       </CardHeader>

@@ -21,6 +21,7 @@ import {
   signUp,
 } from "@/lib/oneShots";
 import { UserError } from "@/lib/userError";
+import { gameSystemField } from "@/lib/validations/campaign";
 
 async function signedIn() {
   const userId = await getCurrentUserId();
@@ -67,6 +68,7 @@ const oneShotSchema = z
     characterNote: text("The note about characters", 300),
     signupClosesAt: closesField,
     postTo: z.string().nullish(),
+    gameSystem: gameSystemField,
   })
   .superRefine((d, ctx) => {
     if (d.startsAt <= new Date()) ctx.addIssue({ code: "custom", message: "Pick a time in the future." });
@@ -109,6 +111,7 @@ export async function createOneShot(formData: FormData) {
     characterNote: field(formData, "characterNote"),
     signupClosesAt: field(formData, "signupClosesAt"),
     postTo: field(formData, "postTo"),
+    gameSystem: field(formData, "gameSystem"),
   });
   if (!parsed.success) throw new UserError(parsed.error.issues[0]?.message ?? "Invalid input.");
   const d = parsed.data;
@@ -125,6 +128,7 @@ export async function createOneShot(formData: FormData) {
         seats: d.seats,
         signupClosesAt: d.signupClosesAt,
         characterNote: d.characterNote,
+        gameSystem: d.gameSystem,
         discordChannelId: channel?.discordChannelId ?? null,
         discordGuildId: channel?.discordGuildId ?? null,
         foundryUrl: channel?.foundryUrl ?? null,

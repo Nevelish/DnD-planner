@@ -92,7 +92,7 @@ test("only the campaign's DM can connect it to a channel", async ({ request }) =
   const stranger = reply((await interact(request, connectCommand(STRANGER_DISCORD))).json);
   expect(stranger.content).toContain("I don't know who you are");
   expect(stranger.content).toContain("click **Connect Discord**");
-  expect(reply((await interact(request, connectCommand(P1_DISCORD))).json).content).toContain("you're not the DM of any campaign");
+  expect(reply((await interact(request, connectCommand(P1_DISCORD))).json).content).toContain("you aren't running any campaigns");
 
   const offer = (await interact(request, connectCommand(DM_DISCORD))).json;
   expect(reply(offer).content).toContain("Which campaign");
@@ -100,7 +100,7 @@ test("only the campaign's DM can connect it to a channel", async ({ request }) =
 
   // A player pressing the DM's button (or forging the click) gets nowhere.
   const forged = (await interact(request, buttonClick(P1_DISCORD, `connect:${cid}`))).json;
-  expect(forged).toMatchObject({ type: 7, data: { content: "Only the campaign's DM can do that." } });
+  expect(forged).toMatchObject({ type: 7, data: { content: "Only the campaign's DM or GM can do that." } });
   expect(sql(`SELECT coalesce("discordChannelId", '-') FROM "Campaign"`)).toBe("-");
 
   const done = (await interact(request, buttonClick(DM_DISCORD, `connect:${cid}`))).json;

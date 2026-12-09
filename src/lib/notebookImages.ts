@@ -4,6 +4,7 @@ import sharp from "sharp";
 
 import { prisma } from "@/lib/prisma";
 import { UserError } from "@/lib/userError";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 const MAX_SIDE = 2400; // plenty for a battle map on a big screen
@@ -39,7 +40,9 @@ export async function processNotebookImage(file: Buffer) {
 export async function checkCampaignImageSpace(campaignId: string, adding: number) {
   const { _sum } = await prisma.notebookImage.aggregate({ where: { campaignId }, _sum: { size: true } });
   if ((_sum.size ?? 0) + adding > MAX_STORED_BYTES_PER_CAMPAIGN) {
-    throw new UserError("This campaign's notebooks are full of pictures. The DM can clear out unused ones under Notes → Pictures.");
+    throw new UserError(
+      `This campaign's notebooks are full of pictures. The ${(await campaignTerms(campaignId)).gm} can clear out unused ones under Notes → Pictures.`,
+    );
   }
 }
 

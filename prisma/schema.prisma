@@ -154,6 +154,7 @@ model Campaign {
   discordGuildId       String? // the Discord server the channel and role are in (needed to give out the role)
   foundryUrl           String? // the campaign's Foundry VTT address, for "Join on Foundry" on online sessions
   kind                 CampaignKind       @default(CAMPAIGN)
+  gameSystem           GameSystem         @default(DND5E) // what's played: sets the wording (DM or GM, race or ancestry) and whether D&D Beyond is offered
   // One-shots only: anyone with an account can claim one of `seats` (the
   // DM's not counted) until `signupClosesAt` or the game starts; then they
   // join a waitlist, which moves up by itself when a seat frees up.
@@ -212,6 +213,11 @@ model DmRequest {
 
   @@index([campaignId, status])
   @@index([sessionProposalId])
+}
+
+enum GameSystem {
+  DND5E
+  PF2E
 }
 
 enum CampaignKind {

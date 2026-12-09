@@ -27,7 +27,7 @@ export default async function CampaignsPage() {
       </div>
       {memberships.length === 0 ? (
         <p className="text-muted-foreground">
-          You&apos;re not in any campaigns yet. Create one, or ask a DM for an
+          You&apos;re not in any campaigns yet. Create one, or ask your DM or GM for an
           invite link.
         </p>
       ) : (

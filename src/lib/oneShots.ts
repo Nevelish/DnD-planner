@@ -8,6 +8,7 @@ import { refreshSessionMessages, replyToSessionMessage } from "@/lib/discord/ses
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import { UserError } from "@/lib/userError";
 import { isUpcoming, signupsClosedReason } from "@/lib/oneShotRules";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 export { isUpcoming, signupsClosedReason };
 
@@ -72,7 +73,7 @@ export type SignUpResult =
  */
 export async function signUp(campaignId: string, userId: string): Promise<SignUpResult> {
   if (await isRemovedFromCampaign(campaignId, { userId })) {
-    throw new UserError("The DM removed you from this one-shot.");
+    throw new UserError(`The ${(await campaignTerms(campaignId)).gm} removed you from this one-shot.`);
   }
   const result = await prisma.$transaction(async (tx): Promise<SignUpResult> => {
     await lock(tx, campaignId);

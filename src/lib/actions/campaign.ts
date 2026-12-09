@@ -13,12 +13,14 @@ import { UserError } from "@/lib/userError";
 import { addPlayerToCampaign, recordRemoval } from "@/lib/membership";
 import { afterSeatFreed, giveUpSeat, signUp } from "@/lib/oneShots";
 import { takeCampaignRoles } from "@/lib/discord/roles";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 export async function createCampaign(formData: FormData) {
   const userId = await requireUserId();
   const parsed = campaignSchema.safeParse({
     name: formData.get("name"),
     description: formData.get("description"),
+    gameSystem: formData.get("gameSystem") ?? undefined,
   });
   if (!parsed.success) {
     throw new UserError(parsed.error.issues[0]?.message ?? "Invalid input.");
@@ -29,6 +31,7 @@ export async function createCampaign(formData: FormData) {
       data: {
         name: parsed.data.name,
         description: parsed.data.description,
+        gameSystem: parsed.data.gameSystem,
         ownerId: userId,
         inviteCode: nanoid(10),
       },
@@ -48,6 +51,7 @@ export async function updateCampaign(campaignId: string, formData: FormData) {
   const parsed = campaignSchema.safeParse({
     name: formData.get("name"),
     description: formData.get("description"),
+    gameSystem: formData.get("gameSystem") ?? undefined,
   });
   if (!parsed.success) {
     throw new UserError(parsed.error.issues[0]?.message ?? "Invalid input.");
@@ -58,8 +62,8 @@ export async function updateCampaign(campaignId: string, formData: FormData) {
     data: parsed.data,
   });
 
-  revalidatePath(`/campaigns/${campaignId}`);
-  revalidatePath(`/campaigns/${campaignId}/settings`);
+  // The wording changes on every page of the campaign.
+  revalidatePath(`/campaigns/${campaignId}`, "layout");
 }
 
 export async function deleteCampaign(campaignId: string) {
@@ -120,7 +124,7 @@ export async function leaveCampaign(campaignId: string) {
   });
   if (campaign.ownerId === userId) {
     throw new UserError(
-      "The DM can't leave their own campaign — delete it instead.",
+      `The ${(await campaignTerms(campaignId)).gm} can't leave their own campaign — delete it instead.`,
     );
   }
 
@@ -155,7 +159,7 @@ export async function leaveCampaign(campaignId: string) {
 export async function removeMember(campaignId: string, memberId: string) {
   const dm = await requireDM(campaignId);
   if (dm.id === memberId) {
-    throw new UserError("The DM can't remove themselves from the campaign.");
+    throw new UserError(`The ${(await campaignTerms(campaignId)).gm} can't remove themselves from the campaign.`);
   }
 
   const member = await prisma.campaignMember.findFirst({

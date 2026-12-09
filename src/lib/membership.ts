@@ -3,8 +3,10 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { createNotification } from "@/lib/notifications";
 import { UserError } from "@/lib/userError";
+import { campaignTerms } from "@/lib/campaignTerms";
 
-const REMOVED_MESSAGE = "The DM removed you from this campaign. Ask them if you'd like to rejoin.";
+const removedMessage = async (campaignId: string) =>
+  `The ${(await campaignTerms(campaignId)).gm} removed you from this campaign. Ask them if you'd like to rejoin.`;
 
 /**
  * Whether the DM removed this person from the campaign (and hasn't allowed
@@ -60,7 +62,7 @@ export async function addPlayerToCampaign(campaignId: string, userId: string) {
     where: { campaignId_userId: { campaignId, userId } },
   });
   if (existing) return existing;
-  if (await isRemovedFromCampaign(campaignId, { userId })) throw new UserError(REMOVED_MESSAGE);
+  if (await isRemovedFromCampaign(campaignId, { userId })) throw new UserError(await removedMessage(campaignId));
 
   const [membership, campaign, user] = await Promise.all([
     prisma.campaignMember.create({ data: { campaignId, userId, role: "PLAYER" } }),

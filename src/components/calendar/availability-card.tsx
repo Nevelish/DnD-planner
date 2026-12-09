@@ -15,7 +15,7 @@ const DEFAULT_WINDOW = { startTime: "18:00", endTime: "23:00" };
 type Row = { weekday: number; on: boolean; startTime: string; endTime: string };
 
 /**
- * When you can usually play, per weekday. DMs see it when they make a date
+ * When you can usually play, per weekday. DMs and GMs see it when they make a date
  * poll, as suggested evenings that suit the most people.
  */
 export function AvailabilityCard({
@@ -49,7 +49,7 @@ export function AvailabilityCard({
           rows.filter((r) => r.on).map(({ weekday, startTime, endTime }) => ({ weekday, startTime, endTime })),
         );
         setDirty(false);
-        toast.success("Saved. DMs will see it when they look for a date.");
+        toast.success("Saved. Your DMs and GMs will see it when they look for a date.");
       } catch (e) {
         toast.error(errorMessage(e));
       }
@@ -61,7 +61,7 @@ export function AvailabilityCard({
       <CardHeader>
         <CardTitle>When you can usually play</CardTitle>
         <CardDescription>
-          Tick the days you&apos;re usually free and from when to when. When a DM looks for a date, the
+          Tick the days you&apos;re usually free and from when to when. When a DM or GM looks for a date, the
           planner suggests the evenings that suit the most people. Times are in {timeZone.replace(/_/g, " ")} time;
           23:59 means until late. Away dates above still win.
         </CardDescription>

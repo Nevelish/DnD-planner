@@ -10,6 +10,7 @@ import type { InventoryPicture } from "@/lib/notebookImages";
 import { errorMessage } from "@/lib/userError";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useGameTerms } from "@/components/campaigns/game-terms";
 
 function formatBytes(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -33,6 +34,7 @@ export function PictureInventory({
   usedBytes: number;
   limitBytes: number;
 }) {
+  const { gm } = useGameTerms();
   const [isPending, startTransition] = useTransition();
   const [onlyUnused, setOnlyUnused] = useState(false);
   const unused = useMemo(() => pictures.filter(isUnused), [pictures]);
@@ -116,7 +118,7 @@ export function PictureInventory({
                 </a>
                 <div className="flex flex-1 flex-col gap-2 p-3 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary">{picture.notebook === "DM" ? "DM notebook" : "Party notebook"}</Badge>
+                    <Badge variant="secondary">{picture.notebook === "DM" ? `${gm} notebook` : "Party notebook"}</Badge>
                     {isUnused(picture) && <Badge variant="warning">Not used on any page</Badge>}
                   </div>
                   <p className="text-muted-foreground">

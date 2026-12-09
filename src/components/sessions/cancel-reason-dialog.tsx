@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useGameTerms } from "@/components/campaigns/game-terms";
 
 export function CancelReasonDialog({
   open,
@@ -25,6 +26,7 @@ export function CancelReasonDialog({
   onConfirm: (reason: string) => void;
   isPending?: boolean;
 }) {
+  const { gm } = useGameTerms();
   const [reason, setReason] = useState("");
 
   return (
@@ -40,7 +42,7 @@ export function CancelReasonDialog({
           <DialogTitle>Something came up?</DialogTitle>
           <DialogDescription>
             Let the group know why you can&apos;t make it anymore — this is
-            visible to the DM and the rest of the party.
+            visible to the {gm} and the rest of the party.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-1.5">

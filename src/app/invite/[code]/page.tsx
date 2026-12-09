@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { JoinCampaignButton } from "@/components/campaigns/join-campaign-button";
+import { termsFor } from "@/lib/gameSystem";
 
 export default async function InvitePage({
   params,
@@ -40,7 +41,7 @@ export default async function InvitePage({
             <CardDescription>{campaign.description}</CardDescription>
           )}
           <CardDescription>
-            DM: {campaign.owner.name ?? campaign.owner.email} ·{" "}
+            {termsFor(campaign.gameSystem).gm}: {campaign.owner.name ?? campaign.owner.email} ·{" "}
             {campaign._count.members} {campaign._count.members === 1 ? "member" : "members"}
           </CardDescription>
         </CardHeader>

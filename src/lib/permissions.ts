@@ -4,6 +4,7 @@ import { redirect, notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { UserError } from "@/lib/userError";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 /**
  * Use in Server Actions / route handlers, where throwing an error is
@@ -46,7 +47,7 @@ export async function requireMember(campaignId: string) {
 export async function requireDM(campaignId: string) {
   const membership = await requireMember(campaignId);
   if (membership.role !== "DM") {
-    throw new PermissionError("Only the DM can do that.");
+    throw new PermissionError(`Only the ${(await campaignTerms(campaignId)).gm} can do that.`);
   }
   return membership;
 }
