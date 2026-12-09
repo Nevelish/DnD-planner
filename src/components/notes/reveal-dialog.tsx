@@ -20,6 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useGameTerms } from "@/components/campaigns/game-terms";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -46,6 +47,7 @@ export function RevealDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
+  const { gm } = useGameTerms();
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState(existing?.partyTitle ?? page.title);
   const [content, setContent] = useState(page.content);
@@ -135,7 +137,7 @@ export function RevealDialog({
         {pictures > 0 && (
           <p className="text-sm text-muted-foreground">
             {plural(pictures, "picture", "pictures")} will be shared with the party. Your own copies stay
-            DM-only.
+            {gm}-only.
           </p>
         )}
 

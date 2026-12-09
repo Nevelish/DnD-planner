@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { termsFor } from "@/lib/gameSystem";
+import type { GameSystem } from "@prisma/client";
 
 export default async function DashboardPage() {
   const userId = await requireUserId();
@@ -90,7 +92,7 @@ export default async function DashboardPage() {
                       <div className="flex items-center justify-between gap-2">
                         <CardTitle className="text-base">{o.name}</CardTitle>
                         <Badge variant={o.viewer === "dm" ? "default" : o.viewer === "seated" ? "secondary" : "outline"}>
-                          {o.viewer === "dm" ? "DM" : o.viewer === "seated" ? "Seated" : `Waitlist #${o.place}`}
+                          {o.viewer === "dm" ? "Running" : o.viewer === "seated" ? "Seated" : `Waitlist #${o.place}`}
                         </Badge>
                       </div>
                       <CardDescription>
@@ -110,7 +112,7 @@ export default async function DashboardPage() {
           <CardHeader>
             <CardTitle>Welcome!</CardTitle>
             <CardDescription>
-              Create a campaign to DM, or join one with an invite link from a
+              Create a campaign to run, or join one with an invite link from a
               friend.
             </CardDescription>
           </CardHeader>
@@ -125,7 +127,7 @@ export default async function DashboardPage() {
           {dmCampaigns.length > 0 && (
             <section className="flex flex-col gap-3">
               <h2 className="text-sm font-medium text-muted-foreground">
-                Campaigns you DM
+                Campaigns you run
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 {dmCampaigns.map((m) => (
@@ -162,6 +164,7 @@ function DashboardCampaignCard({
     campaign: {
       id: string;
       name: string;
+      gameSystem: GameSystem;
       sessionProposals: { id: string; title: string | null; startsAt: Date }[];
     };
   };
@@ -175,7 +178,7 @@ function DashboardCampaignCard({
           <div className="flex items-center justify-between gap-2">
             <CardTitle className="text-base">{membership.campaign.name}</CardTitle>
             <Badge variant={membership.role === "DM" ? "default" : "secondary"}>
-              {membership.role === "DM" ? "DM" : "Player"}
+              {membership.role === "DM" ? termsFor(membership.campaign.gameSystem).gm : "Player"}
             </Badge>
           </div>
           <CardDescription>

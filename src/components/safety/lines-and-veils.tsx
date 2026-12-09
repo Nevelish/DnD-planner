@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { errorMessage } from "@/lib/userError";
+import { useGameTerms } from "@/components/campaigns/game-terms";
 
 type Entry = { id: string; kind: SafetyKind; text: string; mine: boolean };
 
@@ -39,6 +40,7 @@ export function LinesAndVeils({
   entries: Entry[];
   isDM: boolean;
 }) {
+  const { gm } = useGameTerms();
   const [kind, setKind] = useState<SafetyKind>("LINE");
   const [isPending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
@@ -150,7 +152,7 @@ export function LinesAndVeils({
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Added anonymously: nobody, not even the DM, can see who added what.
+          Added anonymously: nobody, not even the {gm}, can see who added what.
           No need to explain why.
         </p>
       </form>

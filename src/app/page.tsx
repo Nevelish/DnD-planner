@@ -16,7 +16,7 @@ export default async function HomePage() {
         Run your campaigns. Keep your party in sync.
       </h1>
       <p className="max-w-lg text-muted-foreground">
-        Create campaigns, keep DM notes and session prep private, propose the
+        Create campaigns, keep your notes and session prep private, propose the
         next session date, and let your players RSVP — all in one place.
       </p>
       <div className="flex gap-3">

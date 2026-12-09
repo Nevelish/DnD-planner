@@ -18,6 +18,7 @@ import { UserError } from "@/lib/userError";
 import { sharePicturesWithParty } from "@/lib/notebookImages";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { recapExcerpt } from "@/lib/recap";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 const MAX_CONTENT_LENGTH = 100_000;
 const MAX_PAGES_PER_NOTEBOOK = 500;
@@ -230,7 +231,7 @@ export async function deleteNotebookPage(
   // In the shared party notebook anyone can edit, but only the page's
   // author or the DM can delete it, so nobody wipes the loot list by accident.
   if (kind === "PARTY" && !isDM && page.createdById !== userId) {
-    throw new UserError("Only the person who made this page, or the DM, can delete it.");
+    throw new UserError(`Only the person who made this page, or the ${(await campaignTerms(campaignId)).gm}, can delete it.`);
   }
   await prisma.notebookPage.delete({ where: { id: pageId } });
   revalidateNotebook(campaignId, page.sessionProposalId);
@@ -312,7 +313,7 @@ export async function revealNotebookPage(campaignId: string, pageId: string, for
     select: { id: true, revealedAs: { select: { id: true } } },
   });
   if (!page) {
-    throw new UserError("Only pages in your DM notebook can be revealed (not session prep).");
+    throw new UserError(`Only pages in your ${(await campaignTerms(campaignId)).gm} notebook can be revealed (not session prep).`);
   }
 
   const title = titleSchema.safeParse(formData.get("title"));
@@ -363,9 +364,10 @@ export async function revealNotebookPage(campaignId: string, pageId: string, for
         select: { id: true },
       });
 
+  const { gm } = await campaignTerms(campaignId);
   await notifyCampaignMembers(campaignId, {
     type: "PAGE_REVEALED",
-    title: existingId ? `The DM updated “${title.data}”` : `The DM revealed “${title.data}”`,
+    title: existingId ? `The ${gm} updated “${title.data}”` : `The ${gm} revealed “${title.data}”`,
     body: recapExcerpt(content) || undefined,
     link: `/campaigns/${campaignId}/notes/party?page=${partyPage.id}`,
     excludeUserId: dm.userId,

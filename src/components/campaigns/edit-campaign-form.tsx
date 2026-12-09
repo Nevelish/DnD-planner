@@ -9,15 +9,18 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/lib/userError";
+import { GameSystemSelect } from "@/components/campaigns/game-system-select";
 
 export function EditCampaignForm({
   campaignId,
   name,
   description,
+  gameSystem,
 }: {
   campaignId: string;
   name: string;
   description: string | null;
+  gameSystem: string;
 }) {
   const [isPending, startTransition] = useTransition();
 
@@ -46,6 +49,7 @@ export function EditCampaignForm({
           defaultValue={description ?? ""}
         />
       </div>
+      <GameSystemSelect defaultValue={gameSystem} />
       <Button type="submit" disabled={isPending} className="w-fit">
         Save changes
       </Button>

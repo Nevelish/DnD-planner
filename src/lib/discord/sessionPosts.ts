@@ -7,6 +7,7 @@ import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
 import { describePlace } from "@/lib/sessionPlace";
 import { isUpcoming, signupsClosedReason } from "@/lib/oneShotRules";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 export type DiscordEmbed = {
   author?: { name: string };
@@ -137,7 +138,9 @@ async function sessionCard(sessionId: string, announcement: Pick<DiscordEmbed, "
 
   const status = session.status as keyof typeof STATUS_COLOR | "DRAFT";
   const lines = [`${at(session.startsAt, "F")} (${at(session.startsAt, "R")})`];
-  if (status === "PROPOSED") lines.push("Proposed: answer below so the DM knows who's in.");
+  if (status === "PROPOSED") {
+    lines.push(`Proposed: answer below so the ${(await campaignTerms(session.campaignId)).gm} knows who's in.`);
+  }
   if (status === "CONFIRMED") lines.push("**Confirmed**: it's on!");
   if (status === "CANCELLED") lines.push("**Cancelled**");
   if (status === "COMPLETED") lines.push("Played");
@@ -180,7 +183,7 @@ function oneShotCard(session: CardSession, announcement: Pick<DiscordEmbed, "tit
   const lines = [`${at(session.startsAt, "F")} (${at(session.startsAt, "R")})`];
   const place = describePlace(session.format, session.location);
   if (place) lines.push(place);
-  lines.push(`Run by ${c.owner.name ?? c.owner.email ?? "the DM"}`);
+  lines.push(`Run by ${c.owner.name ?? c.owner.email ?? "someone"}`);
   if (session.status === "CANCELLED") lines.push("**Cancelled**");
   else if (session.status === "COMPLETED") lines.push("Played");
   else if (!upcoming) lines.push("Under way");

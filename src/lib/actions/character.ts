@@ -8,6 +8,7 @@ import { requireMember } from "@/lib/permissions";
 import { characterSchema } from "@/lib/validations/character";
 import { parseCharacterId, fetchDndBeyondCharacter } from "@/lib/dndbeyond";
 import { UserError } from "@/lib/userError";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 function parseCharacterForm(formData: FormData) {
   const parsed = characterSchema.safeParse({
@@ -67,6 +68,9 @@ export async function linkDndBeyond(
   url: string,
 ) {
   const { character } = await requireOwnCharacter(campaignId, characterId);
+  if (!(await campaignTerms(campaignId)).dndBeyond) {
+    throw new UserError("D&D Beyond links are only for D&D campaigns.");
+  }
 
   const dndBeyondCharacterId = parseCharacterId(url);
   if (!dndBeyondCharacterId) {

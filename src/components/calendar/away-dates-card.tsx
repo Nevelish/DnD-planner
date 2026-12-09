@@ -39,7 +39,7 @@ export function AwayDatesCard({ periods, today }: { periods: MyAwayPeriod[]; tod
     startTransition(async () => {
       try {
         await addAwayPeriod(formData);
-        toast.success("Away dates added. The DM will see them when picking dates.");
+        toast.success("Away dates added. Whoever runs your games will see them when picking dates.");
         setStartsOn("");
         setEndsOn("");
         setNote("");
@@ -66,7 +66,7 @@ export function AwayDatesCard({ periods, today }: { periods: MyAwayPeriod[]; tod
         <CardTitle>Away dates</CardTitle>
         <CardDescription>
           Days you can&apos;t play, like a holiday. Everyone in your campaigns
-          sees them, and the DM gets a heads-up when picking a date that clashes.
+          sees them, and whoever runs the game gets a heads-up when picking a date that clashes.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 pb-6">

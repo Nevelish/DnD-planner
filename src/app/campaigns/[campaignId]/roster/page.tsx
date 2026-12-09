@@ -3,6 +3,7 @@ import { PUBLIC_USER_SELECT } from "@/lib/publicUser";
 import { requireMembershipForPage } from "@/lib/permissions";
 import { CharacterCard } from "@/components/roster/character-card";
 import { CharacterForm } from "@/components/roster/character-form";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 export default async function RosterPage({
   params,
@@ -12,6 +13,7 @@ export default async function RosterPage({
   const { campaignId } = await params;
   const { membership } = await requireMembershipForPage(campaignId);
 
+  const terms = await campaignTerms(campaignId);
   const characters = await prisma.character.findMany({
     where: { campaignId },
     include: { member: { include: { user: { select: PUBLIC_USER_SELECT } } } },
@@ -25,7 +27,7 @@ export default async function RosterPage({
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Party roster</h2>
-        {canAddCharacter && <CharacterForm campaignId={campaignId} />}
+        {canAddCharacter && <CharacterForm campaignId={campaignId} terms={terms} />}
       </div>
 
       {characters.length === 0 ? (
@@ -39,6 +41,7 @@ export default async function RosterPage({
               character={character}
               ownerName={character.member.user.name ?? character.member.user.email ?? "Unknown"}
               isOwn={character.memberId === membership.id}
+              terms={terms}
             />
           ))}
         </div>

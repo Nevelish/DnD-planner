@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { GameSystemSelect } from "@/components/campaigns/game-system-select";
 
 const FORMAT_OPTIONS = [
   { value: "IN_PERSON", label: "In person", icon: MapPinIcon },
@@ -132,13 +133,14 @@ export function OneShotForm({ channels }: { channels: { id: string; name: string
           <p className="text-xs text-muted-foreground">Otherwise they stay open until it starts.</p>
         </div>
       </div>
+      <GameSystemSelect />
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="characterNote">Characters (optional)</Label>
         <Input
           id="characterNote"
           name="characterNote"
           maxLength={300}
-          placeholder="Level 5, bring your own on D&D Beyond, or: pregens provided"
+          placeholder="Level 5, bring your own, or: pregens provided"
         />
       </div>
       {channels.length > 0 && (

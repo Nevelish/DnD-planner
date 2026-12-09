@@ -4,6 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDateOnlyForUser, type DateTimePrefs } from "@/lib/sessionDateFormat";
 import { openingOf, rankMatches, searchTerms, snippetOf, type SearchSnippet } from "@/lib/fuzzySearch";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 const MAX_PER_GROUP = 20;
 
@@ -123,7 +124,8 @@ export async function searchCampaign(input: {
   ]);
 
   const day = (date: Date) => formatDateOnlyForUser(date, prefs);
-  const notebookName = { DM: "DM notebook", PERSONAL: "My notebook", PARTY: "Party notebook" } as const;
+  const { gm } = await campaignTerms(campaignId);
+  const notebookName = { DM: `${gm} notebook`, PERSONAL: "My notebook", PARTY: "Party notebook" } as const;
 
   return {
     q,

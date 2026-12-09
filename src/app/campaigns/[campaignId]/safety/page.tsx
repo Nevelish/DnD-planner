@@ -4,6 +4,7 @@ import { SESSION_ZERO_QUESTIONS, parseSessionZero } from "@/lib/sessionZero";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LinesAndVeils } from "@/components/safety/lines-and-veils";
 import { SessionZeroForm } from "@/components/safety/session-zero-form";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 export default async function SafetyPage({
   params,
@@ -12,6 +13,7 @@ export default async function SafetyPage({
 }) {
   const { campaignId } = await params;
   const { userId, membership } = await requireMembershipForPage(campaignId);
+  const { gm } = await campaignTerms(campaignId);
   const isDM = membership.role === "DM";
 
   const [campaign, entries] = await Promise.all([
@@ -55,7 +57,7 @@ export default async function SafetyPage({
           <CardDescription>
             {isDM
               ? "How this table plays. Fill in what matters to your group and leave the rest blank; players see your answers here."
-              : "How this table plays, as agreed with the DM."}
+              : `How this table plays, as agreed with the ${gm}.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="pb-6">
@@ -63,7 +65,7 @@ export default async function SafetyPage({
             <SessionZeroForm campaignId={campaignId} answers={answers} />
           ) : answered.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              The DM hasn&apos;t filled this in yet.
+              The {gm} hasn&apos;t filled this in yet.
             </p>
           ) : (
             <dl className="flex flex-col divide-y">

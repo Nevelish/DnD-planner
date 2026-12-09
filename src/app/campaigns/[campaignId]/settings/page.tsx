@@ -56,6 +56,7 @@ export default async function CampaignSettingsPage({
             campaignId={campaignId}
             name={campaign.name}
             description={campaign.description}
+            gameSystem={campaign.gameSystem}
           />
         </CardContent>
       </Card>

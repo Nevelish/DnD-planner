@@ -3,6 +3,7 @@ import { getDateTimePrefs } from "@/lib/sessionDateFormat";
 import { loadNotebook, notebookScope } from "@/lib/notebookData";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Notebook } from "@/components/notes/notebook";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 /** The party notebook: shared by everyone in the campaign, DM included. */
 export default async function PartyNotebookPage({
@@ -15,6 +16,7 @@ export default async function PartyNotebookPage({
   const { campaignId } = await params;
   const { page, q, edit } = await searchParams;
   const { userId, membership } = await requireMembershipForPage(campaignId);
+  const { gm } = await campaignTerms(campaignId);
   const viewer = { userId, isDM: membership.role === "DM" };
 
   const notebook = await loadNotebook({
@@ -31,8 +33,8 @@ export default async function PartyNotebookPage({
       <CardHeader>
         <CardTitle>Party notebook</CardTitle>
         <CardDescription>
-          Shared with the whole party, DM included. Anyone can add and edit pages; only a
-          page&apos;s author or the DM can delete it.
+          Shared with the whole party, {gm} included. Anyone can add and edit pages; only a
+          page&apos;s author or the {gm} can delete it.
         </CardDescription>
       </CardHeader>
       <CardContent className="pb-6">

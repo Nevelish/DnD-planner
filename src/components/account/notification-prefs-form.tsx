@@ -145,7 +145,7 @@ export function NotificationPrefsForm({
       </table>
       <p className="text-xs text-muted-foreground">
         {hasDiscordId
-          ? "Discord ping controls whether you're @mentioned when the campaign's Discord channel gets the post. The post itself is set up by the DM."
+          ? "Discord ping controls whether you're @mentioned when the campaign's Discord channel gets the post. The post itself is set up by the DM or GM."
           : "Add your Discord user ID above to be @mentioned in your campaigns' Discord channels."}
       </p>
       <Button onClick={handleSave} disabled={isPending} className="w-fit">

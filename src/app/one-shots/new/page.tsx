@@ -18,7 +18,7 @@ export default async function NewOneShotPage() {
     <div className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
       <h1 className="mb-1 font-display text-2xl font-semibold tracking-tight">Run a one-shot</h1>
       <p className="mb-6 text-sm text-muted-foreground">
-        Everyone on the planner is told, and can claim a seat. You&apos;re the DM, so you don&apos;t take one.
+        Everyone on the planner is told, and can claim a seat. You&apos;re running it, so you don&apos;t take one.
       </p>
       <OneShotForm channels={channels} />
     </div>

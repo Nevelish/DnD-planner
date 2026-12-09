@@ -4,6 +4,7 @@ import { getDateTimePrefs } from "@/lib/sessionDateFormat";
 import { loadNotebook, notebookScope } from "@/lib/notebookData";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Notebook } from "@/components/notes/notebook";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 /** Your own notebook: the DM notebook for the DM, a private one for a player. */
 export default async function MyNotebookPage({
@@ -16,6 +17,7 @@ export default async function MyNotebookPage({
   const { campaignId } = await params;
   const { page, q, edit } = await searchParams;
   const { userId, membership } = await requireMembershipForPage(campaignId);
+  const { gm } = await campaignTerms(campaignId);
   const viewer = { userId, isDM: membership.role === "DM" };
 
   const notebook = await loadNotebook({
@@ -36,11 +38,11 @@ export default async function MyNotebookPage({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{viewer.isDM ? "DM notebook" : "My notebook"}</CardTitle>
+        <CardTitle>{viewer.isDM ? `${gm} notebook` : "My notebook"}</CardTitle>
         <CardDescription>
           {viewer.isDM
             ? "Only you can see this. NPCs, places, plot threads, and the prep for each session."
-            : "Only you can see this, not even the DM. People you've met, places, clues, and notes from each session."}
+            : `Only you can see this, not even the ${gm}. People you've met, places, clues, and notes from each session.`}
         </CardDescription>
       </CardHeader>
       <CardContent className="pb-6">

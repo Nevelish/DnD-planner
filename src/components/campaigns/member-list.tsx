@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import type { AvatarUser } from "@/lib/avatar";
 import { errorMessage } from "@/lib/userError";
+import { useGameTerms } from "@/components/campaigns/game-terms";
 
 type MemberRow = {
   id: string;
@@ -30,6 +31,7 @@ export function MemberList({
   isDM: boolean;
 }) {
   const router = useRouter();
+  const { gm } = useGameTerms();
   const [isPending, startTransition] = useTransition();
 
   function handleRemove(memberId: string, name: string) {
@@ -85,7 +87,7 @@ export function MemberList({
             </div>
             <div className="flex items-center gap-2">
               <Badge variant={member.role === "DM" ? "default" : "secondary"}>
-                {member.role === "DM" ? "DM" : "Player"}
+                {member.role === "DM" ? gm : "Player"}
               </Badge>
               {isDM && member.role !== "DM" && (
                 <Button

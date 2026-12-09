@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MarkdownRenderer } from "@/components/notes/markdown-renderer";
+import { useGameTerms } from "@/components/campaigns/game-terms";
 
 export type RequestView = {
   id: string;
@@ -35,8 +36,8 @@ export type RequestView = {
 
 const KIND_LABEL = { DOWNTIME: "Downtime", QUESTION: "Question" } as const;
 
-function statusLine(r: RequestView, forDM: boolean) {
-  if (r.status === "OPEN") return forDM ? "Waiting for you" : "Waiting for the DM";
+function statusLine(r: RequestView, forDM: boolean, gm: string) {
+  if (r.status === "OPEN") return forDM ? "Waiting for you" : `Waiting for the ${gm}`;
   if (r.status === "NEXT_SESSION") return null; // shown with its session link
   return r.answer ? "Answered" : "Done";
 }
@@ -56,6 +57,7 @@ export function RequestItem({
   viewer: "dm" | "author";
 }) {
   const router = useRouter();
+  const { gm } = useGameTerms();
   const [pending, startTransition] = useTransition();
   const [mode, setMode] = useState<"view" | "answer" | "edit">("view");
   const [text, setText] = useState("");
@@ -73,7 +75,7 @@ export function RequestItem({
       }
     });
 
-  const status = statusLine(r, forDM);
+  const status = statusLine(r, forDM, gm);
   const who = forDM ? `${KIND_LABEL[r.kind]} from ${r.authorName}` : `Your ${r.kind === "DOWNTIME" ? "downtime" : "question"}`;
 
   return (
@@ -109,7 +111,7 @@ export function RequestItem({
 
       {r.status === "NEXT_SESSION" && r.session && (
         <p className="text-sm">
-          {forDM ? "Saved for " : "The DM will pick this up at "}
+          {forDM ? "Saved for " : `The ${gm} will pick this up at `}
           <Link href={`/campaigns/${campaignId}/sessions/${r.session.id}`} className="underline underline-offset-2">
             the session on {r.session.when}
           </Link>
@@ -119,7 +121,7 @@ export function RequestItem({
 
       {r.answer && mode !== "answer" && (
         <div className="rounded-md bg-muted p-3">
-          <p className="mb-1 text-xs font-medium text-muted-foreground">The DM&apos;s answer</p>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">The {gm}&apos;s answer</p>
           <MarkdownRenderer content={r.answer} />
         </div>
       )}

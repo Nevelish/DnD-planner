@@ -33,7 +33,7 @@ test("a player sets when they can usually play", async () => {
   await percy.getByLabel("Saturday from").fill("12:00");
   await percy.getByLabel("Saturday until").fill("23:59");
   await percy.getByRole("button", { name: "Save" }).click();
-  await expect(percy.getByText("Saved. DMs will see it when they look for a date.")).toBeVisible();
+  await expect(percy.getByText("Saved. Your DMs and GMs will see it when they look for a date.")).toBeVisible();
   expect(sql(`SELECT string_agg(weekday || ' ' || "startTime" || '-' || "endTime", ',' ORDER BY weekday) FROM "WeeklyAvailability"`))
     .toBe("5 18:00-23:59,6 12:00-23:59");
 

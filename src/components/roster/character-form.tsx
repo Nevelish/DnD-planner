@@ -25,8 +25,11 @@ export function CharacterForm({
   characterId,
   defaultValues,
   trigger,
+  terms,
 }: {
   campaignId: string;
+  /** The campaign's words for the DM and a character's race. */
+  terms: { gm: string; ancestry: string };
   characterId?: string;
   defaultValues?: {
     name: string;
@@ -70,7 +73,7 @@ export function CharacterForm({
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit character" : "Add your character"}</DialogTitle>
           <DialogDescription>
-            Visible to the DM and the rest of the party.
+            Visible to the {terms.gm} and the rest of the party.
           </DialogDescription>
         </DialogHeader>
         <form action={handleSubmit} className="flex flex-col gap-4">
@@ -104,7 +107,7 @@ export function CharacterForm({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="race">Race (optional)</Label>
+              <Label htmlFor="race">{terms.ancestry} (optional)</Label>
               <Input id="race" name="race" defaultValue={defaultValues?.race ?? ""} />
             </div>
           </div>

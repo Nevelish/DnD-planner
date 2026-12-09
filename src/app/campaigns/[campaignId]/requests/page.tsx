@@ -4,6 +4,7 @@ import { loadRequests } from "@/lib/dmRequests";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RequestForm } from "@/components/requests/request-form";
 import { RequestItem, type RequestView } from "@/components/requests/request-item";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 const DONE_SHOWN = 30;
 
@@ -12,6 +13,7 @@ const DONE_SHOWN = 30;
 export default async function RequestsPage({ params }: { params: Promise<{ campaignId: string }> }) {
   const { campaignId } = await params;
   const { userId, membership } = await requireMembershipForPage(campaignId);
+  const { gm } = await campaignTerms(campaignId);
   const prefs = await getDateTimePrefs(userId);
 
   if (membership.role !== "DM") {
@@ -20,9 +22,9 @@ export default async function RequestsPage({ params }: { params: Promise<{ campa
       <div className="flex flex-col gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Ask the DM</CardTitle>
+            <CardTitle>Ask the {gm}</CardTitle>
             <CardDescription>
-              Downtime between sessions, or a question about the world or your character. Only the DM sees it, and
+              Downtime between sessions, or a question about the world or your character. Only the {gm} sees it, and
               you&apos;re told when they answer.
             </CardDescription>
           </CardHeader>

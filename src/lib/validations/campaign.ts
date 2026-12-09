@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+import { GAME_SYSTEM_IDS } from "@/lib/gameSystem";
+
+/** What a campaign plays. Optional, so a form without it leaves it as it is. */
+export const gameSystemField = z
+  .enum(GAME_SYSTEM_IDS as [string, ...string[]], { message: "Pick a game from the list." })
+  .transform((v) => v as (typeof GAME_SYSTEM_IDS)[number])
+  .optional();
+
 export const campaignSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(120),
   description: z
@@ -9,6 +17,7 @@ export const campaignSchema = z.object({
     .optional()
     .or(z.literal(""))
     .transform((v) => (v ? v : undefined)),
+  gameSystem: gameSystemField,
 });
 
 export type CampaignInput = z.infer<typeof campaignSchema>;

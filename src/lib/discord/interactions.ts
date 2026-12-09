@@ -27,6 +27,7 @@ import { clashReason, sessionClashes } from "@/lib/doubleBooking";
 import { getServerTimeZone } from "@/lib/timezone";
 import { saveVotesFromList } from "@/lib/pollVotes";
 import { giveUpSeat, leaveWaitlist, oneShotSession, signUp } from "@/lib/oneShots";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 // What Discord sends: https://discord.com/developers/docs/interactions/receiving-and-responding
 type DiscordUser = { id: string; username: string; global_name?: string | null; avatar?: string | null };
@@ -199,7 +200,7 @@ async function connectCommand(interaction: Interaction) {
     );
   }
   if (memberships.length === 0) {
-    return privately("Only a campaign's DM can connect it to a channel, and you're not the DM of any campaign.");
+    return privately("Only a campaign's DM or GM can connect it to a channel, and you aren't running any campaigns.");
   }
   const buttons = memberships.map(({ campaign }) => ({
     type: 2,
@@ -216,7 +217,7 @@ async function connectClick(interaction: Interaction, campaignId: string) {
   const memberships = (await dmCampaignsOf(discordUserOf(interaction).id)) ?? [];
   const campaign = memberships.find((m) => m.campaign.id === campaignId)?.campaign;
   if (!campaign || !interaction.channel_id) {
-    return { type: Callback.UPDATE_MESSAGE, data: { content: "Only the campaign's DM can do that.", components: [] } };
+    return { type: Callback.UPDATE_MESSAGE, data: { content: "Only the campaign's DM or GM can do that.", components: [] } };
   }
   const firstConnect = !campaign.discordChannelId;
   await prisma.campaign.update({
@@ -277,7 +278,7 @@ async function memberForClick(
   if (user?.disabled) return { response: privately("Your planner account has been disabled. Ask your admin.") };
   if (await isRemovedFromCampaign(campaign.id, { userId: user?.id, discordId: discordUser.id })) {
     return {
-      response: privately(`The DM removed you from **${campaign.name}**. Ask them if you'd like to rejoin.`),
+      response: privately(`The ${(await campaignTerms(campaign.id)).gm} removed you from **${campaign.name}**. Ask them if you'd like to rejoin.`),
     };
   }
 
@@ -466,7 +467,9 @@ async function pollVoteClick(interaction: Interaction, pollId: string) {
   });
   if ("response" in who) return who.response;
   if (who.membership.role === "DM") {
-    return privately("You're the DM of this one: players vote, and you pick the date on the planner.");
+    return privately(
+      `You're the ${(await campaignTerms(poll.campaignId)).gm} of this one: players vote, and you pick the date on the planner.`,
+    );
   }
 
   const welcome = who.welcome ? `Welcome to **${poll.campaign.name}**!` : undefined;
@@ -563,7 +566,8 @@ async function pollSuggestSubmit(interaction: Interaction, pollId: string) {
 
 // ---------- /next, /poll, /planner nudge ----------
 
-const NOT_CONNECTED = "This channel isn't connected to a campaign. The DM can connect it with `/planner connect`.";
+const NOT_CONNECTED =
+  "This channel isn't connected to a campaign. Its DM or GM can connect it with `/planner connect`.";
 
 /** The campaign whose posts go to this channel (preferring one the person
  * is in, should two campaigns share a channel). */
@@ -665,7 +669,7 @@ async function nudgeCommand(interaction: Interaction) {
     user && !user.disabled
       ? await prisma.campaignMember.findFirst({ where: { campaignId: campaign.id, userId: user.id, role: "DM" } })
       : null;
-  if (!dm) return privately("Only the campaign's DM can nudge players.");
+  if (!dm) return privately(`Only the campaign's ${(await campaignTerms(campaign.id)).gm} can nudge players.`);
 
   const [players, session, poll] = await Promise.all([
     prisma.campaignMember.findMany({
@@ -732,7 +736,7 @@ async function nudgeCommand(interaction: Interaction) {
   return {
     type: Callback.MESSAGE,
     data: {
-      content: `${nudged.map((id) => `<@${id}>`).join(" ")}${nudged.length ? " " : ""}The DM is waiting for your answer:`,
+      content: `${nudged.map((id) => `<@${id}>`).join(" ")}${nudged.length ? " " : ""}The ${(await campaignTerms(campaign.id)).gm} is waiting for your answer:`,
       embeds: [{ title: "Still waiting on you", description: lines.join("\n"), color: 0xe0a33a, footer: { text: campaign.name } }],
       components,
       allowed_mentions: { parse: [], users: nudged },
@@ -943,7 +947,9 @@ async function roleCommand(interaction: Interaction) {
     user && !user.disabled
       ? await prisma.campaignMember.findFirst({ where: { campaignId: campaign.id, userId: user.id, role: "DM" } })
       : null;
-  if (!dm) return privately("Only the campaign's DM can choose who gets @mentioned.");
+  if (!dm) {
+    return privately(`Only the campaign's ${(await campaignTerms(campaign.id)).gm} can choose who gets @mentioned.`);
+  }
 
   const roleId = interaction.data?.options?.[0]?.options?.find((o) => o.name === "role")?.value;
   if (typeof roleId !== "string") {

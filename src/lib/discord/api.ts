@@ -146,12 +146,12 @@ const COMMANDS = [
       {
         type: 1,
         name: "nudge",
-        description: "DM only: remind players who haven't answered the next session or the poll",
+        description: "DM or GM only: remind players who haven't answered the next session or the poll",
       },
       {
         type: 1,
         name: "role",
-        description: "DM only: @mention a role for announcements, instead of each player",
+        description: "DM or GM only: @mention a role for announcements, instead of each player",
         options: [
           {
             type: 8, // ROLE

@@ -9,6 +9,7 @@ import { discordBotConfig } from "@/lib/discord/api";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PostYearButton } from "@/components/stats/post-year-button";
+import { campaignTerms } from "@/lib/campaignTerms";
 
 const list = (names: string[]) =>
   names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
@@ -23,6 +24,7 @@ export default async function StatsPage({
 }) {
   const { campaignId } = await params;
   const { userId, membership } = await requireMembershipForPage(campaignId);
+  const { gm } = await campaignTerms(campaignId);
   await completePastSessions([campaignId]);
   const prefs = await getDateTimePrefs(userId);
   const stats = await campaignStats(campaignId, prefs.timeZone);
@@ -51,8 +53,8 @@ export default async function StatsPage({
         <CardHeader>
           <CardTitle>At the table</CardTitle>
           <CardDescription>
-            Since {date(stats.first!)}. Played sessions only; someone counts as there if the DM ticked them as
-            there, or, until the DM does, if they said &ldquo;I&apos;m in&rdquo;.
+            Since {date(stats.first!)}. Played sessions only; someone counts as there if the {gm} ticked them as
+            there, or, until the {gm} does, if they said &ldquo;I&apos;m in&rdquo;.
           </CardDescription>
         </CardHeader>
         <CardContent className="pb-6">

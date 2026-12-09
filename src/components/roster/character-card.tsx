@@ -19,11 +19,13 @@ export function CharacterCard({
   character,
   ownerName,
   isOwn,
+  terms,
 }: {
   campaignId: string;
   character: Character;
   ownerName: string;
   isOwn: boolean;
+  terms: { gm: string; ancestry: string; dndBeyond: boolean };
 }) {
   return (
     <Card>
@@ -55,6 +57,7 @@ export function CharacterCard({
               <CharacterForm
                 campaignId={campaignId}
                 characterId={character.id}
+                terms={terms}
                 defaultValues={{
                   name: character.name,
                   class: character.class,
@@ -79,14 +82,14 @@ export function CharacterCard({
             {character.notes}
           </p>
         )}
-        {character.dndBeyondUrl && (
+        {terms.dndBeyond && character.dndBeyondUrl && (
           <Button variant="outline" size="sm" className="w-fit" asChild>
             <a href={character.dndBeyondUrl} target="_blank" rel="noopener noreferrer">
               <ExternalLinkIcon /> Open on D&amp;D Beyond
             </a>
           </Button>
         )}
-        {isOwn ? (
+        {!terms.dndBeyond ? null : isOwn ? (
           <DndBeyondLinkField
             campaignId={campaignId}
             characterId={character.id}
