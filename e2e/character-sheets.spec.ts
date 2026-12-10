@@ -53,7 +53,10 @@ test.beforeAll(async ({ browser }) => {
     }
     if (url.pathname === "/pathbuilder/json.php") {
       const id = url.searchParams.get("id");
-      if (id === "123456") return res.end(JSON.stringify(ezren()));
+      // Turns away clients that don't say who they are, like a bot filter.
+      if (!req.headers["user-agent"]?.includes("DnD-planner")) return res.writeHead(403).end("blocked");
+      // Real PHP endpoints can answer JSON as text/html, with a byte-order mark.
+      if (id === "123456") return res.setHeader("content-type", "text/html").end("\uFEFF" + JSON.stringify(ezren()));
       if (id === "500") return res.writeHead(500).end("oops");
       return res.end(JSON.stringify({ success: false }));
     }
