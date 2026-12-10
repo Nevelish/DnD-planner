@@ -4,6 +4,7 @@ import { requireMembershipForPage } from "@/lib/permissions";
 import { CharacterCard } from "@/components/roster/character-card";
 import { CharacterForm } from "@/components/roster/character-form";
 import { campaignTerms } from "@/lib/campaignTerms";
+import { PATHBUILDER_BUILD_URL } from "@/lib/pathbuilder";
 
 export default async function RosterPage({
   params,
@@ -42,6 +43,7 @@ export default async function RosterPage({
               ownerName={character.member.user.name ?? character.member.user.email ?? "Unknown"}
               isOwn={character.memberId === membership.id}
               terms={terms}
+              browserFetchUrl={terms.sheet.source === "PATHBUILDER" ? PATHBUILDER_BUILD_URL : undefined}
             />
           ))}
         </div>

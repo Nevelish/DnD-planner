@@ -67,7 +67,16 @@ export async function deleteCharacter(campaignId: string, characterId: string) {
 /** Links the player's character to its sheet on D&D Beyond (D&D campaigns)
  * or Pathbuilder (Pathfinder ones), and fills in the roster from it. Also
  * re-syncs an already-linked one. */
-export async function linkCharacterSheet(campaignId: string, characterId: string, input: string) {
+/** Builds are a few dozen KB; anything far bigger isn't one. */
+const MAX_BROWSER_REPLY = 500_000;
+
+/**
+ * Links (or syncs) the player's own character to its sheet. `browserReply` is
+ * what the player's browser got from the site, for sites that turn servers
+ * away (Pathbuilder): it's only the player's own character details, which they
+ * could type in by hand anyway. Without it, the server fetches the sheet.
+ */
+export async function linkCharacterSheet(campaignId: string, characterId: string, input: string, browserReply?: unknown) {
   const { character } = await requireOwnCharacter(campaignId, characterId);
   const { sheet } = await campaignTerms(campaignId);
   const site = SHEET_SITES[sheet.source];
@@ -81,7 +90,11 @@ export async function linkCharacterSheet(campaignId: string, characterId: string
     data: { sheetSource: sheet.source, sheetUrl: url, sheetId, sheetSyncStatus: "PENDING" },
   });
 
-  const result = await site.fetch(sheetId);
+  const fromBrowser =
+    browserReply !== undefined && site.fromBrowser && JSON.stringify(browserReply).length <= MAX_BROWSER_REPLY
+      ? site.fromBrowser(browserReply)
+      : null;
+  const result = fromBrowser?.status === "SUCCESS" || fromBrowser?.status === "PRIVATE" ? fromBrowser : await site.fetch(sheetId);
   if (result.status !== "SUCCESS") {
     await prisma.character.update({ where: { id: characterId }, data: { sheetSyncStatus: result.status } });
     revalidatePath(`/campaigns/${campaignId}/roster`);

@@ -11,6 +11,8 @@ test.describe.configure({ mode: "serial" });
 let cid: string, percy: Page, rin: Page;
 let server: http.Server;
 let ezrenLevel = 3;
+/** Who asked the fake Pathbuilder for a build: the player's "browser" or the "server". */
+let pathbuilderAsks: string[] = [];
 
 /** What Pathbuilder's json.php answers, as Foundry's importer reads it. */
 const ezren = () => ({
@@ -53,8 +55,13 @@ test.beforeAll(async ({ browser }) => {
     }
     if (url.pathname === "/pathbuilder/json.php") {
       const id = url.searchParams.get("id");
-      // Turns away clients that don't say who they are, like a bot filter.
-      if (!req.headers["user-agent"]?.includes("DnD-planner")) return res.writeHead(403).end("blocked");
+      pathbuilderAsks.push(req.headers.origin ? "browser" : "server");
+      // Like the real one, behind Cloudflare: browsers (which send an Origin
+      // on a cross-site fetch) get through, servers get the bot check.
+      if (!req.headers.origin) {
+        return res.writeHead(403, { "content-type": "text/html" }).end("<!DOCTYPE html><title>Just a moment...</title>");
+      }
+      res.setHeader("access-control-allow-origin", "*");
       // Real PHP endpoints can answer JSON as text/html, with a byte-order mark.
       if (id === "123456") return res.setHeader("content-type", "text/html").end("\uFEFF" + JSON.stringify(ezren()));
       if (id === "500") return res.writeHead(500).end("oops");
@@ -110,9 +117,13 @@ test("in a Pathfinder campaign, it's Pathbuilder, with heritage and background",
   await paste(percy, "Pathbuilder", "999999");
   await expect(percy.getByText("Pathbuilder doesn't have a build with that ID.", { exact: false })).toBeVisible();
   await expect(mine.getByText("Build not found")).toBeVisible();
+  pathbuilderAsks = [];
   await paste(percy, "Pathbuilder", "500");
   await expect(percy.getByText("Couldn't reach Pathbuilder right now.", { exact: false })).toBeVisible();
   await expect(mine).toContainText("Thistle Ironwood"); // nothing was changed
+  // The browser asked first; when that failed, the server tried and was turned away.
+  expect(pathbuilderAsks).toEqual(["browser", "server"]);
+  pathbuilderAsks = [];
 
   // The link from Pathbuilder's JSON export works, as does the bare ID.
   await paste(percy, "Pathbuilder", "https://pathbuilder2e.com/json.php?id=123456");
@@ -123,6 +134,8 @@ test("in a Pathfinder campaign, it's Pathbuilder, with heritage and background",
   expect(
     sql(`SELECT "sheetSource" || ' ' || "sheetId" || ' ' || race || ' ' || heritage || ' ' || background FROM "Character" WHERE name = 'Ezren'`),
   ).toBe("PATHBUILDER 123456 Human Versatile Human Scholar");
+  // The player's browser fetched it: Pathbuilder's bot check turns servers away.
+  expect(pathbuilderAsks).toEqual(["browser"]);
   // The whole build is kept, not just what the roster shows.
   expect(sql(`SELECT "sheetSnapshot"->>'keyability' FROM "Character" WHERE name = 'Ezren'`)).toBe("int");
 

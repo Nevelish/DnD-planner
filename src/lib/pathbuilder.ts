@@ -5,21 +5,22 @@ import "server-only";
 // the same one Foundry's and Fantasy Grounds' Pathbuilder importers use. It
 // is best-effort like the D&D Beyond import: it can change without notice,
 // and the hand-entered roster fields are always kept if it fails.
+//
+// Pathbuilder sits behind Cloudflare's bot check, which turns away requests
+// from servers ("Just a moment..."). So the player's browser fetches the build,
+// as Pathmuncher does in Foundry, and hands the reply to the server, which
+// reads it with readPathbuilderReply. Fetching from the server is only the
+// fallback, for if Pathbuilder ever lets it through.
 // PATHBUILDER_API_URL is only for the tests, which run a fake Pathbuilder.
-const BUILD_URL = process.env.PATHBUILDER_API_URL || "https://pathbuilder2e.com/json.php";
+export const PATHBUILDER_BUILD_URL = process.env.PATHBUILDER_API_URL || "https://pathbuilder2e.com/json.php";
+const BUILD_URL = PATHBUILDER_BUILD_URL;
 // Some hosts turn away requests with no browser-like User-Agent.
 const USER_AGENT = "Mozilla/5.0 (compatible; DnD-planner; +https://github.com/Nevelish/DnD-planner)";
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 
-/** A build ID on its own ("123456") or in any link with "id=123456" in it. */
-export function parseBuildId(input: string): string | null {
-  const text = input.trim();
-  if (/^\d{1,10}$/.test(text)) return text;
-  const match = text.match(/[?&#]id=(\d{1,10})\b/i);
-  return match ? match[1] : null;
-}
+export { parseBuildId } from "@/lib/pathbuilderId";
 
 type PathbuilderBuild = {
   name?: unknown;
@@ -61,29 +62,14 @@ export async function fetchPathbuilderBuild(buildId: string): Promise<Pathbuilde
       return { status: "FAILED" };
     }
     const body = await res.text();
-    let json: { success?: unknown; build?: unknown } | null = null;
+    let json: unknown = null;
     try {
       json = JSON.parse(body.replace(/^\uFEFF/, ""));
     } catch {
       console.warn(`[pathbuilder] build ${buildId}: not JSON: ${body.slice(0, 120).replace(/\s+/g, " ")}`);
       return { status: "FAILED" };
     }
-    if (!json || typeof json !== "object" || json.success === false) return { status: "PRIVATE" };
-    // Like Pathmuncher: the build is under "build", or the reply is the build.
-    const build = (isObject(json.build) ? json.build : json) as PathbuilderBuild;
-    if (typeof build.name !== "string" && typeof build.class !== "string") return { status: "PRIVATE" };
-
-    const level = Number(build.level);
-    return {
-      status: "SUCCESS",
-      snapshot: build,
-      name: text(build.name, 80),
-      className: text(build.class, 60),
-      level: Number.isInteger(level) && level >= 1 && level <= 20 ? level : undefined,
-      ancestry: text(build.ancestry, 60),
-      heritage: text(build.heritage, 60),
-      background: text(build.background, 60),
-    };
+    return readPathbuilderReply(json);
   } catch (error) {
     const reason = error instanceof Error ? `${error.name}: ${error.message}${error.cause ? ` (${String((error.cause as Error).message ?? error.cause)})` : ""}` : String(error);
     console.warn(`[pathbuilder] build ${buildId}: request failed: ${reason}`);
@@ -91,4 +77,23 @@ export async function fetchPathbuilderBuild(buildId: string): Promise<Pathbuilde
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/** Reads json.php's reply: { success, build }, or (like Pathmuncher) a bare build. */
+export function readPathbuilderReply(json: unknown): PathbuilderFetchResult {
+  if (!isObject(json) || json.success === false) return { status: "PRIVATE" };
+  const build = (isObject(json.build) ? json.build : json) as PathbuilderBuild;
+  if (typeof build.name !== "string" && typeof build.class !== "string") return { status: "PRIVATE" };
+
+  const level = Number(build.level);
+  return {
+    status: "SUCCESS",
+    snapshot: build,
+    name: text(build.name, 80),
+    className: text(build.class, 60),
+    level: Number.isInteger(level) && level >= 1 && level <= 20 ? level : undefined,
+    ancestry: text(build.ancestry, 60),
+    heritage: text(build.heritage, 60),
+    background: text(build.background, 60),
+  };
 }
