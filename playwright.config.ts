@@ -47,7 +47,10 @@ export default defineConfig({
   ],
   webServer: {
     // Uses the existing production build: run `npm run build` first.
-    command: `npx prisma migrate deploy && npx next start -p ${PORT}`,
+    // A keep-alive longer than any test run: with Node's 5 s default, a test's
+    // request could reuse a connection just as the server closed it, and fail
+    // with "socket hang up (ECONNRESET)" (see "next start" in Next's CLI docs).
+    command: `npx prisma migrate deploy && npx next start -p ${PORT} --keepAliveTimeout 900000`,
     url: `${E2E_BASE_URL}/api/health`,
     timeout: 120_000,
     reuseExistingServer: false,

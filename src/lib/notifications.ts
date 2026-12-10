@@ -98,6 +98,7 @@ const DEFAULT_DISCORD_EMBED_COLORS: Record<NotificationType, number> = {
   // About the person's own account, never a campaign's: never posted.
   PASSKEY_ADDED: 0xb87e40,
   PASSKEYS_REMOVED: 0xd9822b,
+  XP_AWARDED: 0xe0a33a,
 };
 
 /** Mirrors whatever just got written to the in-app Notification to the

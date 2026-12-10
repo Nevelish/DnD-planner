@@ -128,6 +128,10 @@ and Pathbuilder import, and in-app notifications.
   own), and a GM-only party overview worked out from the linked Pathbuilder
   builds: HP, AC, Perception, saves, class DC and speed side by side, every
   skill with who's best and which nobody is trained in, Lores and languages.
+  The GM also awards XP there (for a played session, to everyone or some),
+  with Undo for mistakes. Players see their XP on their card and are told;
+  at 1000 they're ready to level up, and levelling up (by Pathbuilder Sync or
+  by hand) spends the 1000.
 - **DM notebook**: as many private pages as you like (NPCs, locations, plot
   threads), with pinning, search, and templates (NPC, location, session
   prep). Each session also gets its own DM-only prep, started from the

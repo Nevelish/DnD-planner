@@ -9,6 +9,7 @@ import { characterSchema } from "@/lib/validations/character";
 import { SHEET_SITES } from "@/lib/characterSheets";
 import { UserError } from "@/lib/userError";
 import { campaignTerms } from "@/lib/campaignTerms";
+import { xpAfterLevelChange } from "@/lib/xp";
 
 function parseCharacterForm(formData: FormData) {
   const parsed = characterSchema.safeParse({
@@ -51,10 +52,14 @@ export async function updateCharacter(
   characterId: string,
   formData: FormData,
 ) {
-  await requireOwnCharacter(campaignId, characterId);
+  const { character } = await requireOwnCharacter(campaignId, characterId);
   const data = parseCharacterForm(formData);
 
-  await prisma.character.update({ where: { id: characterId }, data });
+  await prisma.character.update({
+    where: { id: characterId },
+    // Levelling up spends the 1000 XP it took (Pathfinder).
+    data: { ...data, xp: xpAfterLevelChange(character.xp, character.level, data.level) },
+  });
   revalidatePath(`/campaigns/${campaignId}/roster`);
 }
 
@@ -110,6 +115,7 @@ export async function linkCharacterSheet(campaignId: string, characterId: string
       name: result.name ?? character.name,
       class: result.className ?? character.class,
       level: result.level ?? character.level,
+      xp: xpAfterLevelChange(character.xp, character.level, result.level ?? character.level),
       race: result.race ?? character.race,
       heritage: result.heritage ?? character.heritage,
       background: result.background ?? character.background,

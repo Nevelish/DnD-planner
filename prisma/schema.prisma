@@ -179,6 +179,7 @@ model Campaign {
   removals         CampaignRemoval[]
   waitlist         OneShotWaitlist[]
   dmRequests       DmRequest[]
+  xpAwards         XpAward[]
 }
 
 enum DmRequestKind {
@@ -299,6 +300,7 @@ model SessionProposal {
   discordMessages DiscordSessionMessage[]
   dmRequests      DmRequest[]
   attendance      SessionAttendance[]
+  xpAwards        XpAward[]
 
   @@index([campaignId, startsAt])
 }
@@ -460,11 +462,41 @@ model Character {
   sheetLastSyncedAt DateTime?
   sheetSnapshot     Json? // the whole sheet as last fetched
   heroPoints        Int                   @default(0) // Pathfinder only: 0-3
+  xp                Int                   @default(0) // Pathfinder only: towards the next level (1000 is a level)
   createdAt         DateTime              @default(now())
   updatedAt         DateTime              @updatedAt
 
   campaign Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   member   CampaignMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  xpAwards XpAwardCharacter[]
+}
+
+/// XP the GM gave in a Pathfinder campaign, and to whom. Undoing it takes the
+/// XP back from those characters.
+model XpAward {
+  id                String    @id @default(cuid())
+  campaignId        String
+  amount            Int
+  reason            String?
+  sessionProposalId String? // the session it was for, if any
+  createdAt         DateTime  @default(now())
+
+  campaign   Campaign           @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  session    SessionProposal?   @relation(fields: [sessionProposalId], references: [id], onDelete: SetNull)
+  characters XpAwardCharacter[]
+
+  @@index([campaignId, createdAt])
+}
+
+model XpAwardCharacter {
+  xpAwardId   String
+  characterId String
+
+  award     XpAward   @relation(fields: [xpAwardId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([xpAwardId, characterId])
+  @@index([characterId])
 }
 
 enum CampaignNoteType {
@@ -530,6 +562,7 @@ enum NotificationType {
   DM_REQUEST_ANSWERED // to the player: the DM answered it, saved it for a session, or dealt with it
   PASSKEY_ADDED // to the account's owner: a passkey was added, so one they didn't add stands out
   PASSKEYS_REMOVED // to the account's owner: an admin removed their passkeys (a lost or stolen device)
+  XP_AWARDED // to the players whose characters got XP (Pathfinder)
 }
 
 /// A passkey that signs in to this account. Only the public key is kept:
