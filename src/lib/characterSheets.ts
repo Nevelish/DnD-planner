@@ -2,7 +2,7 @@ import "server-only";
 import type { CharacterSheetSource } from "@prisma/client";
 
 import { fetchDndBeyondCharacter, parseCharacterId } from "@/lib/dndbeyond";
-import { fetchPathbuilderBuild, parseBuildId } from "@/lib/pathbuilder";
+import { fetchPathbuilderBuild, parseBuildId, readPathbuilderReply } from "@/lib/pathbuilder";
 
 /** What a sheet fills in on the roster. Missing fields keep what's there. */
 export type SheetFields = {
@@ -20,6 +20,8 @@ export type SheetFetchResult = ({ status: "SUCCESS"; snapshot: unknown } & Sheet
 type Site = {
   parseId: (input: string) => string | null;
   fetch: (id: string) => Promise<SheetFetchResult>;
+  /** Reads a reply the player's browser fetched, for sites that turn servers away. */
+  fromBrowser?: (reply: unknown) => SheetFetchResult;
   /** Shown when what was pasted isn't a link or ID for this site. */
   badLink: string;
   /** Shown for "PRIVATE" and "FAILED". */
@@ -42,6 +44,10 @@ export const SHEET_SITES: Record<CharacterSheetSource, Site> = {
     parseId: parseBuildId,
     fetch: async (id) => {
       const r = await fetchPathbuilderBuild(id);
+      return r.status === "SUCCESS" ? { ...r, race: r.ancestry } : r;
+    },
+    fromBrowser: (reply) => {
+      const r = readPathbuilderReply(reply);
       return r.status === "SUCCESS" ? { ...r, race: r.ancestry } : r;
     },
     badLink:

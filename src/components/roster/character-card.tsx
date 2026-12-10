@@ -29,12 +29,15 @@ export function CharacterCard({
   ownerName,
   isOwn,
   terms,
+  browserFetchUrl,
 }: {
   campaignId: string;
   character: Character;
   ownerName: string;
   isOwn: boolean;
   terms: GameTerms;
+  /** Passed on to the sheet link field (see there). */
+  browserFetchUrl?: string;
 }) {
   const site = terms.sheet;
   // Linked from this campaign's site (not from the other game's, before a switch).
@@ -114,6 +117,7 @@ export function CharacterCard({
             site={site}
             sheetUrl={linked ? character.sheetUrl : null}
             syncStatus={linked ? character.sheetSyncStatus : "NOT_LINKED"}
+            browserFetchUrl={browserFetchUrl}
           />
         ) : (
           linked &&

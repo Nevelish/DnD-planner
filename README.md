@@ -511,9 +511,12 @@ syncing but keeps what was filled in.
 
 **Pathbuilder** (Pathfinder campaigns): in Pathbuilder, export the character
 as JSON. It gives a build ID; paste that number, or a link with
-`id=<number>` in it. The planner fetches `pathbuilder2e.com/json.php?id=…`,
-the same endpoint Foundry's Pathbuilder importer uses, and fills in name,
-class, level, ancestry, heritage and background. The whole build is kept
+`id=<number>` in it. The player's browser fetches
+`pathbuilder2e.com/json.php?id=…`, the same endpoint Foundry's Pathbuilder
+importers use, and the planner fills in name, class, level, ancestry, heritage
+and background. It's the browser, not the server, because Pathbuilder is
+behind Cloudflare's bot check, which turns servers away ("Just a moment...")
+but lets browsers through. The whole build is kept
 with the character, but only those are shown: the full sheet lives in
 Pathbuilder and Foundry.
 

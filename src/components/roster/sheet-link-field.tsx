@@ -11,6 +11,28 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { errorMessage } from "@/lib/userError";
+import { parseBuildId } from "@/lib/pathbuilderId";
+
+/**
+ * Fetches a Pathbuilder build from the player's browser: Pathbuilder's
+ * Cloudflare check turns the planner's server away but lets browsers through
+ * (it's how Pathmuncher loads builds in Foundry). Undefined if it can't, and
+ * the server tries instead.
+ */
+async function fetchBuildInBrowser(buildUrl: string, input: string): Promise<unknown> {
+  const id = parseBuildId(input);
+  if (!id) return undefined;
+  try {
+    const res = await fetch(`${buildUrl}?id=${encodeURIComponent(id)}`, {
+      credentials: "omit",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return undefined;
+    return JSON.parse((await res.text()).replace(/^\uFEFF/, ""));
+  } catch {
+    return undefined;
+  }
+}
 
 const statusCopy: Record<SheetSyncStatus, { label: string; variant: "secondary" | "success" | "destructive" | "outline" }> = {
   NOT_LINKED: { label: "Not linked", variant: "outline" },
@@ -28,6 +50,7 @@ export function SheetLinkField({
   site,
   sheetUrl,
   syncStatus,
+  browserFetchUrl,
 }: {
   campaignId: string;
   characterId: string;
@@ -35,6 +58,8 @@ export function SheetLinkField({
   /** What's linked from this site, if anything. */
   sheetUrl: string | null;
   syncStatus: SheetSyncStatus;
+  /** Where the browser fetches the sheet itself (Pathbuilder), if it should. */
+  browserFetchUrl?: string;
 }) {
   const [url, setUrl] = useState(sheetUrl ?? "");
   const [isPending, startTransition] = useTransition();
@@ -47,7 +72,8 @@ export function SheetLinkField({
     if (!url.trim()) return;
     startTransition(async () => {
       try {
-        await linkCharacterSheet(campaignId, characterId, url.trim());
+        const reply = browserFetchUrl ? await fetchBuildInBrowser(browserFetchUrl, url) : undefined;
+        await linkCharacterSheet(campaignId, characterId, url.trim(), reply);
         toast.success(`Character synced from ${site.name}.`);
       } catch (e) {
         toast.error(errorMessage(e, "Couldn't sync that sheet."));
