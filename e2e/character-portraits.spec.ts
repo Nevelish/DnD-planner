@@ -22,11 +22,26 @@ const photo = () =>
     .withExif({ IFD0: { Copyright: "secret location 59.9N 10.7E" } })
     .toBuffer();
 
+/** Picks a picture, which opens the dialog for positioning it. */
+async function pick(page: Page, input: string, buffer: Buffer, scope = page.locator("body")) {
+  await scope.getByLabel(input).setInputFiles({ name: "picture.jpg", mimeType: "image/jpeg", buffer });
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Save picture" })).toBeEnabled();
+  return dialog;
+}
+
 async function upload(page: Page, player: string) {
-  await card(page, player)
-    .getByLabel("Character picture file")
-    .setInputFiles({ name: "portrait.jpg", mimeType: "image/jpeg", buffer: await photo() });
+  const dialog = await pick(page, "Character picture file", await photo(), card(page, player));
+  await dialog.getByRole("button", { name: "Save picture" }).click();
   await expect(page.getByText("Character picture updated.")).toBeVisible();
+  await expect(dialog).toBeHidden();
+}
+
+/** The average colour of a stored picture, as [red, green, blue]. */
+async function averageColour(table: string, where: string) {
+  const hex = sql(`SELECT encode(data, 'hex') FROM "${table}" WHERE ${where}`);
+  const { channels } = await sharp(Buffer.from(hex, "hex")).stats();
+  return channels.slice(0, 3).map((c) => Math.round(c.mean));
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -109,10 +124,61 @@ test("an uploaded picture wins over one synced from D&D Beyond, which comes back
   expect(sql(`SELECT "portraitUpdatedAt" IS NULL FROM "Character" WHERE id = '${rinsCharacter}'`)).toBe("t");
 });
 
+test("the player drags the picture to choose which part is kept", async () => {
+  // Tall art: red at the top, blue below. Kept as it is, the middle would be half and half.
+  const tall = await sharp({ create: { width: 1000, height: 2000, channels: 3, background: "#00f" } })
+    .composite([{ input: { create: { width: 1000, height: 1000, channels: 3, background: "#f00" } }, top: 0, left: 0 }])
+    .png()
+    .toBuffer();
+  await go(percy, `/campaigns/${cid}/roster`);
+  const dialog = await pick(percy, "Character picture file", tall, card(percy, "Percy Player"));
+  await expect(dialog.getByRole("heading", { name: "Position your character's picture" })).toBeVisible();
+
+  // Drag the picture down, to bring its top into the circle.
+  const box = (await dialog.getByRole("img", { name: /Picture position/ }).boundingBox())!;
+  await percy.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await percy.mouse.down();
+  await percy.mouse.move(box.x + box.width / 2, box.y + box.height + 200, { steps: 5 });
+  await percy.mouse.up();
+  await dialog.getByRole("button", { name: "Save picture" }).click();
+  await expect(percy.getByText("Character picture updated.")).toBeVisible();
+
+  const [red, green, blue] = await averageColour("CharacterPortrait", `"characterId" = '${thistle}'`);
+  expect(red).toBeGreaterThan(240);
+  expect(green).toBeLessThan(15);
+  expect(blue).toBeLessThan(15);
+});
+
+test("profile pictures get the same step: zoom in, or cancel", async () => {
+  // White, with a small green square in the middle.
+  const target = await sharp({ create: { width: 1000, height: 1000, channels: 3, background: "#fff" } })
+    .composite([{ input: { create: { width: 240, height: 240, channels: 3, background: "#0f0" } }, top: 380, left: 380 }])
+    .png()
+    .toBuffer();
+  await go(rin, "/account");
+
+  let dialog = await pick(rin, "Profile picture file", target);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  expect(sql(`SELECT count(*) FROM "UserAvatar" a JOIN "User" u ON u.id = a."userId" WHERE u.email = '${PLAYER2}'`)).toBe("0");
+
+  dialog = await pick(rin, "Profile picture file", target);
+  await expect(dialog.getByRole("heading", { name: "Position your profile picture" })).toBeVisible();
+  await dialog.getByRole("slider", { name: "Zoom" }).fill("4"); // a quarter of the width: just the square
+  await dialog.getByRole("button", { name: "Save picture" }).click();
+  await expect(rin.getByText("Profile picture updated.")).toBeVisible();
+
+  const [red, green, blue] = await averageColour("UserAvatar", `"userId" = (SELECT id FROM "User" WHERE email = '${PLAYER2}')`);
+  expect(green).toBeGreaterThan(240);
+  expect(red).toBeLessThan(15);
+  expect(blue).toBeLessThan(15);
+});
+
 test("anything that isn't a picture is refused", async () => {
   await go(percy, `/campaigns/${cid}/roster`);
   await card(percy, "Percy Player")
     .getByLabel("Character picture file")
     .setInputFiles({ name: "x.png", mimeType: "image/png", buffer: Buffer.from("<svg onload=alert(1)>") });
   await expect(percy.getByText("Your browser couldn't open that picture. Try a JPEG or PNG.")).toBeVisible();
+  await expect(percy.getByRole("dialog")).toBeHidden();
 });

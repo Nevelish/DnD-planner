@@ -10,7 +10,7 @@ import type { AvatarUser } from "@/lib/avatar";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { errorMessage } from "@/lib/userError";
-import { toSquareJpeg } from "@/lib/squareJpeg";
+import { PictureCropDialog } from "@/components/ui/picture-crop-dialog";
 
 export function AvatarUploader({ user }: { user: AvatarUser }) {
   const router = useRouter();
@@ -18,27 +18,26 @@ export function AvatarUploader({ user }: { user: AvatarUser }) {
   const [avatarUpdatedAt, setAvatarUpdatedAt] = useState(user.avatarUpdatedAt ?? null);
   const [isPending, startTransition] = useTransition();
 
-  function handleFile(file: File | undefined) {
-    if (!file) return;
+  // The picture being positioned before it's uploaded.
+  const [picked, setPicked] = useState<File | null>(null);
+
+  function pick(file: File | undefined) {
+    if (file) setPicked(file);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  function save(blob: Blob) {
     startTransition(async () => {
-      let blob: Blob;
-      try {
-        blob = await toSquareJpeg(file);
-      } catch {
-        toast.error("Your browser couldn't open that picture. Try a JPEG or PNG.");
-        return;
-      }
       try {
         const formData = new FormData();
         formData.set("avatar", blob, "avatar.jpg");
         const result = await uploadAvatar(formData);
         setAvatarUpdatedAt(result.avatarUpdatedAt);
+        setPicked(null);
         toast.success("Profile picture updated.");
         router.refresh();
       } catch (e) {
         toast.error(errorMessage(e));
-      } finally {
-        if (inputRef.current) inputRef.current.value = "";
       }
     });
   }
@@ -90,8 +89,21 @@ export function AvatarUploader({ user }: { user: AvatarUser }) {
           accept="image/*"
           aria-label="Profile picture file"
           className="hidden"
-          onChange={(e) => handleFile(e.target.files?.[0])}
+          onChange={(e) => pick(e.target.files?.[0])}
         />
+        {picked && (
+          <PictureCropDialog
+            file={picked}
+            title="Position your profile picture"
+            busy={isPending}
+            onCancel={() => setPicked(null)}
+            onConfirm={save}
+            onUnreadable={() => {
+              setPicked(null);
+              toast.error("Your browser couldn't open that picture. Try a JPEG or PNG.");
+            }}
+          />
+        )}
       </div>
     </div>
   );

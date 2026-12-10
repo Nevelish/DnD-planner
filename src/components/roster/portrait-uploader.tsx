@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ImageUpIcon, Trash2Icon } from "lucide-react";
@@ -8,7 +8,7 @@ import { ImageUpIcon, Trash2Icon } from "lucide-react";
 import { removeCharacterPortrait, uploadCharacterPortrait } from "@/lib/actions/characterPortrait";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/userError";
-import { toSquareJpeg } from "@/lib/squareJpeg";
+import { PictureCropDialog } from "@/components/ui/picture-crop-dialog";
 
 /** The player's buttons for their own character's picture. */
 export function PortraitUploader({
@@ -28,26 +28,25 @@ export function PortraitUploader({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
 
-  function handleFile(file: File | undefined) {
-    if (!file) return;
+  // The picture being positioned before it's uploaded.
+  const [picked, setPicked] = useState<File | null>(null);
+
+  function pick(file: File | undefined) {
+    if (file) setPicked(file);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  function save(blob: Blob) {
     startTransition(async () => {
-      let blob: Blob;
-      try {
-        blob = await toSquareJpeg(file);
-      } catch {
-        toast.error("Your browser couldn't open that picture. Try a JPEG or PNG.");
-        return;
-      }
       try {
         const formData = new FormData();
         formData.set("portrait", blob, "portrait.jpg");
         await uploadCharacterPortrait(campaignId, characterId, formData);
+        setPicked(null);
         toast.success("Character picture updated.");
         router.refresh();
       } catch (e) {
         toast.error(errorMessage(e));
-      } finally {
-        if (inputRef.current) inputRef.current.value = "";
       }
     });
   }
@@ -93,8 +92,21 @@ export function PortraitUploader({
         accept="image/*"
         aria-label="Character picture file"
         className="hidden"
-        onChange={(e) => handleFile(e.target.files?.[0])}
+        onChange={(e) => pick(e.target.files?.[0])}
       />
+      {picked && (
+        <PictureCropDialog
+          file={picked}
+          title="Position your character's picture"
+          busy={isPending}
+          onCancel={() => setPicked(null)}
+          onConfirm={save}
+          onUnreadable={() => {
+            setPicked(null);
+            toast.error("Your browser couldn't open that picture. Try a JPEG or PNG.");
+          }}
+        />
+      )}
     </div>
   );
 }
