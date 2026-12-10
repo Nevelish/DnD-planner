@@ -150,9 +150,9 @@ test("the player drags the picture to choose which part is kept", async () => {
 });
 
 test("profile pictures get the same step: zoom in, or cancel", async () => {
-  // White, with a small green square in the middle.
+  // White, with a green square in the middle a little bigger than a quarter of the width.
   const target = await sharp({ create: { width: 1000, height: 1000, channels: 3, background: "#fff" } })
-    .composite([{ input: { create: { width: 240, height: 240, channels: 3, background: "#0f0" } }, top: 380, left: 380 }])
+    .composite([{ input: { create: { width: 270, height: 270, channels: 3, background: "#0f0" } }, top: 365, left: 365 }])
     .png()
     .toBuffer();
   await go(rin, "/account");
