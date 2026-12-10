@@ -45,6 +45,7 @@ export const DISCORD_WEBHOOK_EVENT_TYPES = [
   "MEMBER_JOINED",
   "MEMBER_LEFT",
   "RECURRING_DRAFT_READY",
+  "XP_AWARDED",
 ] as const;
 
 export const DISCORD_WEBHOOK_EVENT_LABELS: Record<
@@ -63,6 +64,7 @@ export const DISCORD_WEBHOOK_EVENT_LABELS: Record<
   MEMBER_JOINED: "Player joined",
   MEMBER_LEFT: "Player left",
   RECURRING_DRAFT_READY: "Recurring draft ready",
+  XP_AWARDED: "XP awarded (Pathfinder)",
 };
 
 export const discordWebhookSettingsSchema = z.object({

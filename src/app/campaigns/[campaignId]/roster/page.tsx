@@ -6,6 +6,8 @@ import { CharacterForm } from "@/components/roster/character-form";
 import { PartyOverview } from "@/components/roster/party-overview";
 import { campaignTerms } from "@/lib/campaignTerms";
 import { PATHBUILDER_BUILD_URL } from "@/lib/pathbuilder";
+import { cameTo } from "@/lib/attendance";
+import { formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 
 export default async function RosterPage({
   params,
@@ -13,7 +15,7 @@ export default async function RosterPage({
   params: Promise<{ campaignId: string }>;
 }) {
   const { campaignId } = await params;
-  const { membership } = await requireMembershipForPage(campaignId);
+  const { userId, membership } = await requireMembershipForPage(campaignId);
 
   const terms = await campaignTerms(campaignId);
   const characters = await prisma.character.findMany({
@@ -21,6 +23,58 @@ export default async function RosterPage({
     include: { member: { include: { user: { select: PUBLIC_USER_SELECT } } } },
     orderBy: { createdAt: "asc" },
   });
+
+  // The GM's party overview (Pathfinder): sessions to award XP for, and the latest awards.
+  const showOverview = terms.heroPoints && membership.role === "DM";
+  const [prefs, played, awards] = showOverview
+    ? await Promise.all([
+        getDateTimePrefs(userId),
+        prisma.sessionProposal.findMany({
+          where: { campaignId, status: "COMPLETED" },
+          orderBy: { startsAt: "desc" },
+          take: 6,
+          select: {
+            id: true,
+            title: true,
+            startsAt: true,
+            attendanceTakenAt: true,
+            attendance: { select: { memberId: true } },
+            rsvps: { select: { memberId: true, status: true } },
+          },
+        }),
+        prisma.xpAward.findMany({
+          where: { campaignId },
+          orderBy: { createdAt: "desc" },
+          take: 8,
+          select: {
+            id: true,
+            amount: true,
+            reason: true,
+            createdAt: true,
+            session: { select: { title: true, startsAt: true } },
+            characters: { select: { character: { select: { name: true } } } },
+          },
+        }),
+      ])
+    : [null, [], []];
+  const sessionLabel = (s: { title: string | null; startsAt: Date }) =>
+    [s.title, prefs && formatDateOnlyForUser(s.startsAt, prefs)].filter(Boolean).join(" · ");
+  const xpSessions = played.map((s) => {
+    const came = cameTo(s);
+    return {
+      id: s.id,
+      label: sessionLabel(s),
+      cameCharacterIds: characters.filter((c) => came.has(c.memberId)).map((c) => c.id),
+    };
+  });
+  const xpAwards = awards.map((a) => ({
+    id: a.id,
+    amount: a.amount,
+    reason: a.reason,
+    when: prefs ? formatDateOnlyForUser(a.createdAt, prefs) : "",
+    session: a.session ? sessionLabel(a.session) : null,
+    names: a.characters.map((c) => c.character.name),
+  }));
 
   const ownCharacter = characters.find((c) => c.memberId === membership.id);
   const canAddCharacter = membership.role === "PLAYER" && !ownCharacter;
@@ -32,7 +86,9 @@ export default async function RosterPage({
         {canAddCharacter && <CharacterForm campaignId={campaignId} terms={terms} />}
       </div>
 
-      {terms.heroPoints && membership.role === "DM" && <PartyOverview campaignId={campaignId} characters={characters} />}
+      {showOverview && (
+        <PartyOverview campaignId={campaignId} characters={characters} xpSessions={xpSessions} xpAwards={xpAwards} />
+      )}
 
       {characters.length === 0 ? (
         <p className="text-muted-foreground">No characters yet.</p>

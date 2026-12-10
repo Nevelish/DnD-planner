@@ -146,12 +146,18 @@ test("in a Pathfinder campaign, it's Pathbuilder, with heritage and background",
 
 test("after levelling up in Pathbuilder, Sync brings it in", async () => {
   ezrenLevel = 4;
+  sql(`UPDATE "Character" SET xp = 1040 WHERE name = 'Ezren'`);
   await go(percy, `/campaigns/${cid}/roster`);
   const mine = card(percy, "Percy Player");
   await expect(mine).toContainText("Level 3");
+  await expect(mine.getByText("Ready to level up")).toBeVisible();
+  await expect(mine.getByText("Level up in Pathbuilder, then press Sync below", { exact: false })).toBeVisible();
   await mine.getByRole("button", { name: "Sync from Pathbuilder" }).click();
   await expect(percy.getByText("Character synced from Pathbuilder.")).toBeVisible();
   await expect(mine).toContainText("Level 4 Versatile Human Wizard");
+  // The level-up spent 1000 XP.
+  await expect(mine).toContainText("40 / 1000");
+  expect(sql(`SELECT xp FROM "Character" WHERE name = 'Ezren'`)).toBe("40");
 });
 
 test("heritage and background can be edited by hand, and unlinking keeps everything", async () => {

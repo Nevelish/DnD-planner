@@ -61,10 +61,10 @@ test("the GM sees the party's numbers, worked out from Pathbuilder", async () =>
   await go(gm, `/campaigns/${cid}/roster`);
   await expect(gm.getByText("Party overview")).toBeVisible();
 
-  // Level, HP (8 + 2 + (10 + 3) × 5), AC, Perception and saves (attribute + rank + level),
+  // Level, XP, HP (8 + 2 + (10 + 3) × 5), AC, Perception and saves (attribute + rank + level),
   // class DC (10 + 4 + 2 + 5), Speed (with its bonus), Hero Points (none yet).
   const row = gm.getByRole("table", { name: "Party at a glance" }).getByRole("row", { name: /Thistle Ironwood/ });
-  await expect(row.getByRole("cell")).toHaveText(["5", "75", "23", "E+12", "E+12", "E+9", "E+12", "21", "30 ft", ""]);
+  await expect(row.getByRole("cell")).toHaveText(["5", "0", "75", "23", "E+12", "E+12", "E+9", "E+12", "21", "30 ft", ""]);
 
   const skills = gm.getByRole("table", { name: "Skills" });
   await expect(skills.getByRole("row", { name: /^Athletics/ }).getByRole("cell")).toHaveText(["E+13"]);

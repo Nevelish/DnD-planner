@@ -2,10 +2,15 @@ import type { Character } from "@prisma/client";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { HeroPointPips, StartSessionHeroPointsButton } from "@/components/roster/hero-points";
+import { AwardXpDialog, UndoXpAwardButton, type XpSessionOption } from "@/components/roster/award-xp-dialog";
 import { RANK_LETTERS, RANK_NAMES, SKILLS, partyStats, signed, type PartyStats, type Stat } from "@/lib/pf2eStats";
 import { cn } from "@/lib/utils";
+import { readyToLevel } from "@/lib/xp";
 
 type Row = { character: Character; stats: PartyStats };
+
+/** A recent XP award, for the log under the overview. */
+export type XpAwardEntry = { id: string; amount: number; reason: string | null; when: string; session: string | null; names: string[] };
 
 /** "E +12": the rank letter (spelled out for screen readers) and the modifier. */
 function Check({ stat, best }: { stat: Stat; best?: boolean }) {
@@ -24,10 +29,21 @@ const firstName = (name: string) => name.split(/\s+/)[0];
 /**
  * The GM's view of a Pathfinder party, from the players' Pathbuilder builds:
  * defences and saves side by side, who's best at each skill (and which skills
- * nobody has), and who speaks what. Plus Hero Points, and resetting them at
- * the start of a session.
+ * nobody has), and who speaks what. Plus Hero Points (reset at the start of a
+ * session) and XP: awarding it, and what was given lately.
  */
-export function PartyOverview({ campaignId, characters }: { campaignId: string; characters: Character[] }) {
+export function PartyOverview({
+  campaignId,
+  characters,
+  xpSessions,
+  xpAwards,
+}: {
+  campaignId: string;
+  characters: Character[];
+  /** Recently played sessions, to award XP for. */
+  xpSessions: XpSessionOption[];
+  xpAwards: XpAwardEntry[];
+}) {
   const rows: Row[] = [];
   const unlinked: Character[] = [];
   for (const character of characters) {
@@ -50,7 +66,16 @@ export function PartyOverview({ campaignId, characters }: { campaignId: string; 
             <CardTitle>Party overview</CardTitle>
             <CardDescription>Only you see this. Worked out from each player&apos;s Pathbuilder build.</CardDescription>
           </div>
-          {characters.length > 0 && <StartSessionHeroPointsButton campaignId={campaignId} />}
+          {characters.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              <AwardXpDialog
+                campaignId={campaignId}
+                characters={characters.map((c) => ({ id: c.id, name: c.name }))}
+                sessions={xpSessions}
+              />
+              <StartSessionHeroPointsButton campaignId={campaignId} />
+            </div>
+          )}
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-6 pb-6 text-sm">
@@ -67,7 +92,7 @@ export function PartyOverview({ campaignId, characters }: { campaignId: string; 
                     <th scope="col" className="sticky left-0 bg-card pr-3 pb-2 text-left font-medium text-foreground">
                       Character
                     </th>
-                    {["Level", "HP", "AC", "Perception", "Fortitude", "Reflex", "Will", "Class DC", "Speed", "Hero Points"].map((h) => (
+                    {["Level", "XP", "HP", "AC", "Perception", "Fortitude", "Reflex", "Will", "Class DC", "Speed", "Hero Points"].map((h) => (
                       <th key={h} scope="col" className="px-2 pb-2 text-right font-normal whitespace-nowrap">
                         {h}
                       </th>
@@ -81,6 +106,12 @@ export function PartyOverview({ campaignId, characters }: { campaignId: string; 
                         {character.name}
                       </th>
                       <td className="border-t px-2 py-2 text-right tabular-nums">{stats.level}</td>
+                      <td className="border-t px-2 py-2 text-right whitespace-nowrap tabular-nums">
+                        {character.xp}
+                        {readyToLevel(character.xp) && (
+                          <span className="ml-1 text-xs text-emerald-700 dark:text-emerald-400">level up</span>
+                        )}
+                      </td>
                       <td className="border-t px-2 py-2 text-right tabular-nums">{stats.hp}</td>
                       <td className="border-t px-2 py-2 text-right tabular-nums">{stats.ac ?? "–"}</td>
                       {(["perception", "fortitude", "reflex", "will"] as const).map((k) => (
@@ -174,6 +205,26 @@ export function PartyOverview({ campaignId, characters }: { campaignId: string; 
               Pathbuilder lists; Pathbuilder itself has the final word. The highest in each skill is in bold.
             </p>
           </>
+        )}
+
+        {xpAwards.length > 0 && (
+          <div className="flex flex-col gap-1">
+            <h3 className="font-medium">Recent XP</h3>
+            <ul className="flex flex-col">
+              {xpAwards.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center gap-x-2 border-t py-1">
+                  <span className="font-medium tabular-nums">+{a.amount}</span>
+                  {a.reason && <span>{a.reason}</span>}
+                  <span className="text-xs text-muted-foreground">
+                    {[a.session ?? a.when, a.names.length === characters.length ? "everyone" : a.names.join(", ")].join(" · ")}
+                  </span>
+                  <span className="ml-auto">
+                    <UndoXpAwardButton campaignId={campaignId} awardId={a.id} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {unlinked.length > 0 && rows.length > 0 && (

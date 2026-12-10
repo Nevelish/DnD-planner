@@ -13,6 +13,7 @@ import { CharacterForm } from "@/components/roster/character-form";
 import { DeleteCharacterButton } from "@/components/roster/delete-character-button";
 import { SheetLinkField } from "@/components/roster/sheet-link-field";
 import { HeroPoints } from "@/components/roster/hero-points";
+import { XpProgress } from "@/components/roster/xp-progress";
 import type { GameTerms } from "@/lib/gameSystem";
 import type { Character } from "@prisma/client";
 
@@ -111,6 +112,7 @@ export function CharacterCard({
             canSpend={isOwn}
           />
         )}
+        {terms.heroPoints && <XpProgress xp={character.xp} isOwn={isOwn} linked={linked} />}
         {character.notes && (
           <p className="whitespace-pre-wrap text-sm text-muted-foreground">
             {character.notes}

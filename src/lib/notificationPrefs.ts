@@ -33,6 +33,7 @@ export const NOTIFICATION_PREF_GROUPS: { heading: string; items: PrefItem[] }[] 
       { type: "RSVP_CHANGED", label: "Someone's RSVP changes" },
       { type: "SAFETY_TOOL_ADDED", label: "A line or veil is added" },
       { type: "DM_REQUEST_ANSWERED", label: "The DM or GM answers your downtime or question" },
+      { type: "XP_AWARDED", label: "The GM awards your character XP (Pathfinder)" },
     ],
   },
   {
