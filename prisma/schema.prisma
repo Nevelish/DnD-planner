@@ -454,7 +454,8 @@ model Character {
   heritage          String? // Pathfinder only
   background        String? // Pathfinder only
   notes             String?               @db.Text
-  portraitUrl       String? // from D&D Beyond's avatarUrl on sync; no manual upload path
+  portraitUrl       String? // from D&D Beyond's avatarUrl on sync
+  portraitUpdatedAt DateTime? // set while an uploaded picture exists (it wins over portraitUrl); doubles as its cache-busting version
   sheetSource       CharacterSheetSource? // set while linked
   sheetUrl          String? // what the player pasted
   sheetId           String? // the character's id on D&D Beyond, or the Pathbuilder build id
@@ -466,20 +467,32 @@ model Character {
   createdAt         DateTime              @default(now())
   updatedAt         DateTime              @updatedAt
 
-  campaign Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  member   CampaignMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  campaign Campaign           @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  member   CampaignMember     @relation(fields: [memberId], references: [id], onDelete: Cascade)
   xpAwards XpAwardCharacter[]
+  portrait CharacterPortrait?
+}
+
+/// A picture the player uploaded for their character: a 256×256 WebP
+/// re-encoded on the server. Kept out of the Character row so the image bytes
+/// aren't loaded with every roster.
+model CharacterPortrait {
+  characterId String   @id
+  data        Bytes
+  updatedAt   DateTime @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
 }
 
 /// XP the GM gave in a Pathfinder campaign, and to whom. Undoing it takes the
 /// XP back from those characters.
 model XpAward {
-  id                String    @id @default(cuid())
+  id                String   @id @default(cuid())
   campaignId        String
   amount            Int
   reason            String?
   sessionProposalId String? // the session it was for, if any
-  createdAt         DateTime  @default(now())
+  createdAt         DateTime @default(now())
 
   campaign   Campaign           @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   session    SessionProposal?   @relation(fields: [sessionProposalId], references: [id], onDelete: SetNull)

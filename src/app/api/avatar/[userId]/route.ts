@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/permissions";
+import { SQUARE_PICTURE_HEADERS } from "@/lib/squarePicture";
 
 export async function GET(
   _request: Request,
@@ -21,13 +22,5 @@ export async function GET(
     return new NextResponse("Not found", { status: 404 });
   }
 
-  return new NextResponse(new Uint8Array(avatar.data), {
-    headers: {
-      "Content-Type": "image/webp",
-      // URLs carry ?v=<upload time>, so a cached copy never goes stale.
-      "Cache-Control": "private, max-age=31536000, immutable",
-      "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'none'",
-    },
-  });
+  return new NextResponse(new Uint8Array(avatar.data), { headers: SQUARE_PICTURE_HEADERS });
 }
