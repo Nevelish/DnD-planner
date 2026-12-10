@@ -459,6 +459,7 @@ model Character {
   sheetSyncStatus   SheetSyncStatus       @default(NOT_LINKED)
   sheetLastSyncedAt DateTime?
   sheetSnapshot     Json? // the whole sheet as last fetched
+  heroPoints        Int                   @default(0) // Pathfinder only: 0-3
   createdAt         DateTime              @default(now())
   updatedAt         DateTime              @updatedAt
 

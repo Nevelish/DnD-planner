@@ -3,6 +3,7 @@ import { PUBLIC_USER_SELECT } from "@/lib/publicUser";
 import { requireMembershipForPage } from "@/lib/permissions";
 import { CharacterCard } from "@/components/roster/character-card";
 import { CharacterForm } from "@/components/roster/character-form";
+import { PartyOverview } from "@/components/roster/party-overview";
 import { campaignTerms } from "@/lib/campaignTerms";
 import { PATHBUILDER_BUILD_URL } from "@/lib/pathbuilder";
 
@@ -31,6 +32,8 @@ export default async function RosterPage({
         {canAddCharacter && <CharacterForm campaignId={campaignId} terms={terms} />}
       </div>
 
+      {terms.heroPoints && membership.role === "DM" && <PartyOverview campaignId={campaignId} characters={characters} />}
+
       {characters.length === 0 ? (
         <p className="text-muted-foreground">No characters yet.</p>
       ) : (
@@ -42,6 +45,7 @@ export default async function RosterPage({
               character={character}
               ownerName={character.member.user.name ?? character.member.user.email ?? "Unknown"}
               isOwn={character.memberId === membership.id}
+              isGM={membership.role === "DM"}
               terms={terms}
               browserFetchUrl={terms.sheet.source === "PATHBUILDER" ? PATHBUILDER_BUILD_URL : undefined}
             />

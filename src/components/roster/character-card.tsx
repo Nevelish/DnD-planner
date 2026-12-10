@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { CharacterForm } from "@/components/roster/character-form";
 import { DeleteCharacterButton } from "@/components/roster/delete-character-button";
 import { SheetLinkField } from "@/components/roster/sheet-link-field";
+import { HeroPoints } from "@/components/roster/hero-points";
 import type { GameTerms } from "@/lib/gameSystem";
 import type { Character } from "@prisma/client";
 
@@ -28,6 +29,7 @@ export function CharacterCard({
   character,
   ownerName,
   isOwn,
+  isGM = false,
   terms,
   browserFetchUrl,
 }: {
@@ -35,6 +37,8 @@ export function CharacterCard({
   character: Character;
   ownerName: string;
   isOwn: boolean;
+  /** The viewer runs the campaign (gives Hero Points). */
+  isGM?: boolean;
   terms: GameTerms;
   /** Passed on to the sheet link field (see there). */
   browserFetchUrl?: string;
@@ -97,6 +101,15 @@ export function CharacterCard({
       <CardContent className="flex flex-col gap-3 pb-6">
         {terms.heritageAndBackground && character.background && (
           <p className="text-sm">{character.background} background</p>
+        )}
+        {terms.heroPoints && (
+          <HeroPoints
+            campaignId={campaignId}
+            characterId={character.id}
+            points={character.heroPoints}
+            canGive={isGM}
+            canSpend={isOwn}
+          />
         )}
         {character.notes && (
           <p className="whitespace-pre-wrap text-sm text-muted-foreground">

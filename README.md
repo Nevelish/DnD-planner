@@ -123,6 +123,11 @@ and Pathbuilder import, and in-app notifications.
 - **Roster**: each player's character (name/class/level/race, plus heritage
   and background in Pathfinder), with an optional best-effort import from a
   public D&D Beyond sheet or a Pathbuilder build.
+- **Pathfinder extras**: Hero Points on the roster (the GM gives them, up to 3,
+  and resets everyone to 1 at the start of a session; players spend their
+  own), and a GM-only party overview worked out from the linked Pathbuilder
+  builds: HP, AC, Perception, saves, class DC and speed side by side, every
+  skill with who's best and which nobody is trained in, Lores and languages.
 - **DM notebook**: as many private pages as you like (NPCs, locations, plot
   threads), with pinning, search, and templates (NPC, location, session
   prep). Each session also gets its own DM-only prep, started from the

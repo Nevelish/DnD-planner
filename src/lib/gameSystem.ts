@@ -21,6 +21,8 @@ export type GameTerms = {
   heritageAndBackground: boolean;
   /** Where characters' sheets can be linked from. */
   sheet: SheetSite;
+  /** Pathfinder's Hero Points and the GM's party overview, on the roster. */
+  heroPoints: boolean;
 };
 
 /** Each game a campaign can be for, and the words the planner uses for it. */
@@ -36,6 +38,7 @@ export const GAME_SYSTEMS: Record<GameSystem, GameTerms> = {
       placeholder: "https://www.dndbeyond.com/characters/12345678",
       hint: "Best-effort: only works if the sheet is public on D&D Beyond.",
     },
+    heroPoints: false,
   },
   PF2E: {
     label: "Pathfinder 2e",
@@ -48,6 +51,7 @@ export const GAME_SYSTEMS: Record<GameSystem, GameTerms> = {
       placeholder: "Build ID, e.g. 123456",
       hint: "In Pathbuilder, export your character as JSON and paste the ID it gives you (or the link). Best-effort.",
     },
+    heroPoints: true,
   },
 };
 
