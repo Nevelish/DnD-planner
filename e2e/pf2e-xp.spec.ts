@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { DM, PLAYER1, PLAYER2, campaignId, go, login, resetDatabase, sql, userId } from "./support";
+import { DM, PLAYER1, campaignId, go, login, resetDatabase, sql, userId } from "./support";
 
 /** Pathfinder XP: the GM awards it (for a session, to some or all of the
  * party), players see it on their cards and are told, levelling up spends

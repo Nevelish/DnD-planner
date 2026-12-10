@@ -223,6 +223,10 @@ and Pathbuilder import, and in-app notifications.
   are cropped, shrunk and re-encoded on upload, which also strips hidden
   data like phone GPS tags, and they're stored in Postgres (no extra
   volume needed).
+- **Character pictures**: players can upload a picture for their own
+  character on the roster (Pathbuilder has none to sync), cleaned up the
+  same way. It's shown only to people in the campaign, and it replaces
+  a picture synced from D&D Beyond until it's removed.
 - **Account settings**: change your password (email/password accounts only)
   and manage your passkeys.
 - **Dark mode**: light/dark/system, toggle in the nav.

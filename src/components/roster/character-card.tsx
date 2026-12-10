@@ -14,6 +14,7 @@ import { DeleteCharacterButton } from "@/components/roster/delete-character-butt
 import { SheetLinkField } from "@/components/roster/sheet-link-field";
 import { HeroPoints } from "@/components/roster/hero-points";
 import { XpProgress } from "@/components/roster/xp-progress";
+import { PortraitUploader } from "@/components/roster/portrait-uploader";
 import type { GameTerms } from "@/lib/gameSystem";
 import type { Character } from "@prisma/client";
 
@@ -48,17 +49,21 @@ export function CharacterCard({
   // Linked from this campaign's site (not from the other game's, before a switch).
   const linked = character.sheetSource === site.source;
   const who = people(character, terms.heritageAndBackground);
+  // A picture the player uploaded wins over one synced from D&D Beyond.
+  const portrait = character.portraitUpdatedAt
+    ? `/api/character-portraits/${character.id}?v=${character.portraitUpdatedAt.getTime()}`
+    : character.portraitUrl;
   return (
     <Card>
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-3">
-            {character.portraitUrl && (
-              // D&D Beyond-hosted, not a known/fixed set of domains — a
-              // plain img avoids next/image's remote-host allowlist.
+            {portrait && (
+              // Uploaded (ours) or D&D Beyond-hosted, not a known/fixed set of
+              // domains — a plain img avoids next/image's remote-host allowlist.
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={character.portraitUrl}
+                src={portrait}
                 alt=""
                 width={48}
                 height={48}
@@ -100,6 +105,14 @@ export function CharacterCard({
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3 pb-6">
+        {isOwn && (
+          <PortraitUploader
+            campaignId={campaignId}
+            characterId={character.id}
+            uploaded={!!character.portraitUpdatedAt}
+            syncedFrom={character.portraitUrl ? "D&D Beyond" : undefined}
+          />
+        )}
         {terms.heritageAndBackground && character.background && (
           <p className="text-sm">{character.background} background</p>
         )}
