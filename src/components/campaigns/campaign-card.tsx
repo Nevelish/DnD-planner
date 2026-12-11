@@ -3,6 +3,7 @@ import type { Campaign, CampaignRole } from "@prisma/client";
 
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { termsFor } from "@/lib/gameSystem";
 
 export function CampaignCard({
   campaign,
@@ -18,7 +19,7 @@ export function CampaignCard({
           <div className="flex items-start justify-between gap-2">
             <CardTitle className="text-base">{campaign.name}</CardTitle>
             <Badge variant={role === "DM" ? "default" : "secondary"}>
-              {role === "DM" ? "DM" : "Player"}
+              {role === "DM" ? termsFor(campaign.gameSystem).gm : "Player"}
             </Badge>
           </div>
           {campaign.description && (

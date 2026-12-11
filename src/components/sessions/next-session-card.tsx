@@ -69,9 +69,14 @@ export function NextSessionCard({
   if (!proposal) {
     return (
       <Card>
-        <CardHeader>
+        {/* Without the DM's button below, the header needs its own bottom padding. */}
+        <CardHeader className={isDM ? undefined : "pb-6"}>
           <CardTitle>Next session</CardTitle>
-          <CardDescription>No upcoming session has been proposed yet.</CardDescription>
+          <CardDescription>
+            {isDM
+              ? "Nothing planned yet."
+              : "Nothing planned yet. You'll be notified when a session is proposed."}
+          </CardDescription>
         </CardHeader>
         {isDM && (
           <CardContent className="pb-6">
