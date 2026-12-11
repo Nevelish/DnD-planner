@@ -54,6 +54,8 @@ test("the DM switches the campaign to Pathfinder 2e, and it says GM and ancestry
   await expect(dm.getByRole("listitem").filter({ hasText: "Dana the DM" })).toContainText("GM");
   await go(dm, "/dashboard");
   await expect(dm.getByRole("link", { name: /Curse of the Crimson Throne/ })).toContainText("GM");
+  await go(dm, "/campaigns");
+  await expect(dm.getByRole("link", { name: /Curse of the Crimson Throne/ })).toContainText("GM");
 
   // Players see it too, and the roster drops D&D Beyond.
   await go(percy, `/campaigns/${cid}/requests`);

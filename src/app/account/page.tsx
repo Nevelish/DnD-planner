@@ -156,7 +156,7 @@ export default async function AccountPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className={user.passwordHash ? undefined : "pb-6"}>
             <CardTitle>Password</CardTitle>
             {!user.passwordHash && (
               <CardDescription>
