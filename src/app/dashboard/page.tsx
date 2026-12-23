@@ -78,7 +78,7 @@ export default async function DashboardPage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-sm font-medium text-muted-foreground">One-shots</h2>
             {openSeats > 0 && (
-              <Link href="/one-shots" className="text-sm font-medium underline underline-offset-2">
+              <Link href="/one-shots" className="inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-2 sm:min-h-0">
                 {openSeats === 1 ? "1 one-shot has" : `${openSeats} one-shots have`} seats free
               </Link>
             )}
@@ -87,7 +87,7 @@ export default async function DashboardPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               {myOneShots.map((o) => (
                 <Link key={o.id} href={o.viewer === "waiting" ? `/one-shots#${o.id}` : `/campaigns/${o.id}`}>
-                  <Card className="h-full py-6 transition-colors hover:border-primary/50">
+                  <Card className="h-full pb-6 transition-colors hover:border-primary/50">
                     <CardHeader>
                       <div className="flex items-center justify-between gap-2">
                         <CardTitle className="text-base">{o.name}</CardTitle>
@@ -173,7 +173,7 @@ function DashboardCampaignCard({
   const nextSession = membership.campaign.sessionProposals[0];
   return (
     <Link href={`/campaigns/${membership.campaign.id}`}>
-      <Card className="h-full py-6 transition-colors hover:border-primary/50">
+      <Card className="h-full pb-6 transition-colors hover:border-primary/50">
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <CardTitle className="text-base">{membership.campaign.name}</CardTitle>

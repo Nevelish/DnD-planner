@@ -134,14 +134,14 @@ export function NextSessionCard({
               defaultValues={proposalDefaults(proposal)}
               booked={booked}
               trigger={
-                <button className="text-sm font-medium underline underline-offset-2">
+                <button className="inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-2 sm:min-h-0">
                   Edit
                 </button>
               }
             />
             <Link
               href={`/campaigns/${campaignId}/sessions/${proposal.id}#prep`}
-              className="text-sm font-medium underline underline-offset-2"
+              className="inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-2 sm:min-h-0"
             >
               Prep
             </Link>

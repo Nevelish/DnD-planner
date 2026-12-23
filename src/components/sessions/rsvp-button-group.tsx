@@ -7,6 +7,7 @@ import { CalendarX2Icon, CheckIcon, CircleHelpIcon, XIcon } from "lucide-react";
 
 import { respond } from "@/lib/actions/rsvp";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { CancelReasonDialog } from "@/components/sessions/cancel-reason-dialog";
 import type { RsvpStatus } from "@prisma/client";
 import { errorMessage } from "@/lib/userError";
@@ -17,6 +18,9 @@ const SUCCESS_MESSAGE = {
   MAYBE: "Marked as maybe.",
   NO: "Marked as not attending.",
 } as const;
+
+const RSVP_BUTTON =
+  "h-auto min-h-12 flex-col gap-1 whitespace-normal px-1 py-1.5 text-center leading-tight sm:h-8 sm:min-h-0 sm:flex-row sm:gap-2 sm:whitespace-nowrap sm:px-3 sm:py-0";
 
 export function RsvpButtonGroup({
   campaignId,
@@ -78,9 +82,12 @@ export function RsvpButtonGroup({
           </div>
         </div>
       )}
-      <div className="flex gap-2">
+      {/* On phones: three equal, finger-sized buttons, icon over label, that
+          always fit the card. From sm up: a row of small buttons. */}
+      <div className="grid grid-cols-3 gap-2 sm:flex">
         <Button
           size="sm"
+          className={RSVP_BUTTON}
           variant={currentStatus === "YES" ? "default" : "outline"}
           disabled={isPending}
           onClick={() => submit("YES")}
@@ -90,11 +97,11 @@ export function RsvpButtonGroup({
         <Button
           size="sm"
           variant="outline"
-          className={
-            currentStatus === "MAYBE"
-              ? "border-transparent bg-amber-700 text-white hover:bg-amber-700/90 hover:text-white"
-              : undefined
-          }
+          className={cn(
+            RSVP_BUTTON,
+            currentStatus === "MAYBE" &&
+              "border-transparent bg-amber-700 text-white hover:bg-amber-700/90 hover:text-white",
+          )}
           disabled={isPending}
           onClick={() => submit("MAYBE")}
         >
@@ -102,6 +109,7 @@ export function RsvpButtonGroup({
         </Button>
         <Button
           size="sm"
+          className={RSVP_BUTTON}
           variant={currentStatus === "NO" ? "destructive" : "outline"}
           disabled={isPending}
           onClick={handleNoClick}

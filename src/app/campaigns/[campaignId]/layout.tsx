@@ -46,14 +46,14 @@ export default async function CampaignLayout({
 
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">{campaign.name}</h1>
+      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h1 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">{campaign.name}</h1>
         <Badge variant={isDM ? "default" : "secondary"}>
           {isDM ? terms.gm : "Player"}
         </Badge>
         {campaign.kind === "ONE_SHOT" && <Badge variant="outline">One-shot</Badge>}
         <Suspense>
-          <CampaignSearchBox campaignId={campaignId} className="w-full sm:ml-auto sm:w-64" />
+          <CampaignSearchBox campaignId={campaignId} />
         </Suspense>
       </div>
       <TabNav tabs={tabs} />

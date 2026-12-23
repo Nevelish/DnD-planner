@@ -16,7 +16,7 @@ export default async function CampaignsPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Your campaigns</h1>
         <div className="flex gap-2">
           <JoinByCodeDialog />

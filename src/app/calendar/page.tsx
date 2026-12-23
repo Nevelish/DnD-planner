@@ -3,7 +3,7 @@ import { requireUserId } from "@/lib/permissions";
 import { ensureUpcomingProposals } from "@/lib/recurring";
 import { ensureCalendarToken } from "@/lib/calendarToken";
 import { getRequestOrigin } from "@/lib/requestOrigin";
-import { getDateTimePrefs, weekStartsOnForUser } from "@/lib/sessionDateFormat";
+import { formatSessionDateTimeForUser, getDateTimePrefs, weekStartsOnForUser } from "@/lib/sessionDateFormat";
 import { CampaignCalendar, type CalendarSession } from "@/components/calendar/campaign-calendar";
 import { AwayDatesCard } from "@/components/calendar/away-dates-card";
 import { AvailabilityCard } from "@/components/calendar/availability-card";
@@ -73,6 +73,7 @@ export default async function CalendarPage() {
       startsOn: dayOf(p.startsOn),
       endsOn: dayOf(p.endsOn),
       mine,
+      label: formatDayRange(dayOf(p.startsOn), dayOf(p.endsOn), { monthFirst: prefs.dateFormat === "MDY" }),
     };
   });
   const myUpcoming = away
@@ -96,6 +97,7 @@ export default async function CalendarPage() {
     startsAt: p.startsAt.toISOString(),
     durationMinutes: p.durationMinutes,
     status: p.status as CalendarSession["status"],
+    when: formatSessionDateTimeForUser(p.startsAt, prefs),
   }));
 
   return (
@@ -103,7 +105,7 @@ export default async function CalendarPage() {
       <h1 className="mb-6 font-display text-2xl font-semibold tracking-tight">Calendar</h1>
 
       <div className="mb-6 flex flex-col gap-6">
-        <CampaignCalendar sessions={sessions} away={away} weekStartsOn={weekStartsOnForUser(prefs)} />
+        <CampaignCalendar sessions={sessions} away={away} weekStartsOn={weekStartsOnForUser(prefs)} today={today} />
 
         <AwayDatesCard periods={myUpcoming} today={today} />
 
