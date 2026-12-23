@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
+import { cn } from "@/lib/utils";
 import { PUBLIC_USER_SELECT } from "@/lib/publicUser";
 import { requireMembershipForPage } from "@/lib/permissions";
 import { ensureUpcomingProposals } from "@/lib/recurring";
@@ -78,7 +79,10 @@ export default async function CampaignOverviewPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-6 md:grid-cols-3">
+      {/* On phones a campaign's About and At a glance go last: the next session
+          and what happened last time are what people open it for. A one-shot's
+          seats (with the sign-up buttons) stay first. */}
+      <div className={cn("grid gap-6 md:grid-cols-3", !oneShot && "max-md:order-last")}>
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle>About</CardTitle>

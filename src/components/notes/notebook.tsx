@@ -395,8 +395,9 @@ export function Notebook({
         ) : selected ? (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
+              {/* On phones the title gets its own line, with the buttons below it. */}
               {selected.sessionHref ? (
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-full sm:basis-0">
                   <h3 className="truncate text-lg font-semibold">Prep: {selected.label}</h3>
                   <Link
                     href={selected.sessionHref}
@@ -411,7 +412,7 @@ export function Notebook({
                   aria-label="Page title"
                   defaultValue={selected.title}
                   maxLength={120}
-                  className="h-9 min-w-0 flex-1 border-transparent px-1 text-lg font-semibold shadow-none hover:border-input focus-visible:border-input"
+                  className="h-9 min-w-0 flex-1 basis-full border-transparent px-1 text-lg sm:basis-0 font-semibold shadow-none hover:border-input focus-visible:border-input"
                   onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                   onBlur={(e) => {
                     const title = e.currentTarget.value.trim();

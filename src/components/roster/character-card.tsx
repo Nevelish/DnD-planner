@@ -94,7 +94,7 @@ export function CharacterCard({
                   notes: character.notes,
                 }}
                 trigger={
-                  <button className="text-sm font-medium underline underline-offset-2">
+                  <button className="inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-2 sm:min-h-0">
                     Edit
                   </button>
                 }

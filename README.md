@@ -175,6 +175,12 @@ and Pathbuilder import, and in-app notifications.
   "Discord ping" picks which events go to devices; RSVP changes and
   players joining or leaving start off. Needs the site on https (it is,
   behind the Cloudflare tunnel); the key pair is made automatically.
+- **On a phone**: nothing scrolls sideways. A campaign's tabs wrap onto
+  extra rows so none are hidden past the edge, and its search is an icon
+  that opens the search page. The Overview puts the next session and
+  "Previously on…" first, with three big RSVP buttons. The Calendar opens on
+  a **Coming up** list of sessions and away dates, with the month grid a tap
+  away.
 - **Foundry VTT link**: put the campaign's Foundry address in its settings
   and upcoming sessions that aren't in person get a **Join on Foundry**
   button (on the site and on the bot's Discord posts), with whether a world

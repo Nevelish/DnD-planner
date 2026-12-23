@@ -61,7 +61,7 @@ export function HeroPoints({
           <Button
             size="icon"
             variant="ghost"
-            className="size-7"
+            className="size-10 sm:size-7"
             disabled={isPending || points <= 0}
             aria-label="Take a Hero Point"
             onClick={() => change(-1, "Hero Point taken.")}
@@ -71,7 +71,7 @@ export function HeroPoints({
           <Button
             size="icon"
             variant="ghost"
-            className="size-7"
+            className="size-10 sm:size-7"
             disabled={isPending || points >= 3}
             aria-label="Give a Hero Point"
             onClick={() => change(1, "Hero Point given.")}

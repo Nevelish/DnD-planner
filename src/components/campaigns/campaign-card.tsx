@@ -14,7 +14,7 @@ export function CampaignCard({
 }) {
   return (
     <Link href={`/campaigns/${campaign.id}`}>
-      <Card className="h-full py-6 transition-colors hover:border-primary/50">
+      <Card className="h-full pb-6 transition-colors hover:border-primary/50">
         <CardHeader>
           <div className="flex items-start justify-between gap-2">
             <CardTitle className="text-base">{campaign.name}</CardTitle>

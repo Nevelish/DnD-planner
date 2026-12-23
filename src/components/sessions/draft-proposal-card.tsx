@@ -49,7 +49,7 @@ export function DraftProposalCard({
           mode="publish"
           defaultValues={proposalDefaults(proposal)}
           booked={booked}
-          trigger={<button className="text-sm font-medium underline underline-offset-2">Review &amp; propose</button>}
+          trigger={<button className="inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-2 sm:min-h-0">Review &amp; propose</button>}
         />
       </CardContent>
     </Card>

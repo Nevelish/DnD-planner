@@ -13,7 +13,9 @@ export function TabNav({
   const pathname = usePathname();
 
   return (
-    <nav className="mb-6 flex gap-1 overflow-x-auto border-b">
+    // On phones the tabs wrap onto more rows rather than scroll sideways, where
+    // the ones past the edge are easy to miss.
+    <nav className="mb-6 flex flex-wrap gap-1 border-b pb-1 sm:flex-nowrap sm:overflow-x-auto sm:pb-0">
       {tabs.map((tab) => {
         // The first tab (Overview) is a prefix of every other tab, so it
         // only counts as active on an exact match.
@@ -25,8 +27,8 @@ export function TabNav({
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "whitespace-nowrap px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground",
-              active && "nav-link-active text-foreground",
+              "whitespace-nowrap rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground sm:rounded-none sm:py-2",
+              active && "nav-link-active text-foreground max-sm:bg-accent",
             )}
           >
             {tab.label}
