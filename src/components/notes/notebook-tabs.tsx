@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ImagesIcon, NotebookPenIcon, UsersIcon } from "lucide-react";
+import { ImagesIcon, NotebookPenIcon, Trash2Icon, UsersIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useGameTerms } from "@/components/campaigns/game-terms";
 
 /** Switches between your own notebook and the party's (and, for the DM,
- * the campaign's pictures). */
+ * the campaign's pictures), and the Trash. */
 export function NotebookTabs({ campaignId, isDM }: { campaignId: string; isDM: boolean }) {
   const pathname = usePathname();
   const { gm } = useGameTerms();
@@ -17,6 +17,7 @@ export function NotebookTabs({ campaignId, isDM }: { campaignId: string; isDM: b
     { href: base, label: isDM ? `${gm} notebook` : "My notebook", icon: NotebookPenIcon },
     { href: `${base}/party`, label: "Party notebook", icon: UsersIcon },
     ...(isDM ? [{ href: `${base}/pictures`, label: "Pictures", icon: ImagesIcon }] : []),
+    { href: `${base}/trash`, label: "Trash", icon: Trash2Icon },
   ];
 
   return (

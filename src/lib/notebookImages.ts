@@ -36,12 +36,22 @@ export async function processNotebookImage(file: Buffer) {
   }
 }
 
+/** Bytes of pictures in a campaign's Trash: still stored, so they still
+ * count toward its allowance until they're deleted for good. */
+async function trashedPictureBytes(campaignId: string) {
+  const { _sum } = await prisma.notebookTrash.aggregate({ where: { campaignId, type: "PICTURE" }, _sum: { size: true } });
+  return _sum.size ?? 0;
+}
+
 /** Refuses an upload that would take a campaign past its storage allowance. */
 export async function checkCampaignImageSpace(campaignId: string, adding: number) {
-  const { _sum } = await prisma.notebookImage.aggregate({ where: { campaignId }, _sum: { size: true } });
-  if ((_sum.size ?? 0) + adding > MAX_STORED_BYTES_PER_CAMPAIGN) {
+  const [{ _sum }, trashed] = await Promise.all([
+    prisma.notebookImage.aggregate({ where: { campaignId }, _sum: { size: true } }),
+    trashedPictureBytes(campaignId),
+  ]);
+  if ((_sum.size ?? 0) + trashed + adding > MAX_STORED_BYTES_PER_CAMPAIGN) {
     throw new UserError(
-      `This campaign's notebooks are full of pictures. The ${(await campaignTerms(campaignId)).gm} can clear out unused ones under Notes → Pictures.`,
+      `This campaign's notebooks are full of pictures. The ${(await campaignTerms(campaignId)).gm} can clear out unused ones under Notes → Pictures, and empty the Trash.`,
     );
   }
 }
@@ -80,7 +90,7 @@ export type InventoryPicture = {
  * only appear as a total: the DM can't see or remove those pictures.
  */
 export async function loadPictureInventory(campaignId: string) {
-  const [images, pages, privatePages, privateTotals] = await Promise.all([
+  const [images, pages, privatePages, privateTotals, trashBytes] = await Promise.all([
     prisma.notebookImage.findMany({
       where: { campaignId, kind: { in: ["DM", "PARTY"] } },
       select: {
@@ -113,6 +123,7 @@ export async function loadPictureInventory(campaignId: string) {
       _count: true,
       _sum: { size: true },
     }),
+    trashedPictureBytes(campaignId),
   ]);
 
   const notesUrl = `/campaigns/${campaignId}/notes`;
@@ -139,7 +150,8 @@ export async function loadPictureInventory(campaignId: string) {
   return {
     pictures,
     private: { count: privateTotals._count, bytes: privateBytes },
-    usedBytes: shownBytes + privateBytes,
+    trashBytes,
+    usedBytes: shownBytes + privateBytes + trashBytes,
     limitBytes: MAX_STORED_BYTES_PER_CAMPAIGN,
   };
 }

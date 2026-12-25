@@ -1,7 +1,6 @@
 import "server-only";
-import type { Prisma } from "@prisma/client";
 
-import { prisma } from "@/lib/prisma";
+import { prisma, type PrismaTx } from "@/lib/prisma";
 import { createNotification } from "@/lib/notifications";
 import { isRemovedFromCampaign } from "@/lib/membership";
 import { refreshSessionMessages, replyToSessionMessage } from "@/lib/discord/sessionPosts";
@@ -31,7 +30,7 @@ export const ONE_SHOT_DISCORD_EVENTS = [
   "RECAP_POSTED",
 ] as const;
 
-type Tx = Prisma.TransactionClient;
+type Tx = PrismaTx;
 
 const lock = (tx: Tx, campaignId: string) =>
   tx.$queryRaw`SELECT id FROM "Campaign" WHERE id = ${campaignId} FOR UPDATE`;

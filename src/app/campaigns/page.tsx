@@ -1,7 +1,10 @@
 import Link from "next/link";
 
-import { prisma } from "@/lib/prisma";
+import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
+import { purgeDate } from "@/lib/notebookTrash";
+import { formatCompactDateTimeForUser, formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
+import { CampaignTrash } from "@/components/campaigns/campaign-trash";
 import { Button } from "@/components/ui/button";
 import { CampaignCard } from "@/components/campaigns/campaign-card";
 import { JoinByCodeDialog } from "@/components/campaigns/join-by-code-dialog";
@@ -13,6 +16,15 @@ export default async function CampaignsPage() {
     include: { campaign: true },
     orderBy: { campaign: { updatedAt: "desc" } },
   });
+  // Campaigns and one-shots you deleted: only their owner sees them, here.
+  const [trashed, prefs] = await Promise.all([
+    prismaIncludingDeleted.campaign.findMany({
+      where: { ownerId: userId, deletedAt: { not: null } },
+      select: { id: true, name: true, kind: true, deletedAt: true },
+      orderBy: { deletedAt: "desc" },
+    }),
+    getDateTimePrefs(userId),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
@@ -36,6 +48,17 @@ export default async function CampaignsPage() {
             <CampaignCard key={m.campaign.id} campaign={m.campaign} role={m.role} />
           ))}
         </div>
+      )}
+      {trashed.length > 0 && (
+        <CampaignTrash
+          campaigns={trashed.map((c) => ({
+            id: c.id,
+            name: c.name,
+            kind: c.kind,
+            deletedLabel: formatCompactDateTimeForUser(c.deletedAt!, prefs),
+            purgeLabel: formatDateOnlyForUser(purgeDate(c.deletedAt!), prefs),
+          }))}
+        />
       )}
     </div>
   );

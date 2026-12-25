@@ -24,6 +24,7 @@ import {
   linkMentionInPage,
   type NotebookName,
 } from "@/lib/actions/notebook";
+import { restoreTrashItem } from "@/lib/actions/notebookTrash";
 import { NOTE_TEMPLATES, templatesFor, type NoteTemplateKey } from "@/lib/noteTemplates";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -269,11 +270,11 @@ export function Notebook({
   const prep = pages.filter((p) => p.sessionHref);
   const selectedId = search ? null : (selected?.id ?? null);
 
-  function run(action: () => Promise<unknown>, done?: () => void) {
+  function run<T>(action: () => Promise<T>, done?: (result: T) => void) {
     startTransition(async () => {
       try {
-        await action();
-        done?.();
+        const result = await action();
+        done?.(result);
       } catch (e) {
         toast.error(errorMessage(e));
       }
@@ -474,13 +475,26 @@ export function Notebook({
                   variant="ghost"
                   disabled={isPending}
                   onClick={() => {
-                    if (!window.confirm(`Delete "${selected.label}"? This can't be undone.`))
-                      return;
+                    // No "are you sure?": it goes to the Trash, and Undo puts it back.
+                    if (!confirmLeave()) return;
+                    const pageId = selected.id;
                     run(
-                      () => deleteNotebookPage(campaignId, notebook, selected.id),
+                      () => deleteNotebookPage(campaignId, notebook, pageId),
                       () => {
                         setDirty(false);
-                        toast.success("Page deleted.");
+                        toast.success(`“${selected.label}” moved to the Trash.`, {
+                          action: {
+                            label: "Undo",
+                            onClick: () =>
+                              run(
+                                () => restoreTrashItem(campaignId, pageId),
+                                ({ href }) => {
+                                  toast.success("Page put back.");
+                                  router.push(href);
+                                },
+                              ),
+                          },
+                        });
                         router.push(pathname);
                       },
                     );

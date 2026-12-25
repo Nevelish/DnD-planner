@@ -16,6 +16,7 @@ import {
 } from "@/lib/wikiLinks";
 import { UserError } from "@/lib/userError";
 import { sharePicturesWithParty } from "@/lib/notebookImages";
+import { movePageToTrash } from "@/lib/notebookTrash";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { recapExcerpt } from "@/lib/recap";
 import { campaignTerms } from "@/lib/campaignTerms";
@@ -233,8 +234,10 @@ export async function deleteNotebookPage(
   if (kind === "PARTY" && !isDM && page.createdById !== userId) {
     throw new UserError(`Only the person who made this page, or the ${(await campaignTerms(campaignId)).gm}, can delete it.`);
   }
-  await prisma.notebookPage.delete({ where: { id: pageId } });
+  // Into the Trash, where it can be put back for 30 days.
+  await movePageToTrash(pageId, where, userId);
   revalidateNotebook(campaignId, page.sessionProposalId);
+  revalidatePath(`/campaigns/${campaignId}/notes/trash`);
 }
 
 /** "Mentioned in": turns the first plain mention of `title` in another

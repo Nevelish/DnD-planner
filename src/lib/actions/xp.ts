@@ -48,7 +48,11 @@ export async function awardXp(
       data: { campaignId, amount, reason, sessionProposalId: sessionId, characters: { create: characters.map((c) => ({ characterId: c.id })) } },
     });
     await tx.character.updateMany({ where: { id: { in: characters.map((c) => c.id) } }, data: { xp: { increment: amount } } });
-    return tx.character.findMany({ where: { id: { in: characters.map((c) => c.id) } }, select: { name: true, xp: true } });
+    return tx.character.findMany({
+      where: { id: { in: characters.map((c) => c.id) } },
+      select: { name: true, xp: true },
+      orderBy: { createdAt: "asc" }, // as on the roster
+    });
   });
 
   const ready = updated.filter((c) => readyToLevel(c.xp)).map((c) => c.name);

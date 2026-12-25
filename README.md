@@ -215,6 +215,22 @@ and Pathbuilder import, and in-app notifications.
   notebooks with the pages that use it, shows how much of the campaign's
   500 MB is used, and can delete pictures one at a time or all unused ones
   at once. Players' private pictures only show there as a total.
+- **Trash**: a deleted notebook page or picture goes to **Notes → Trash**
+  for 30 days, then it's deleted for good by the app's background job (no
+  cron needed). Deleting shows an **Undo** button, and **Put back** in the
+  Trash restores it under its old address, so links to the page and
+  pictures on pages work again. Session prep goes back to its session and
+  a revealed page is linked to the party's copy again, unless something has
+  taken its place in the meantime. Everyone sees their own notebook's
+  Trash and the party notebook's; players never see the DM's, and nobody
+  sees another player's. Anyone can put a party page back, but only its
+  author or the DM can delete it for good or empty that part of the Trash.
+  Pictures in the Trash still count toward the 500 MB until they're gone.
+  **Campaigns** have a Trash too: deleting one (Settings → Delete campaign)
+  hides it from everyone at once, everywhere (pages, dashboard, calendar
+  and its feed, reminders, Discord, the invite link). Its owner can put it
+  back, as it was, from the Trash on the Campaigns page for 30 days; then
+  it's deleted for good with its sessions, notes and roster.
 - **Reveal to party**: when the players discover something, the DM can
   reveal a page from the DM notebook. A copy goes into the party notebook,
   and the DM's page stays as it is. The DM reviews the text first and can

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { nanoid } from "nanoid";
 
-import { prisma } from "@/lib/prisma";
+import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { requireUserId, requireDM, requireMember } from "@/lib/permissions";
 import { campaignSchema, discordWebhookSettingsSchema } from "@/lib/validations/campaign";
 import { createNotification } from "@/lib/notifications";
@@ -75,7 +75,48 @@ export async function deleteCampaign(campaignId: string) {
     throw new UserError("Only the campaign owner can delete this campaign.");
   }
 
-  await prisma.campaign.delete({ where: { id: campaignId } });
+  // Into the Trash: hidden from everyone at once, and deleted for good after
+  // 30 days unless its owner puts it back.
+  await prisma.campaign.update({ where: { id: campaignId }, data: { deletedAt: new Date() } });
+  revalidatePath("/", "layout");
+}
+
+/** The owner's campaign in the Trash, or a "not found" error. */
+async function ownTrashedCampaign(campaignId: string) {
+  const userId = await requireUserId();
+  const campaign = await prismaIncludingDeleted.campaign.findFirst({
+    where: { id: String(campaignId), ownerId: userId, deletedAt: { not: null } },
+    select: { id: true, kind: true },
+  });
+  if (!campaign) throw new UserError("That campaign is no longer in the Trash.");
+  return campaign;
+}
+
+/** Puts a deleted campaign back, exactly as it was, for everyone in it. */
+export async function restoreCampaign(campaignId: string) {
+  const campaign = await ownTrashedCampaign(campaignId);
+  const { discordChannelId } = await prismaIncludingDeleted.campaign.findUniqueOrThrow({
+    where: { id: campaign.id },
+    select: { discordChannelId: true },
+  });
+  // If its Discord channel was connected to another campaign meanwhile, that
+  // one keeps it (a channel only ever belongs to one campaign).
+  const channelTaken =
+    !!discordChannelId &&
+    !!(await prisma.campaign.findFirst({ where: { discordChannelId, id: { not: campaign.id } }, select: { id: true } }));
+  await prismaIncludingDeleted.campaign.update({
+    where: { id: campaign.id },
+    data: { deletedAt: null, ...(channelTaken ? { discordChannelId: null } : {}) },
+  });
+  revalidatePath("/", "layout");
+  return { href: `/campaigns/${campaign.id}` };
+}
+
+/** Deletes a campaign in the Trash for good: its sessions, notes, roster and
+ * everything else go with it. */
+export async function deleteCampaignForever(campaignId: string) {
+  const campaign = await ownTrashedCampaign(campaignId);
+  await prismaIncludingDeleted.campaign.delete({ where: { id: campaign.id } });
   revalidatePath("/campaigns");
 }
 

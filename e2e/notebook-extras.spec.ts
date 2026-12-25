@@ -225,7 +225,7 @@ test.describe("the DM's Pictures page", () => {
 
   test("Delete all unused removes only what no page uses", async () => {
     await dm.getByRole("button", { name: "Delete all unused" }).click();
-    await expect(dm.getByText("Unused pictures deleted.")).toBeVisible();
+    await expect(dm.getByText("1 unused picture moved to the Trash.")).toBeVisible();
     const id = (url: string) => url.split("/").pop();
     expect(sql(`SELECT count(*) FROM "NotebookImage" WHERE id = '${id(unusedImage)}'`)).toBe("0");
     for (const url of [dmImage, partyImage, privatelyUsedImage, p1Image]) {
@@ -246,14 +246,14 @@ test.describe("the DM's Pictures page", () => {
   test("deleting a used picture leaves a note on its page", async () => {
     await go(dm, pictures());
     await card(dm, dmImage).getByRole("button", { name: /^Delete/ }).click();
-    await expect(dm.getByText("Picture deleted.")).toBeVisible();
+    await expect(dm.getByText("Picture moved to the Trash.")).toBeVisible();
     await go(dm, `${notes}?page=${dmPageId}`);
     await expect(activePanel(dm).getByText("Picture removed: dungeon map")).toBeVisible();
   });
 
   test("players don't get the Pictures page", async () => {
     await go(p1, notes);
-    await expect(p1.getByRole("navigation", { name: "Notebooks" }).getByRole("link")).toHaveText(["My notebook", "Party notebook"]);
+    await expect(p1.getByRole("navigation", { name: "Notebooks" }).getByRole("link")).toHaveText(["My notebook", "Party notebook", "Trash"]);
     expect(await fetchHtml(p1, pictures())).not.toContain(partyImage);
   });
 });

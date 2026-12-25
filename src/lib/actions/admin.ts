@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 
-import { prisma } from "@/lib/prisma";
+import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/permissions";
 import {
   adminSetPasswordSchema,
@@ -91,7 +91,12 @@ export async function deleteUser(userId: string) {
     linkedDiscordIdOf(userId),
   ]);
   try {
-    await prisma.user.delete({ where: { id: userId } });
+    // Campaigns they deleted, still in their Trash, go with the account
+    // (and stay, if the account can't be deleted).
+    await prismaIncludingDeleted.$transaction([
+      prismaIncludingDeleted.campaign.deleteMany({ where: { ownerId: userId, deletedAt: { not: null } } }),
+      prismaIncludingDeleted.user.delete({ where: { id: userId } }),
+    ]);
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2003") {
       throw new UserError(

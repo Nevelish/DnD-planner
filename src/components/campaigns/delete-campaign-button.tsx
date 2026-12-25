@@ -26,6 +26,7 @@ export function DeleteCampaignButton({ campaignId }: { campaignId: string }) {
     startTransition(async () => {
       try {
         await deleteCampaign(campaignId);
+        toast.success("Campaign moved to the Trash.");
         router.push("/campaigns");
       } catch (e) {
         toast.error(errorMessage(e));
@@ -45,8 +46,10 @@ export function DeleteCampaignButton({ campaignId }: { campaignId: string }) {
         <DialogHeader>
           <DialogTitle>Delete this campaign?</DialogTitle>
           <DialogDescription>
-            This permanently removes the campaign, its sessions, notes,
-            roster, and all member data. This can&apos;t be undone.
+            It disappears for everyone in it at once, and goes to the Trash on
+            your Campaigns page. You can put it back, as it was, for 30 days;
+            after that it&apos;s deleted for good with its sessions, notes and
+            roster.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -58,7 +61,7 @@ export function DeleteCampaignButton({ campaignId }: { campaignId: string }) {
             disabled={isPending}
             onClick={handleDelete}
           >
-            {isPending ? "Deleting…" : "Delete"}
+            {isPending ? "Deleting…" : "Move to Trash"}
           </Button>
         </DialogFooter>
       </DialogContent>

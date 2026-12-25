@@ -1,5 +1,6 @@
 import { sendDueReminders } from "@/lib/sessionReminders";
 import { checkBackups } from "@/lib/backups";
+import { purgeOldTrash } from "@/lib/notebookTrash";
 
 // Every five minutes; the end-to-end tests set a shorter interval so they
 // don't have to wait for a reminder.
@@ -20,6 +21,8 @@ export function startReminderScheduler() {
     void sendDueReminders().catch((err) => console.error("[reminders] check failed:", err));
     // Also: tell the admins if the nightly backups have failed or stopped.
     void checkBackups().catch((err) => console.error("[backups] check failed:", err));
+    // And: delete for good what has been in a notebook's Trash for 30 days.
+    void purgeOldTrash().catch((err) => console.error("[trash] clean-up failed:", err));
   };
 
   scheduler.__sessionReminderTimer = setInterval(check, CHECK_INTERVAL_MS);
