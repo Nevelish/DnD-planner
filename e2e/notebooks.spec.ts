@@ -52,13 +52,13 @@ const activePanel = (page: Page) => page.locator('[role="tabpanel"][data-state="
 
 test("everyone gets the right notebooks", async () => {
   await go(p1, notes);
-  await expect(p1.getByRole("navigation", { name: "Notebooks" }).getByRole("link")).toHaveText(["My notebook", "Party notebook"]);
+  await expect(p1.getByRole("navigation", { name: "Notebooks" }).getByRole("link")).toHaveText(["My notebook", "Party notebook", "Trash"]);
   await expect(p1.getByRole("navigation", { name: "Pinned" }).getByRole("link", { name: "My notes" })).toHaveCount(1);
   await expect(p1.getByText("My character secretly owes Baron Vex money.")).toHaveCount(1);
   await expect(p1.getByRole("navigation", { name: "Session prep" })).toHaveCount(0);
 
   await go(dm, notes);
-  await expect(dm.getByRole("navigation", { name: "Notebooks" }).getByRole("link")).toHaveText(["DM notebook", "Party notebook", "Pictures"]);
+  await expect(dm.getByRole("navigation", { name: "Notebooks" }).getByRole("link")).toHaveText(["DM notebook", "Party notebook", "Pictures", "Trash"]);
 
   for (const page of [dm, p1, p2]) {
     await go(page, party);
@@ -132,8 +132,9 @@ test("party pages can only be deleted by their author or the DM", async () => {
 
   await go(p2, `${party}?page=${docksId}`);
   await p2.getByRole("button", { name: "Delete" }).click();
-  await expect(p2.getByText("Page deleted.")).toBeVisible();
+  await expect(p2.getByText("“Docks” moved to the Trash.")).toBeVisible();
   expect(sql(`SELECT count(*) FROM "DmPage" WHERE id = '${docksId}'`)).toBe("0");
+  expect(sql(`SELECT count(*) FROM "NotebookTrash" WHERE id = '${docksId}'`)).toBe("1");
 });
 
 test("private and DM pages never reach anyone else", async () => {

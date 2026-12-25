@@ -2,10 +2,12 @@
 
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Trash2Icon } from "lucide-react";
 
 import { deleteNotebookImage, deleteUnusedNotebookImages } from "@/lib/actions/notebookImages";
+import { restoreTrashItem } from "@/lib/actions/notebookTrash";
 import type { InventoryPicture } from "@/lib/notebookImages";
 import { errorMessage } from "@/lib/userError";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +26,7 @@ export function PictureInventory({
   pictures,
   privateCount,
   privateBytes,
+  trashBytes,
   usedBytes,
   limitBytes,
 }: {
@@ -31,21 +34,24 @@ export function PictureInventory({
   pictures: InventoryPicture[];
   privateCount: number;
   privateBytes: number;
+  trashBytes: number;
   usedBytes: number;
   limitBytes: number;
 }) {
   const { gm } = useGameTerms();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [onlyUnused, setOnlyUnused] = useState(false);
   const unused = useMemo(() => pictures.filter(isUnused), [pictures]);
   const shown = onlyUnused ? unused : pictures;
   const percent = Math.min(100, (usedBytes / limitBytes) * 100);
 
-  function run(action: () => Promise<unknown>, success: string) {
+  const trashHref = `/campaigns/${campaignId}/notes/trash`;
+
+  function run<T>(action: () => Promise<T>, done: (result: T) => void) {
     startTransition(async () => {
       try {
-        await action();
-        toast.success(success);
+        done(await action());
       } catch (e) {
         toast.error(errorMessage(e));
       }
@@ -53,18 +59,37 @@ export function PictureInventory({
   }
 
   function remove(picture: InventoryPicture) {
+    // Only asks when pages would lose it; anything else can just be undone.
     const warning = picture.usedOn.length
-      ? `This picture is used on ${picture.usedOn.map((p) => `"${p.title}"`).join(", ")}. It will show as removed there. Delete it?`
+      ? `This picture is used on ${picture.usedOn.map((p) => `"${p.title}"`).join(", ")}. It will show as removed there until you put it back. Move it to the Trash?`
       : picture.usedPrivately
-        ? "A player uses this picture in their private notebook. It will show as removed there. Delete it?"
-        : "Delete this picture?";
-    if (!window.confirm(warning)) return;
-    run(() => deleteNotebookImage(campaignId, picture.id), "Picture deleted.");
+        ? "A player uses this picture in their private notebook. It will show as removed there until you put it back. Move it to the Trash?"
+        : null;
+    if (warning && !window.confirm(warning)) return;
+    run(
+      () => deleteNotebookImage(campaignId, picture.id),
+      () =>
+        toast.success("Picture moved to the Trash.", {
+          action: {
+            label: "Undo",
+            onClick: () =>
+              run(
+                () => restoreTrashItem(campaignId, picture.id),
+                () => toast.success("Picture put back."),
+              ),
+          },
+        }),
+    );
   }
 
   function removeUnused() {
-    if (!window.confirm(`Delete ${unused.length} unused ${unused.length === 1 ? "picture" : "pictures"}? No page uses them.`)) return;
-    run(() => deleteUnusedNotebookImages(campaignId), "Unused pictures deleted.");
+    run(
+      () => deleteUnusedNotebookImages(campaignId),
+      ({ removed }) =>
+        toast.success(`${removed} unused ${removed === 1 ? "picture" : "pictures"} moved to the Trash.`, {
+          action: { label: "Open Trash", onClick: () => router.push(trashHref) },
+        }),
+    );
   }
 
   return (
@@ -79,6 +104,15 @@ export function PictureInventory({
             <span className="text-muted-foreground">
               Includes {privateCount} {privateCount === 1 ? "picture" : "pictures"} ({formatBytes(privateBytes)}) in
               players&apos; private notebooks, which only they can see.
+            </span>
+          )}
+          {trashBytes > 0 && (
+            <span className="text-muted-foreground">
+              Includes {formatBytes(trashBytes)} in the{" "}
+              <Link href={trashHref} className="underline underline-offset-2">
+                Trash
+              </Link>
+              , until it&apos;s emptied or 30 days pass.
             </span>
           )}
         </div>

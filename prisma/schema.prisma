@@ -71,6 +71,9 @@ model User {
   campaignRemovals  CampaignRemoval[]
   notebookPages     NotebookPage[]       @relation("NotebookPages")
   notebookPagesMade NotebookPage[]       @relation("NotebookPagesCreated")
+  trash             NotebookTrash[]      @relation("NotebookTrash")
+  trashMade         NotebookTrash[]      @relation("NotebookTrashMade")
+  trashDeleted      NotebookTrash[]      @relation("NotebookTrashDeleted")
   safetyEntries     SafetyEntry[]
   oneShotWaitlists  OneShotWaitlist[]
   dmRequests        DmRequest[]
@@ -176,6 +179,7 @@ model Campaign {
   safetyEntries    SafetyEntry[]
   notebookPages    NotebookPage[]
   notebookImages   NotebookImage[]
+  notebookTrash    NotebookTrash[]
   removals         CampaignRemoval[]
   waitlist         OneShotWaitlist[]
   dmRequests       DmRequest[]
@@ -785,6 +789,54 @@ model NotebookImage {
   uploadedBy User?    @relation("NotebookImagesUploaded", fields: [uploadedById], references: [id], onDelete: SetNull)
 
   @@index([campaignId, kind, ownerId])
+}
+
+enum TrashItemType {
+  PAGE
+  PICTURE
+}
+
+/// A deleted notebook page or picture, kept for 30 days so it can be put
+/// back, then deleted for good (see lib/notebookTrash). Deleting moves the
+/// row here and restoring moves it back under the same id, so links and
+/// pictures in other pages work again. Kept apart from NotebookPage and
+/// NotebookImage so no query on those can ever show something in the Trash.
+/// It belongs to the notebook it came from (kind/ownerId), with the same
+/// rule for who can see it.
+model NotebookTrash {
+  id          String        @id // the page's or picture's own id
+  type        TrashItemType
+  campaignId  String
+  kind        NotebookKind
+  ownerId     String? // PERSONAL only: whose notebook
+  createdById String? // who made the page or added the picture
+  deletedById String?
+  deletedAt   DateTime      @default(now())
+  createdAt   DateTime // when the page or picture was first made
+  size        Int // bytes: a picture's, or a page's text
+
+  // PAGE
+  title             String    @default("")
+  content           String    @default("") @db.Text
+  pinned            Boolean   @default(false)
+  pageUpdatedAt     DateTime?
+  sessionProposalId String? // session prep: put back only if that session has no prep by then
+  revealedFromId    String? // a party copy of a DM page: relinked only if that page has no copy by then
+  revealedAt        DateTime?
+  revealedAsId      String? // a DM page that had a party copy: relinked if the copy has no source by then
+
+  // PICTURE
+  data   Bytes?
+  width  Int?
+  height Int?
+
+  campaign  Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  owner     User?    @relation("NotebookTrash", fields: [ownerId], references: [id], onDelete: Cascade)
+  createdBy User?    @relation("NotebookTrashMade", fields: [createdById], references: [id], onDelete: SetNull)
+  deletedBy User?    @relation("NotebookTrashDeleted", fields: [deletedById], references: [id], onDelete: SetNull)
+
+  @@index([campaignId, kind, ownerId])
+  @@index([deletedAt])
 }
 
 /// Someone the DM removed from a campaign. Until the DM allows them back,
