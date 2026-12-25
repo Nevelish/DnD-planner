@@ -164,6 +164,9 @@ model Campaign {
   seats                Int?
   signupClosesAt       DateTime?
   characterNote        String?            @db.Text // e.g. "Level 5, bring your own" or "Pregens provided"
+  // In the Trash: hidden from everyone (see lib/prisma.ts) until its owner
+  // puts it back, or it's deleted for good 30 days after deletedAt.
+  deletedAt            DateTime?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
@@ -184,6 +187,8 @@ model Campaign {
   waitlist         OneShotWaitlist[]
   dmRequests       DmRequest[]
   xpAwards         XpAward[]
+
+  @@index([deletedAt])
 }
 
 enum DmRequestKind {

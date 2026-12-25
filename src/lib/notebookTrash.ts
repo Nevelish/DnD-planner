@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { UserError } from "@/lib/userError";
 import { notebookImageUrl } from "@/lib/notebookImages";
 import { recapExcerpt } from "@/lib/recap";
@@ -161,14 +161,15 @@ export async function restoreFromTrash(itemId: string, campaignId: string) {
   });
 }
 
-/** Deletes for good whatever has been in the Trash for over 30 days. Run by
- * the background scheduler. */
+/** Deletes for good whatever has been in a Trash for over 30 days: notebook
+ * pages and pictures, and whole campaigns. Run by the background scheduler. */
 export async function purgeOldTrash(now = new Date()) {
-  const { count } = await prisma.notebookTrash.deleteMany({
-    where: { deletedAt: { lt: new Date(now.getTime() - TRASH_DAYS * DAY_MS) } },
-  });
-  if (count > 0) console.log(`[trash] deleted ${count} item(s) for good after ${TRASH_DAYS} days`);
-  return count;
+  const before = new Date(now.getTime() - TRASH_DAYS * DAY_MS);
+  const { count } = await prismaIncludingDeleted.notebookTrash.deleteMany({ where: { deletedAt: { lt: before } } });
+  if (count > 0) console.log(`[trash] deleted ${count} notebook item(s) for good after ${TRASH_DAYS} days`);
+  const campaigns = await prismaIncludingDeleted.campaign.deleteMany({ where: { deletedAt: { lt: before } } });
+  if (campaigns.count > 0) console.log(`[trash] deleted ${campaigns.count} campaign(s) for good after ${TRASH_DAYS} days`);
+  return count + campaigns.count;
 }
 
 export type TrashEntry = {

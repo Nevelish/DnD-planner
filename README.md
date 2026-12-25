@@ -226,6 +226,11 @@ and Pathbuilder import, and in-app notifications.
   sees another player's. Anyone can put a party page back, but only its
   author or the DM can delete it for good or empty that part of the Trash.
   Pictures in the Trash still count toward the 500 MB until they're gone.
+  **Campaigns** have a Trash too: deleting one (Settings → Delete campaign)
+  hides it from everyone at once, everywhere (pages, dashboard, calendar
+  and its feed, reminders, Discord, the invite link). Its owner can put it
+  back, as it was, from the Trash on the Campaigns page for 30 days; then
+  it's deleted for good with its sessions, notes and roster.
 - **Reveal to party**: when the players discover something, the DM can
   reveal a page from the DM notebook. A copy goes into the party notebook,
   and the DM's page stays as it is. The DM reviews the text first and can

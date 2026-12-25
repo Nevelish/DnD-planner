@@ -49,6 +49,7 @@ test("the DM switches the campaign to Pathfinder 2e, and it says GM and ancestry
     "GM notebook",
     "Party notebook",
     "Pictures",
+    "Trash",
   ]);
   await go(dm, `/campaigns/${cid}/members`);
   await expect(dm.getByRole("listitem").filter({ hasText: "Dana the DM" })).toContainText("GM");
