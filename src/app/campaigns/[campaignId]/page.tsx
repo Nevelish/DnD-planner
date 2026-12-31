@@ -23,7 +23,7 @@ import { getLastSessionPlace } from "@/lib/lastSessionPlace";
 import { PreviouslyOnCard } from "@/components/sessions/previously-on-card";
 import { bookedSessionsOf, clashesForPage } from "@/lib/doubleBooking";
 import { loadOneShots } from "@/lib/oneShotBoard";
-import { MarkdownRenderer } from "@/components/notes/markdown-renderer";
+import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
 import { SeatsCard } from "@/components/one-shots/seats-card";
 import { openRequestCount } from "@/lib/dmRequests";
 

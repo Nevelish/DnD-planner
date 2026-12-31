@@ -426,7 +426,22 @@ Backups and count towards how many are kept.
    npm run dev
    ```
 
+### How the code is organised
+
+- `src/app/` holds the pages and API routes only (Next.js routes by folder).
+- `src/features/<feature>/` holds everything else for one part of the app:
+  its logic at the top, its server actions in `actions/`, and its screens in
+  `components/`. Moved so far: `notebooks` (pages, pictures, the Trash, wiki
+  links and templates).
+- Shared pieces stay shared: `src/components/ui` (buttons, dialogs…),
+  `src/components/layout`, `src/components/markdown` (the editor and renderer
+  used by notebooks, recaps and requests), and `src/lib` (database, sign-in,
+  dates, and `access.ts`, which decides who can see and change what).
+
 ## Tests
+
+Fast unit tests for the rules in `src/lib/access.ts` run with `npm test`
+(a second or so, no database needed).
 
 End-to-end tests in `e2e/` drive a production build of the app in a real
 browser (Playwright) against a real Postgres database. They cover what would

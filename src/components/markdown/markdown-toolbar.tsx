@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { applyMarkdownAction, type MarkdownAction } from "@/lib/markdownToolbar";
+import { applyMarkdownAction, type MarkdownAction } from "@/components/markdown/markdownToolbar";
 
 const BUTTONS: { action: MarkdownAction; icon: typeof BoldIcon; label: string }[] = [
   { action: "bold", icon: BoldIcon, label: "Bold" },

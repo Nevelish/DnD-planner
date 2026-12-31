@@ -7,8 +7,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { toast } from "sonner";
 
-import { createNotebookPage, type NotebookName } from "@/lib/actions/notebook";
-import { linkifyWikiLinks, normalizeTitle, wikiTargetFromHref } from "@/lib/wikiLinks";
+import { createNotebookPage, type NotebookName } from "@/features/notebooks/actions/pages";
+import { linkifyWikiLinks, normalizeTitle, wikiTargetFromHref } from "@/features/notebooks/wikiLinks";
 import { errorMessage } from "@/lib/userError";
 
 export type LinkablePage = { id: string; title: string };

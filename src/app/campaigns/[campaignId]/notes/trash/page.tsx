@@ -1,9 +1,9 @@
 import { requireMembershipForPage } from "@/lib/permissions";
 import { getDateTimePrefs, formatCompactDateTimeForUser, formatDateOnlyForUser } from "@/lib/sessionDateFormat";
-import { loadTrash, TRASH_DAYS, type TrashEntry } from "@/lib/notebookTrash";
+import { loadTrash, TRASH_DAYS, type TrashEntry } from "@/features/notebooks/trash";
 import { campaignTerms } from "@/lib/campaignTerms";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { TrashList, type TrashSection } from "@/components/notes/trash-list";
+import { TrashList, type TrashSection } from "@/features/notebooks/components/trash-list";
 import { canEmptyTrashSection } from "@/lib/access";
 
 /** Deleted notebook pages (and, for the DM, pictures), for 30 days. */

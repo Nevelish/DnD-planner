@@ -23,9 +23,9 @@ import {
   setNotebookPagePinned,
   linkMentionInPage,
   type NotebookName,
-} from "@/lib/actions/notebook";
-import { restoreTrashItem } from "@/lib/actions/notebookTrash";
-import { NOTE_TEMPLATES, templatesFor, type NoteTemplateKey } from "@/lib/noteTemplates";
+} from "@/features/notebooks/actions/pages";
+import { restoreTrashItem } from "@/features/notebooks/actions/trash";
+import { NOTE_TEMPLATES, templatesFor, type NoteTemplateKey } from "@/features/notebooks/templates";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,9 +39,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { NotesEditor } from "@/components/notes/notes-editor";
-import { NotebookMarkdown, type LinkablePage } from "@/components/notes/notebook-markdown";
-import { RevealDialog } from "@/components/notes/reveal-dialog";
+import { NotesEditor } from "@/components/markdown/notes-editor";
+import { NotebookMarkdown, type LinkablePage } from "@/features/notebooks/components/notebook-markdown";
+import { RevealDialog } from "@/features/notebooks/components/reveal-dialog";
 import { errorMessage } from "@/lib/userError";
 import { useGameTerms } from "@/components/campaigns/game-terms";
 

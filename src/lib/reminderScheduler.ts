@@ -1,6 +1,6 @@
 import { sendDueReminders } from "@/lib/sessionReminders";
 import { checkBackups } from "@/lib/backups";
-import { purgeOldTrash } from "@/lib/notebookTrash";
+import { purgeOldTrash } from "@/features/notebooks/trash";
 
 // Every five minutes; the end-to-end tests set a shorter interval so they
 // don't have to wait for a reminder.

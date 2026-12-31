@@ -18,7 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { MarkdownRenderer } from "@/components/notes/markdown-renderer";
+import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
 import { useGameTerms } from "@/components/campaigns/game-terms";
 
 export type RequestView = {

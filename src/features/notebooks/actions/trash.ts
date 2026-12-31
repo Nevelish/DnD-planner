@@ -6,7 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireMember } from "@/lib/permissions";
 import { canDeleteTrashItemForever, canEmptyTrashSection, canSeeTrashItem, trashWhere } from "@/lib/access";
-import { restoreFromTrash } from "@/lib/notebookTrash";
+import { restoreFromTrash } from "@/features/notebooks/trash";
 import { UserError } from "@/lib/userError";
 import { campaignTerms } from "@/lib/campaignTerms";
 

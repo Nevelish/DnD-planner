@@ -2,7 +2,7 @@ import "server-only";
 
 import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { UserError } from "@/lib/userError";
-import { notebookImageUrl } from "@/lib/notebookImages";
+import { notebookImageUrl } from "@/features/notebooks/pictures";
 import { recapExcerpt } from "@/lib/recap";
 import { canDeleteTrashItemForever, trashSectionOf, trashWhere, type TrashSection, type Viewer } from "@/lib/access";
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { formatSessionDateTimeForUser, type DateTimePrefs } from "@/lib/sessionDateFormat";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MarkdownRenderer } from "@/components/notes/markdown-renderer";
+import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
 
 /** The latest recap, as a "previously on…" refresher before the next game.
  * Long recaps are clipped with a fade; the full text is a click away. */

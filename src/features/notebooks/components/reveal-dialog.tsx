@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { EyeIcon } from "lucide-react";
 
-import { revealNotebookPage } from "@/lib/actions/notebook";
-import { normalizeTitle, wikiLinkTitles } from "@/lib/wikiLinks";
+import { revealNotebookPage } from "@/features/notebooks/actions/pages";
+import { normalizeTitle, wikiLinkTitles } from "@/features/notebooks/wikiLinks";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

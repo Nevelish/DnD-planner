@@ -17,19 +17,19 @@ import { LinkIcon, XIcon } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MarkdownRenderer } from "@/components/notes/markdown-renderer";
-import { MarkdownToolbar } from "@/components/notes/markdown-toolbar";
-import { LinkingHelp } from "@/components/notes/linking-help";
+import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
+import { MarkdownToolbar } from "@/components/markdown/markdown-toolbar";
+import { LinkingHelp } from "@/features/notebooks/components/linking-help";
 import {
   findUnlinkedMentions,
   linkMention,
   normalizeTitle,
   openWikiLinkQuery,
   wikiLinkTargets,
-} from "@/lib/wikiLinks";
-import { caretCoordinates } from "@/lib/caretCoordinates";
+} from "@/features/notebooks/wikiLinks";
+import { caretCoordinates } from "@/components/markdown/caretCoordinates";
 import { errorMessage } from "@/lib/userError";
-import { toggleTaskAtLine } from "@/lib/taskList";
+import { toggleTaskAtLine } from "@/components/markdown/taskList";
 
 const MAX_SUGGESTIONS = 6;
 const MAX_MENTION_CHIPS = 3;

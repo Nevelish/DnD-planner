@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
-import { purgeDate } from "@/lib/notebookTrash";
+import { purgeDate } from "@/features/notebooks/trash";
 import { formatCompactDateTimeForUser, formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 import { CampaignTrash } from "@/components/campaigns/campaign-trash";
 import { Button } from "@/components/ui/button";

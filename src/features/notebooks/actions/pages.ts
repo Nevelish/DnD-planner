@@ -6,7 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireDM, requireMember } from "@/lib/permissions";
 import { canDeleteNotebookPage, isGM, notebookWhere } from "@/lib/access";
-import { NOTE_TEMPLATES, templatesFor } from "@/lib/noteTemplates";
+import { NOTE_TEMPLATES, templatesFor } from "@/features/notebooks/templates";
 import {
   findUnlinkedMentions,
   linkMention,
@@ -14,10 +14,10 @@ import {
   renameWikiLinks,
   unlinkWikiLinks,
   wikiLinkTargets,
-} from "@/lib/wikiLinks";
+} from "@/features/notebooks/wikiLinks";
 import { UserError } from "@/lib/userError";
-import { sharePicturesWithParty } from "@/lib/notebookImages";
-import { movePageToTrash } from "@/lib/notebookTrash";
+import { sharePicturesWithParty } from "@/features/notebooks/pictures";
+import { movePageToTrash } from "@/features/notebooks/trash";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { recapExcerpt } from "@/lib/recap";
 import { campaignTerms } from "@/lib/campaignTerms";

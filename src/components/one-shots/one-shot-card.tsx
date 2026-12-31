@@ -3,7 +3,7 @@ import { describePlace } from "@/lib/sessionPlace";
 import type { OneShotListing } from "@/lib/oneShotBoard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MarkdownRenderer } from "@/components/notes/markdown-renderer";
+import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
 import { SeatActions } from "@/components/one-shots/seat-actions";
 
 const seatsLeft = (n: number) => `${n} ${n === 1 ? "seat" : "seats"} left`;

@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Trash2Icon } from "lucide-react";
 
-import { deleteNotebookImage, deleteUnusedNotebookImages } from "@/lib/actions/notebookImages";
-import { restoreTrashItem } from "@/lib/actions/notebookTrash";
-import type { InventoryPicture } from "@/lib/notebookImages";
+import { deleteNotebookImage, deleteUnusedNotebookImages } from "@/features/notebooks/actions/pictures";
+import { restoreTrashItem } from "@/features/notebooks/actions/trash";
+import type { InventoryPicture } from "@/features/notebooks/pictures";
 import { errorMessage } from "@/lib/userError";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

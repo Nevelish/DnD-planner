@@ -6,8 +6,8 @@ import { PencilIcon, ScrollTextIcon } from "lucide-react";
 
 import { saveRecap } from "@/lib/actions/recap";
 import { Button } from "@/components/ui/button";
-import { MarkdownRenderer } from "@/components/notes/markdown-renderer";
-import { NotesEditor } from "@/components/notes/notes-editor";
+import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
+import { NotesEditor } from "@/components/markdown/notes-editor";
 
 export function RecapSection({
   campaignId,

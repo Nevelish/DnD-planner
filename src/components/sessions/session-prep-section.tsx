@@ -5,11 +5,11 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { NotebookPenIcon, PencilIcon } from "lucide-react";
 
-import { ensureSessionPrep, saveNotebookPage } from "@/lib/actions/notebook";
+import { ensureSessionPrep, saveNotebookPage } from "@/features/notebooks/actions/pages";
 import { Button } from "@/components/ui/button";
-import { NotebookMarkdown, type LinkablePage } from "@/components/notes/notebook-markdown";
-import { toggleTaskAtLine } from "@/lib/taskList";
-import { NotesEditor } from "@/components/notes/notes-editor";
+import { NotebookMarkdown, type LinkablePage } from "@/features/notebooks/components/notebook-markdown";
+import { toggleTaskAtLine } from "@/components/markdown/taskList";
+import { NotesEditor } from "@/components/markdown/notes-editor";
 import { errorMessage } from "@/lib/userError";
 
 type Prep = { id: string; content: string; updatedAt: string };

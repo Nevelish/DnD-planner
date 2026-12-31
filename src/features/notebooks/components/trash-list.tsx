@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { FileTextIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
 
-import { deleteTrashItemForever, emptyTrash, restoreTrashItem } from "@/lib/actions/notebookTrash";
-import type { TrashEntry } from "@/lib/notebookTrash";
+import { deleteTrashItemForever, emptyTrash, restoreTrashItem } from "@/features/notebooks/actions/trash";
+import type { TrashEntry } from "@/features/notebooks/trash";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 

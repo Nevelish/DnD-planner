@@ -1,8 +1,8 @@
 import { requireMembershipForPage } from "@/lib/permissions";
 import { getDateTimePrefs } from "@/lib/sessionDateFormat";
-import { loadNotebook, notebookScope } from "@/lib/notebookData";
+import { loadNotebook, notebookScope } from "@/features/notebooks/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Notebook } from "@/components/notes/notebook";
+import { Notebook } from "@/features/notebooks/components/notebook";
 import { campaignTerms } from "@/lib/campaignTerms";
 
 /** The party notebook: shared by everyone in the campaign, DM included. */

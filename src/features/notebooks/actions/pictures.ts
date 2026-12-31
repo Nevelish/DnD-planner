@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { requireDM } from "@/lib/permissions";
-import { loadPictureInventory } from "@/lib/notebookImages";
-import { movePicturesToTrash } from "@/lib/notebookTrash";
+import { loadPictureInventory } from "@/features/notebooks/pictures";
+import { movePicturesToTrash } from "@/features/notebooks/trash";
 import { UserError } from "@/lib/userError";
 
 const picturesPath = (campaignId: string) => `/campaigns/${campaignId}/notes/pictures`;

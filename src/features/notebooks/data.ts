@@ -6,8 +6,8 @@ import type {
   NotebookPage,
   NotebookSearch,
   NotebookSelected,
-} from "@/components/notes/notebook";
-import { findUnlinkedMentions, normalizeTitle, wikiLinkTargets } from "@/lib/wikiLinks";
+} from "@/features/notebooks/components/notebook";
+import { findUnlinkedMentions, normalizeTitle, wikiLinkTargets } from "@/features/notebooks/wikiLinks";
 import { openingOf, rankMatches, searchTerms, snippetOf } from "@/lib/fuzzySearch";
 import { canDeleteNotebookPage, notebookWhere, type NotebookName, type Viewer } from "@/lib/access";
 
