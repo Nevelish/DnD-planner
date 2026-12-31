@@ -8,7 +8,7 @@ import {
   addPollOptionSchema,
   createPollSchema,
   pollVoteSchema,
-} from "@/lib/validations/poll";
+} from "@/features/polls/validations/poll";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { reminderSentAtFor } from "@/features/sessions/reminders";
@@ -16,7 +16,7 @@ import { getLastSessionPlace } from "@/features/sessions/lastPlace";
 import { placeSuffix } from "@/features/sessions/place";
 import { UserError } from "@/lib/userError";
 import { refreshPollMessages } from "@/lib/discord/pollPosts";
-import { addPollDate } from "@/lib/pollOptions";
+import { addPollDate } from "@/features/polls/options";
 import { canRemovePollOption, canVoteInPolls } from "@/lib/access";
 
 /** After any change to a poll: refresh its pages, and the Discord bot's

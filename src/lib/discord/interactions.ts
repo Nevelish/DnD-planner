@@ -20,12 +20,12 @@ import { postSessionMessage, rsvpButtonId, sessionMessage } from "@/lib/discord/
 import { groupDay, groupToday, loadCampaignAway } from "@/lib/away";
 import { awayOn, formatDayRange } from "@/lib/awayDays";
 import { createAwayPeriod, deleteAwayPeriods, upcomingAwayOf } from "@/lib/awayPeriods";
-import { addPollDate } from "@/lib/pollOptions";
+import { addPollDate } from "@/features/polls/options";
 import { readDateAndTime, readDay } from "@/lib/dateInput";
 import { recapForDiscord } from "@/features/sessions/recap";
 import { clashReason, sessionClashes } from "@/features/sessions/doubleBooking";
 import { getServerTimeZone } from "@/lib/timezone";
-import { saveVotesFromList } from "@/lib/pollVotes";
+import { saveVotesFromList } from "@/features/polls/votes";
 import { giveUpSeat, leaveWaitlist, oneShotSession, signUp } from "@/lib/oneShots";
 import { campaignTerms } from "@/lib/campaignTerms";
 import { canVoteInPolls } from "@/lib/access";

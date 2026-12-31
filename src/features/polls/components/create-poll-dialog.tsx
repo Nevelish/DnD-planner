@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CalendarSearchIcon, PlusIcon, XIcon } from "lucide-react";
 
-import { createPoll } from "@/lib/actions/poll";
-import { MAX_POLL_OPTIONS } from "@/lib/validations/poll";
+import { createPoll } from "@/features/polls/actions/polls";
+import { MAX_POLL_OPTIONS } from "@/features/polls/validations/poll";
 import {
   addMinutesToLocalValue,
   localInputToISO,
   toLocalInputValue,
 } from "@/lib/localDateTimeInput";
-import { DateSuggestions } from "@/components/polls/date-suggestions";
+import { DateSuggestions } from "@/features/polls/components/date-suggestions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

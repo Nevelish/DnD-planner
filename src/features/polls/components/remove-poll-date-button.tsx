@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { XIcon } from "lucide-react";
 
-import { removePollOption } from "@/lib/actions/poll";
+import { removePollOption } from "@/features/polls/actions/polls";
 import { errorMessage } from "@/lib/userError";
 
 export function RemovePollDateButton({

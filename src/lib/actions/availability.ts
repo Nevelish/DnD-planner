@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, requireDM } from "@/lib/permissions";
 import { UserError } from "@/lib/userError";
 import { minutesOf } from "@/lib/availabilityDays";
-import { suggestDates } from "@/lib/dateSuggestions";
+import { suggestDates } from "@/features/polls/dateSuggestions";
 
 /**
  * Replaces the signed-in user's usual weekly availability: for each weekday

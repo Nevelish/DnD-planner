@@ -13,14 +13,14 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/ca
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ProposeSessionDialog } from "@/features/sessions/components/propose-session-dialog";
-import { CreatePollDialog } from "@/components/polls/create-poll-dialog";
-import { OpenPollCard } from "@/components/polls/open-poll-card";
-import { getOpenPolls } from "@/lib/openPolls";
+import { CreatePollDialog } from "@/features/polls/components/create-poll-dialog";
+import { OpenPollCard } from "@/features/polls/components/open-poll-card";
+import { getOpenPolls } from "@/features/polls/openPolls";
 import { getLastSessionPlace } from "@/features/sessions/lastPlace";
 import { SESSION_FORMAT_LABELS } from "@/features/sessions/place";
 import { loadCampaignAway, toAwayRanges } from "@/lib/away";
 import { bookedSessionsOf } from "@/features/sessions/doubleBooking";
-import { usualStartTime } from "@/lib/dateSuggestions";
+import { usualStartTime } from "@/features/polls/dateSuggestions";
 import { sessionsWhere } from "@/lib/access";
 
 const statusVariant = {

@@ -17,8 +17,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { NextSessionCard } from "@/features/sessions/components/next-session-card";
 import { DraftProposalCard } from "@/features/sessions/components/draft-proposal-card";
-import { OpenPollCard } from "@/components/polls/open-poll-card";
-import { getOpenPolls } from "@/lib/openPolls";
+import { OpenPollCard } from "@/features/polls/components/open-poll-card";
+import { getOpenPolls } from "@/features/polls/openPolls";
 import { getLastSessionPlace } from "@/features/sessions/lastPlace";
 import { PreviouslyOnCard } from "@/features/sessions/components/previously-on-card";
 import { bookedSessionsOf, clashesForPage } from "@/features/sessions/doubleBooking";

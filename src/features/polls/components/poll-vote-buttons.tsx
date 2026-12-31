@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { CheckIcon, CircleHelpIcon, XIcon } from "lucide-react";
 
-import { votePoll } from "@/lib/actions/poll";
+import { votePoll } from "@/features/polls/actions/polls";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { errorMessage } from "@/lib/userError";

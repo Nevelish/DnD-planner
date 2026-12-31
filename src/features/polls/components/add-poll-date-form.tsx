@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { CalendarPlusIcon } from "lucide-react";
 
-import { addPollOption } from "@/lib/actions/poll";
+import { addPollOption } from "@/features/polls/actions/polls";
 import { addMinutesToLocalValue, localInputToISO } from "@/lib/localDateTimeInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

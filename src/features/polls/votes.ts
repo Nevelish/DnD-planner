@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { isPast } from "@/lib/pollResults";
+import { isPast } from "@/features/polls/results";
 import { UserError } from "@/lib/userError";
 
 /**

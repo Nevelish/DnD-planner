@@ -6,10 +6,10 @@ import { prisma } from "@/lib/prisma";
 import { discordApi } from "@/lib/discord/api";
 import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
-import { bestOptionId, isPast, tallyOption } from "@/lib/pollResults";
+import { bestOptionId, isPast, tallyOption } from "@/features/polls/results";
 import { getServerTimeZone } from "@/lib/timezone";
 import type { DiscordEmbed } from "@/lib/discord/sessionPosts";
-import { MAX_POLL_OPTIONS } from "@/lib/validations/poll";
+import { MAX_POLL_OPTIONS } from "@/features/polls/validations/poll";
 import { pollDateClashes } from "@/features/sessions/doubleBooking";
 
 type DiscordMessage = { id: string };

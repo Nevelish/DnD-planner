@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireMembershipForPage } from "@/lib/permissions";
 import { formatSessionDateTimeForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
-import { bestOptionId, isPast, tallyOption, type OptionTally } from "@/lib/pollResults";
+import { bestOptionId, isPast, tallyOption, type OptionTally } from "@/features/polls/results";
 import {
   Card,
   CardAction,
@@ -15,12 +15,12 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PollVoteButtons } from "@/components/polls/poll-vote-buttons";
-import { DecidePollButton } from "@/components/polls/decide-poll-button";
-import { CancelPollButton } from "@/components/polls/cancel-poll-button";
-import { AddPollDateForm } from "@/components/polls/add-poll-date-form";
-import { RemovePollDateButton } from "@/components/polls/remove-poll-date-button";
-import { MAX_POLL_OPTIONS } from "@/lib/validations/poll";
+import { PollVoteButtons } from "@/features/polls/components/poll-vote-buttons";
+import { DecidePollButton } from "@/features/polls/components/decide-poll-button";
+import { CancelPollButton } from "@/features/polls/components/cancel-poll-button";
+import { AddPollDateForm } from "@/features/polls/components/add-poll-date-form";
+import { RemovePollDateButton } from "@/features/polls/components/remove-poll-date-button";
+import { MAX_POLL_OPTIONS } from "@/features/polls/validations/poll";
 import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayName, awayOn } from "@/lib/awayDays";
 import { bookedSessionsOf } from "@/features/sessions/doubleBooking";
