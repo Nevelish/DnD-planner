@@ -13,7 +13,7 @@ import {
   UserXIcon,
 } from "lucide-react";
 
-import { adminRemovePasskeys, setUserDisabled, setUserRole } from "@/lib/actions/admin";
+import { adminRemovePasskeys, setUserDisabled, setUserRole } from "@/features/admin/actions/admin";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,8 +23,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ResetPasswordDialog } from "@/components/admin/reset-password-dialog";
-import { DeleteUserDialog } from "@/components/admin/delete-user-dialog";
+import { ResetPasswordDialog } from "@/features/admin/components/reset-password-dialog";
+import { DeleteUserDialog } from "@/features/admin/components/delete-user-dialog";
 import { errorMessage } from "@/lib/userError";
 
 type UserRow = {

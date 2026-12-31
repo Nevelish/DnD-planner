@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { DatabaseBackupIcon } from "lucide-react";
 import { toast } from "sonner";
 
-import { backupNow, saveBackupSettings } from "@/lib/actions/admin";
+import { backupNow, saveBackupSettings } from "@/features/admin/actions/admin";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

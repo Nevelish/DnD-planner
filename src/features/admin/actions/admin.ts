@@ -10,10 +10,10 @@ import {
   adminSetPasswordSchema,
   createUserSchema,
   publicUrlSchema,
-} from "@/lib/validations/admin";
+} from "@/features/admin/validations/admin";
 import { UserError } from "@/lib/userError";
 import { linkedDiscordIdOf, takeCampaignRoles } from "@/features/discord/roles";
-import { formatBytes, runBackup } from "@/lib/backups";
+import { formatBytes, runBackup } from "@/features/admin/backups";
 import { createNotification } from "@/features/notifications/notifications";
 
 export type ActionResult = { error?: string; success?: boolean };

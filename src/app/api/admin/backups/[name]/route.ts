@@ -3,7 +3,7 @@ import { Readable } from "node:stream";
 import { NextResponse } from "next/server";
 
 import { auth } from "@/lib/auth";
-import { BACKUP_NAME, inBackupDir } from "@/lib/backups";
+import { BACKUP_NAME, inBackupDir } from "@/features/admin/backups";
 
 /** Downloads one backup file, for admins only. */
 export async function GET(_request: Request, { params }: { params: Promise<{ name: string }> }) {

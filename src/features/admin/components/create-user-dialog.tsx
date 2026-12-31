@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { UserPlusIcon } from "lucide-react";
 
-import { createUser } from "@/lib/actions/admin";
+import { createUser } from "@/features/admin/actions/admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

@@ -1,5 +1,5 @@
 import { sendDueReminders } from "@/features/sessions/reminders";
-import { checkBackups } from "@/lib/backups";
+import { checkBackups } from "@/features/admin/backups";
 import { purgeOldTrash } from "@/features/notebooks/trash";
 
 // Every five minutes; the end-to-end tests set a shorter interval so they

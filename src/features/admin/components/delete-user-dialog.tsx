@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { toast } from "sonner";
 
-import { deleteUser } from "@/lib/actions/admin";
+import { deleteUser } from "@/features/admin/actions/admin";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

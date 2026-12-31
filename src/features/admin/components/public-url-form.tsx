@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
-import { updatePublicUrlAction, type ActionResult } from "@/lib/actions/admin";
+import { updatePublicUrlAction, type ActionResult } from "@/features/admin/actions/admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
