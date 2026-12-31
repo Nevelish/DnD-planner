@@ -31,6 +31,7 @@ import { bookedSessionsOf, clashesForPage } from "@/lib/doubleBooking";
 import { FoundryJoin } from "@/components/sessions/foundry-join";
 import { InWorldDate } from "@/components/sessions/in-world-date";
 import { WhoCame, type WhoCamePlayer } from "@/components/sessions/who-came";
+import { canSeeSession, canSetInWorldDate } from "@/lib/access";
 
 const ANSWER = { YES: "Going", MAYBE: "Maybe", NO: "Can't make it", PENDING: "No answer" } as const;
 // Matches the fallback used everywhere else a session has no length.
@@ -83,7 +84,8 @@ export default async function SessionDetailPage({
         })
       : Promise.resolve([]),
   ]);
-  if (!proposal) notFound();
+  // A draft is the DM's alone: for a player it doesn't exist, even by its address.
+  if (!proposal || !canSeeSession(membership, proposal)) notFound();
 
   // DM-only: downtime and questions saved for this session.
   const requests = isDM ? await loadRequests({ campaignId, sessionProposalId: proposalId }, prefs) : [];
@@ -143,7 +145,7 @@ export default async function SessionDetailPage({
             proposalId={proposal.id}
             initialValue={proposal.inWorldDate}
             previous={previousInWorld?.inWorldDate ?? null}
-            canEdit={isDM ? proposal.status !== "CANCELLED" : proposal.status === "COMPLETED"}
+            canEdit={canSetInWorldDate(membership, proposal)}
           />
           <SessionPlace
             format={proposal.format}

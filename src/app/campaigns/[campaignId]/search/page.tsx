@@ -54,7 +54,7 @@ export default async function CampaignSearchPage({
 
   const results = await searchCampaign({
     campaignId,
-    viewer: { userId, isDM },
+    viewer: membership,
     query: q,
     prefs: await getDateTimePrefs(userId),
   });

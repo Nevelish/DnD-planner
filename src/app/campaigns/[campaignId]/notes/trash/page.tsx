@@ -4,6 +4,7 @@ import { loadTrash, TRASH_DAYS, type TrashEntry } from "@/lib/notebookTrash";
 import { campaignTerms } from "@/lib/campaignTerms";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrashList, type TrashSection } from "@/components/notes/trash-list";
+import { canEmptyTrashSection } from "@/lib/access";
 
 /** Deleted notebook pages (and, for the DM, pictures), for 30 days. */
 export default async function TrashPage({ params }: { params: Promise<{ campaignId: string }> }) {
@@ -13,7 +14,7 @@ export default async function TrashPage({ params }: { params: Promise<{ campaign
   const [{ gm }, prefs, trash] = await Promise.all([
     campaignTerms(campaignId),
     getDateTimePrefs(userId),
-    loadTrash(campaignId, { userId, isDM }),
+    loadTrash(campaignId, membership),
   ]);
 
   const withDates = (entries: TrashEntry[]) =>
@@ -30,7 +31,7 @@ export default async function TrashPage({ params }: { params: Promise<{ campaign
       entries: withDates(trash.mine),
       canEmpty: true,
     },
-    { key: "party", title: "Party notebook", entries: withDates(trash.party), canEmpty: isDM },
+    { key: "party", title: "Party notebook", entries: withDates(trash.party), canEmpty: canEmptyTrashSection(membership, "party") },
     ...(isDM
       ? [{ key: "pictures" as const, title: "Pictures", entries: withDates(trash.pictures), canEmpty: true }]
       : []),

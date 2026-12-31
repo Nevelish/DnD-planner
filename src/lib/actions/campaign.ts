@@ -14,6 +14,7 @@ import { addPlayerToCampaign, recordRemoval } from "@/lib/membership";
 import { afterSeatFreed, giveUpSeat, signUp } from "@/lib/oneShots";
 import { takeCampaignRoles } from "@/lib/discord/roles";
 import { campaignTerms } from "@/lib/campaignTerms";
+import { ownsCampaign } from "@/lib/access";
 
 export async function createCampaign(formData: FormData) {
   const userId = await requireUserId();
@@ -71,7 +72,7 @@ export async function deleteCampaign(campaignId: string) {
   const campaign = await prisma.campaign.findUnique({
     where: { id: campaignId },
   });
-  if (!campaign || campaign.ownerId !== userId) {
+  if (!campaign || !ownsCampaign(userId, campaign)) {
     throw new UserError("Only the campaign owner can delete this campaign.");
   }
 
@@ -163,7 +164,7 @@ export async function leaveCampaign(campaignId: string) {
   const campaign = await prisma.campaign.findUniqueOrThrow({
     where: { id: campaignId },
   });
-  if (campaign.ownerId === userId) {
+  if (ownsCampaign(userId, campaign)) {
     throw new UserError(
       `The ${(await campaignTerms(campaignId)).gm} can't leave their own campaign — delete it instead.`,
     );

@@ -5,6 +5,7 @@ import { MAX_POLL_OPTIONS } from "@/lib/validations/poll";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { UserError } from "@/lib/userError";
+import { canVoteInPolls } from "@/lib/access";
 
 /**
  * Adds a date to an open poll — for when none of the DM's dates work. Anyone
@@ -52,7 +53,7 @@ export async function addPollDate(input: {
         startsAt,
         addedById: membership.userId,
         // Only players vote; the DM's dates are by definition ones they can make.
-        ...(membership.role === "PLAYER"
+        ...(canVoteInPolls(membership)
           ? { votes: { create: { memberId: membership.id, choice: "YES" } } }
           : {}),
       },

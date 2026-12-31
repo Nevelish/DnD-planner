@@ -28,6 +28,7 @@ import { getServerTimeZone } from "@/lib/timezone";
 import { saveVotesFromList } from "@/lib/pollVotes";
 import { giveUpSeat, leaveWaitlist, oneShotSession, signUp } from "@/lib/oneShots";
 import { campaignTerms } from "@/lib/campaignTerms";
+import { canVoteInPolls } from "@/lib/access";
 
 // What Discord sends: https://discord.com/developers/docs/interactions/receiving-and-responding
 type DiscordUser = { id: string; username: string; global_name?: string | null; avatar?: string | null };
@@ -488,7 +489,7 @@ async function pollListChange(interaction: Interaction, pollId: string, choice: 
           where: { campaignId_userId: { campaignId: poll.campaignId, userId: user.id } },
         })
       : null;
-  if (!poll || !membership || membership.role !== "PLAYER") {
+  if (!poll || !membership || !canVoteInPolls(membership)) {
     return { type: Callback.UPDATE_MESSAGE, data: { content: "I couldn't save that. Try voting on the website.", components: [] } };
   }
 
@@ -509,7 +510,7 @@ async function pollPlayer(interaction: Interaction, pollId: string) {
           where: { campaignId_userId: { campaignId: poll.campaignId, userId: user.id } },
         })
       : null;
-  return poll && membership?.role === "PLAYER" ? { campaignId: poll.campaignId, membership } : null;
+  return poll && membership && canVoteInPolls(membership) ? { campaignId: poll.campaignId, membership } : null;
 }
 
 /** "Suggest another date" in the voting panel: a pop-up for the date and

@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { requireDM, requireMember } from "@/lib/permissions";
 import { campaignTerms } from "@/lib/campaignTerms";
 import { UserError } from "@/lib/userError";
+import { canChangeHeroPoints } from "@/lib/access";
 
 /** Pathfinder's limit. */
 const MAX_HERO_POINTS = 3;
@@ -27,8 +28,7 @@ export async function changeHeroPoints(campaignId: string, characterId: string, 
 
   const character = await prisma.character.findFirst({ where: { id: characterId, campaignId } });
   if (!character) throw new UserError("That character isn't in this campaign.");
-  const isGM = membership.role === "DM";
-  if (!isGM && !(character.memberId === membership.id && delta === -1)) {
+  if (!canChangeHeroPoints(membership, character, delta)) {
     throw new UserError(`Only the ${gm} gives Hero Points. You can spend your own.`);
   }
 
