@@ -37,6 +37,7 @@ import { AwayWarning } from "@/features/sessions/components/away-warning";
 import type { AwayRange } from "@/features/calendar/awayDays";
 import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
 import type { BookedSession } from "@/features/sessions/doubleBooking";
+import { DEFAULT_SESSION_MINUTES } from "@/features/sessions/timing";
 
 const LENGTH_OPTIONS = [2, 3, 4, 5, 6].map((h) => ({ minutes: h * 60, label: `${h} hours` }));
 
@@ -56,7 +57,7 @@ function PollFormFields({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState("");
-  const [durationMinutes, setDurationMinutes] = useState("180");
+  const [durationMinutes, setDurationMinutes] = useState(String(DEFAULT_SESSION_MINUTES));
   const [dates, setDates] = useState(["", "", ""]);
 
   function setDate(index: number, value: string) {

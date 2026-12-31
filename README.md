@@ -446,8 +446,12 @@ Backups and count towards how many are kept.
 
 ## Tests
 
-Fast unit tests for the rules in `src/lib/access.ts` run with `npm test`
-(a second or so, no database needed).
+Fast unit tests run with `npm test` (about a second, no database needed).
+They sit next to the code they test (`*.test.ts`) and cover the rules that
+are easiest to get subtly wrong: who can see what (`src/lib/access.ts`),
+repeating schedules across daylight saving time, session times and
+overlaps, date suggestions, dates typed in Discord, date formats, away
+dates, and Pathfinder XP.
 
 End-to-end tests in `e2e/` drive a production build of the app in a real
 browser (Playwright) against a real Postgres database. They cover what would

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { buildICSFeed, type ICSEvent } from "@/features/calendar/ics";
 import { describePlace } from "@/features/sessions/place";
+import { sessionEnd } from "@/features/sessions/timing";
 
 export async function GET(
   request: NextRequest,
@@ -39,9 +40,7 @@ export async function GET(
 
   const events: ICSEvent[] = proposals.map((p) => {
     const startsAt = p.startsAt;
-    const endsAt = new Date(
-      startsAt.getTime() + (p.durationMinutes ?? 180) * 60_000,
-    );
+    const endsAt = sessionEnd(p);
     return {
       uid: p.id,
       summary: `${p.title || "Session"} — ${p.campaign.name}`,

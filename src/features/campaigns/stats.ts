@@ -2,9 +2,9 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { cameTo } from "@/features/sessions/attendance";
+import { sessionMinutes } from "@/features/sessions/timing";
 
 // Matches the fallback used everywhere else a session has no length.
-const DEFAULT_MINUTES = 180;
 
 type Played = {
   id: string;
@@ -100,7 +100,7 @@ async function load(campaignId: string) {
     id: s.id,
     title: s.title,
     startsAt: s.startsAt,
-    minutes: s.durationMinutes ?? DEFAULT_MINUTES,
+    minutes: sessionMinutes(s),
     hasRecap: !!s.recap?.trim(),
     recapAuthorId: s.recapAuthorId,
     inWorldDate: s.inWorldDate,

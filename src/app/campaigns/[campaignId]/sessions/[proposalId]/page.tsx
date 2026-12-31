@@ -32,10 +32,10 @@ import { FoundryJoin } from "@/features/sessions/components/foundry-join";
 import { InWorldDate } from "@/features/sessions/components/in-world-date";
 import { WhoCame, type WhoCamePlayer } from "@/features/sessions/components/who-came";
 import { canSeeSession, canSetInWorldDate } from "@/lib/access";
+import { sessionEnd } from "@/features/sessions/timing";
 
 const ANSWER = { YES: "Going", MAYBE: "Maybe", NO: "Can't make it", PENDING: "No answer" } as const;
 // Matches the fallback used everywhere else a session has no length.
-const DEFAULT_MINUTES = 180;
 
 const statusVariant = {
   DRAFT: "secondary",
@@ -290,7 +290,7 @@ async function whoCameList(
     }),
     prisma.sessionAttendance.findMany({ where: { sessionProposalId: session.id }, select: { memberId: true } }),
   ]);
-  const ended = new Date(session.startsAt.getTime() + (session.durationMinutes ?? DEFAULT_MINUTES) * 60_000);
+  const ended = sessionEnd(session);
   const answers = new Map(session.rsvps.map((r) => [r.memberId, r.status]));
   const ticked = new Set(attended.map((a) => a.memberId));
   const taken = !!session.attendanceTakenAt;

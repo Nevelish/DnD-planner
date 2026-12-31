@@ -1,29 +1,10 @@
 import "server-only";
-import { addWeeks, isBefore } from "date-fns";
-import { toZonedTime, fromZonedTime } from "date-fns-tz";
 
 import { prisma } from "@/lib/prisma";
 import { getLastSessionPlace } from "@/features/sessions/lastPlace";
 import { createNotification } from "@/features/notifications/notifications";
-
-// Matches ProposeSessionDialog's own default, used when there's no prior
-// session on this rule yet to carry a duration forward from.
-const DEFAULT_DURATION_MINUTES = 180;
-
-/** The next date/time matching dayOfWeek + timeOfDayMinutes on/after `base`, in `timezone`. */
-function computeOccurrenceOnOrAfter(
-  base: Date,
-  dayOfWeek: number,
-  timeOfDayMinutes: number,
-  timezone: string,
-): Date {
-  const zoned = toZonedTime(base, timezone);
-  const daysToAdd = (dayOfWeek - zoned.getDay() + 7) % 7;
-  const zonedTarget = new Date(zoned);
-  zonedTarget.setDate(zoned.getDate() + daysToAdd);
-  zonedTarget.setHours(Math.floor(timeOfDayMinutes / 60), timeOfDayMinutes % 60, 0, 0);
-  return fromZonedTime(zonedTarget, timezone);
-}
+import { DEFAULT_SESSION_MINUTES } from "@/features/sessions/timing";
+import { nextDraftStart } from "@/features/sessions/schedule";
 
 /**
  * Lazily generates the next DRAFT session proposal for a campaign's active
@@ -57,31 +38,16 @@ export async function ensureUpcomingProposals(campaignId: string) {
     orderBy: { startsAt: "desc" },
   });
 
-  let nextOccurrence = lastProposal
-    ? addWeeks(lastProposal.startsAt, rule.intervalWeeks)
-    : computeOccurrenceOnOrAfter(
-        rule.anchorDate,
-        rule.dayOfWeek,
-        rule.timeOfDayMinutes,
-        rule.timezone,
-      );
-
-  // If nobody has opened the app in a while, fast-forward past missed slots
-  // instead of backfilling every one of them.
-  while (isBefore(nextOccurrence, now)) {
-    nextOccurrence = addWeeks(nextOccurrence, rule.intervalWeeks);
-  }
-
-  const leadTimeCutoff = new Date(now);
-  leadTimeCutoff.setDate(leadTimeCutoff.getDate() + rule.leadTimeDays);
-  if (isBefore(leadTimeCutoff, nextOccurrence)) return;
+  // When the next draft is due (schedule.ts), or null if not yet.
+  const nextOccurrence = nextDraftStart(rule, lastProposal?.startsAt ?? null, now);
+  if (!nextOccurrence) return;
 
   await prisma.sessionProposal.create({
     data: {
       campaignId,
       proposedById: rule.campaign.ownerId,
       startsAt: nextOccurrence,
-      durationMinutes: lastProposal?.durationMinutes ?? DEFAULT_DURATION_MINUTES,
+      durationMinutes: lastProposal?.durationMinutes ?? DEFAULT_SESSION_MINUTES,
       ...(await getLastSessionPlace(campaignId)),
       status: "DRAFT",
       recurringRuleId: rule.id,

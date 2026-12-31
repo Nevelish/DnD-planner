@@ -30,6 +30,7 @@ import { AwayWarning } from "@/features/sessions/components/away-warning";
 import type { AwayRange } from "@/features/calendar/awayDays";
 import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
 import type { BookedSession } from "@/features/sessions/doubleBooking";
+import { DEFAULT_SESSION_MINUTES } from "@/features/sessions/timing";
 
 type Mode = "create" | "edit" | "publish";
 type ProposalDefaults = {
@@ -52,7 +53,6 @@ const LOCATION_FIELD = {
   UNSET: { label: "Location", placeholder: "A place, or a link for online games" },
 } as const;
 
-const DEFAULT_DURATION_MINUTES = 180;
 
 /**
  * Radix only mounts a Dialog's content while it's open, so this remounting
@@ -86,7 +86,7 @@ function ProposalFormFields({
   // session keeps its length (e.g. moving an existing session a day later
   // moves its end too, instead of leaving it on the old date).
   const [endTouched, setEndTouched] = useState(false);
-  const length = defaultValues?.durationMinutes ?? DEFAULT_DURATION_MINUTES;
+  const length = defaultValues?.durationMinutes ?? DEFAULT_SESSION_MINUTES;
   const [format, setFormat] = useState<SessionFormat | null>(defaultValues?.format ?? null);
   const locationField = LOCATION_FIELD[format ?? "UNSET"];
   const clashes = overlapping(booked, startsAt, endsAt, proposalId);
