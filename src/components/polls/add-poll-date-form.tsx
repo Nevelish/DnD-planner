@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/lib/userError";
-import { BookedWarning, overlapping } from "@/components/sessions/booked-warning";
-import type { BookedSession } from "@/lib/doubleBooking";
+import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
+import type { BookedSession } from "@/features/sessions/doubleBooking";
 
 export function AddPollDateForm({
   campaignId,

@@ -19,7 +19,7 @@ import { UserError } from "@/lib/userError";
 import { sharePicturesWithParty } from "@/features/notebooks/pictures";
 import { movePageToTrash } from "@/features/notebooks/trash";
 import { notifyCampaignMembers } from "@/lib/notifications";
-import { recapExcerpt } from "@/lib/recap";
+import { recapExcerpt } from "@/features/sessions/recap";
 import { campaignTerms } from "@/lib/campaignTerms";
 
 const MAX_CONTENT_LENGTH = 100_000;

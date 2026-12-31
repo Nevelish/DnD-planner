@@ -4,7 +4,7 @@ import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { prisma } from "@/lib/prisma";
 import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
-import { bookedByUser } from "@/lib/doubleBooking";
+import { bookedByUser } from "@/features/sessions/doubleBooking";
 import { minutesOf, type AvailabilityWindow } from "@/lib/availabilityDays";
 import { getServerTimeZone } from "@/lib/timezone";
 

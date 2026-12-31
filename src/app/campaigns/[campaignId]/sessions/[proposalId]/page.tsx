@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { PUBLIC_USER_SELECT } from "@/lib/publicUser";
 import { requireMembershipForPage } from "@/lib/permissions";
-import { completePastSessions } from "@/lib/completeSessions";
+import { completePastSessions } from "@/features/sessions/completeSessions";
 import { formatSessionDateTimeForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 import {
   Card,
@@ -14,23 +14,23 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { RsvpButtonGroup } from "@/components/sessions/rsvp-button-group";
-import { RsvpList } from "@/components/sessions/rsvp-list";
+import { RsvpButtonGroup } from "@/features/sessions/components/rsvp-button-group";
+import { RsvpList } from "@/features/sessions/components/rsvp-list";
 import { loadRequests } from "@/lib/dmRequests";
 import { RequestItem } from "@/components/requests/request-item";
-import { ProposeSessionDialog } from "@/components/sessions/propose-session-dialog";
-import { proposalDefaults } from "@/lib/proposalDefaults";
-import { ConfirmProposalButton } from "@/components/sessions/confirm-proposal-button";
-import { CancelProposalButton } from "@/components/sessions/cancel-proposal-button";
-import { SessionPlace } from "@/components/sessions/session-place";
-import { RecapSection } from "@/components/sessions/recap-section";
-import { SessionPrepSection } from "@/components/sessions/session-prep-section";
+import { ProposeSessionDialog } from "@/features/sessions/components/propose-session-dialog";
+import { proposalDefaults } from "@/features/sessions/proposalDefaults";
+import { ConfirmProposalButton } from "@/features/sessions/components/confirm-proposal-button";
+import { CancelProposalButton } from "@/features/sessions/components/cancel-proposal-button";
+import { SessionPlace } from "@/features/sessions/components/session-place";
+import { RecapSection } from "@/features/sessions/components/recap-section";
+import { SessionPrepSection } from "@/features/sessions/components/session-prep-section";
 import { groupDay, loadCampaignAway, toAwayRanges } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
-import { bookedSessionsOf, clashesForPage } from "@/lib/doubleBooking";
-import { FoundryJoin } from "@/components/sessions/foundry-join";
-import { InWorldDate } from "@/components/sessions/in-world-date";
-import { WhoCame, type WhoCamePlayer } from "@/components/sessions/who-came";
+import { bookedSessionsOf, clashesForPage } from "@/features/sessions/doubleBooking";
+import { FoundryJoin } from "@/features/sessions/components/foundry-join";
+import { InWorldDate } from "@/features/sessions/components/in-world-date";
+import { WhoCame, type WhoCamePlayer } from "@/features/sessions/components/who-came";
 import { canSeeSession, canSetInWorldDate } from "@/lib/access";
 
 const ANSWER = { YES: "Going", MAYBE: "Maybe", NO: "Can't make it", PENDING: "No answer" } as const;

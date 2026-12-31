@@ -33,10 +33,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { errorMessage } from "@/lib/userError";
-import { AwayWarning } from "@/components/sessions/away-warning";
+import { AwayWarning } from "@/features/sessions/components/away-warning";
 import type { AwayRange } from "@/lib/awayDays";
-import { BookedWarning, overlapping } from "@/components/sessions/booked-warning";
-import type { BookedSession } from "@/lib/doubleBooking";
+import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
+import type { BookedSession } from "@/features/sessions/doubleBooking";
 
 const LENGTH_OPTIONS = [2, 3, 4, 5, 6].map((h) => ({ minutes: h * 60, label: `${h} hours` }));
 

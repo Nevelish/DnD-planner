@@ -6,7 +6,7 @@ import { CharacterForm } from "@/components/roster/character-form";
 import { PartyOverview } from "@/components/roster/party-overview";
 import { campaignTerms } from "@/lib/campaignTerms";
 import { PATHBUILDER_BUILD_URL } from "@/lib/pathbuilder";
-import { cameTo } from "@/lib/attendance";
+import { cameTo } from "@/features/sessions/attendance";
 import { formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 
 export default async function RosterPage({

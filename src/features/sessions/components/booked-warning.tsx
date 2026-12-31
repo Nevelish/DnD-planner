@@ -1,6 +1,6 @@
 import { CalendarX2Icon } from "lucide-react";
 
-import type { BookedSession, ClashView } from "@/lib/doubleBooking";
+import type { BookedSession, ClashView } from "@/features/sessions/doubleBooking";
 import { cn } from "@/lib/utils";
 
 /** The sessions in `booked` that overlap a start and end time ("YYYY-MM-DDTHH:mm"

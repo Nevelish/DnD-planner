@@ -11,7 +11,7 @@ import { discordBotConfig } from "@/lib/discord/api";
 import { postSessionMessage } from "@/lib/discord/sessionPosts";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
-import { reminderSentAtFor } from "@/lib/sessionReminders";
+import { reminderSentAtFor } from "@/features/sessions/reminders";
 import {
   ONE_SHOT_DISCORD_EVENTS,
   afterSeatFreed,

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { cameTo } from "@/lib/attendance";
+import { cameTo } from "@/features/sessions/attendance";
 
 // Matches the fallback used everywhere else a session has no length.
 const DEFAULT_MINUTES = 180;

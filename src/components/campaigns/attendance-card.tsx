@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CheckCheckIcon, CheckIcon, CircleHelpIcon, MinusIcon, PlaneIcon, UserXIcon, XIcon } from "lucide-react";
 
-import type { AttendanceMark, AttendanceOverview } from "@/lib/attendance";
+import type { AttendanceMark, AttendanceOverview } from "@/features/sessions/attendance";
 import { cn } from "@/lib/utils";
 
 const MARK: Record<AttendanceMark, { icon: typeof CheckIcon | null; label: string; className: string }> = {

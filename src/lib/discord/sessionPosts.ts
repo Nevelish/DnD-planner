@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { discordApi } from "@/lib/discord/api";
 import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
-import { describePlace } from "@/lib/sessionPlace";
+import { describePlace } from "@/features/sessions/place";
 import { isUpcoming, signupsClosedReason } from "@/lib/oneShotRules";
 import { campaignTerms } from "@/lib/campaignTerms";
 

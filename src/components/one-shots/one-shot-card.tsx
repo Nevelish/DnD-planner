@@ -1,5 +1,5 @@
 import { formatSessionDateTimeForUser, type DateTimePrefs } from "@/lib/sessionDateFormat";
-import { describePlace } from "@/lib/sessionPlace";
+import { describePlace } from "@/features/sessions/place";
 import type { OneShotListing } from "@/lib/oneShotBoard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

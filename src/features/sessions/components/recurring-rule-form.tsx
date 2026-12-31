@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import {
   upsertRecurringRule,
   deactivateRecurringRule,
-} from "@/lib/actions/recurringRule";
-import { DAYS_OF_WEEK, WEEK_DISPLAY_ORDER } from "@/lib/validations/recurringRule";
+} from "@/features/sessions/actions/recurringRule";
+import { DAYS_OF_WEEK, WEEK_DISPLAY_ORDER } from "@/features/sessions/validations/recurringRule";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

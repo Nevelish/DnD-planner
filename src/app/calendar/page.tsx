@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
-import { ensureUpcomingProposals } from "@/lib/recurring";
+import { ensureUpcomingProposals } from "@/features/sessions/recurring";
 import { ensureCalendarToken } from "@/lib/calendarToken";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import { formatSessionDateTimeForUser, getDateTimePrefs, weekStartsOnForUser } from "@/lib/sessionDateFormat";
@@ -10,7 +10,7 @@ import { AvailabilityCard } from "@/components/calendar/availability-card";
 import { getServerTimeZone } from "@/lib/timezone";
 import { dayOf, groupToday } from "@/lib/away";
 import { formatDayRange } from "@/lib/awayDays";
-import { completePastSessions } from "@/lib/completeSessions";
+import { completePastSessions } from "@/features/sessions/completeSessions";
 import { SubscribeCalendarBox } from "@/components/calendar/subscribe-calendar-box";
 import {
   Card,

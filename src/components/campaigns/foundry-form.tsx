@@ -8,7 +8,7 @@ import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FoundryStatusLine } from "@/components/sessions/foundry-join";
+import { FoundryStatusLine } from "@/features/sessions/components/foundry-join";
 
 /** The campaign's Foundry VTT address, for "Join on Foundry" on online sessions. */
 export function FoundryForm({ campaignId, foundryUrl }: { campaignId: string; foundryUrl: string | null }) {

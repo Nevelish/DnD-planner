@@ -11,9 +11,9 @@ import {
 } from "@/lib/validations/poll";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
-import { reminderSentAtFor } from "@/lib/sessionReminders";
-import { getLastSessionPlace } from "@/lib/lastSessionPlace";
-import { placeSuffix } from "@/lib/sessionPlace";
+import { reminderSentAtFor } from "@/features/sessions/reminders";
+import { getLastSessionPlace } from "@/features/sessions/lastPlace";
+import { placeSuffix } from "@/features/sessions/place";
 import { UserError } from "@/lib/userError";
 import { refreshPollMessages } from "@/lib/discord/pollPosts";
 import { addPollDate } from "@/lib/pollOptions";

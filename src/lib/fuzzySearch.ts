@@ -2,7 +2,7 @@ import "server-only";
 import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { recapExcerpt } from "@/lib/recap";
+import { recapExcerpt } from "@/features/sessions/recap";
 
 // Forgiving search: typos ("Embrfall"), other word forms ("goblins" for
 // "goblin", "rumor" for "rumours") and accents ("motley" for "Mötley").

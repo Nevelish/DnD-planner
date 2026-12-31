@@ -8,7 +8,7 @@ import { MemberList } from "@/components/campaigns/member-list";
 import { RemovedPlayers } from "@/components/campaigns/removed-players";
 import { formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 import { formatInTimeZone } from "date-fns-tz";
-import { attendanceOverview } from "@/lib/attendance";
+import { attendanceOverview } from "@/features/sessions/attendance";
 import { AttendanceCard } from "@/components/campaigns/attendance-card";
 
 export default async function MembersPage({

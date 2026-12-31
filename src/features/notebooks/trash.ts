@@ -3,7 +3,7 @@ import "server-only";
 import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { UserError } from "@/lib/userError";
 import { notebookImageUrl } from "@/features/notebooks/pictures";
-import { recapExcerpt } from "@/lib/recap";
+import { recapExcerpt } from "@/features/sessions/recap";
 import { canDeleteTrashItemForever, trashSectionOf, trashWhere, type TrashSection, type Viewer } from "@/lib/access";
 
 /** How long a deleted page or picture can be put back before it's gone for good. */

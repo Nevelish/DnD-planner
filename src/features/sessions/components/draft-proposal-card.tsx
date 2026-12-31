@@ -7,9 +7,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ProposeSessionDialog } from "@/components/sessions/propose-session-dialog";
-import type { BookedSession } from "@/lib/doubleBooking";
-import { proposalDefaults } from "@/lib/proposalDefaults";
+import { ProposeSessionDialog } from "@/features/sessions/components/propose-session-dialog";
+import type { BookedSession } from "@/features/sessions/doubleBooking";
+import { proposalDefaults } from "@/features/sessions/proposalDefaults";
 import { formatSessionDateTimeForUser, type DateTimePrefs } from "@/lib/sessionDateFormat";
 
 export function DraftProposalCard({

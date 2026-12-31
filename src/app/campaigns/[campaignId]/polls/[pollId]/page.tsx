@@ -23,8 +23,8 @@ import { RemovePollDateButton } from "@/components/polls/remove-poll-date-button
 import { MAX_POLL_OPTIONS } from "@/lib/validations/poll";
 import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayName, awayOn } from "@/lib/awayDays";
-import { bookedSessionsOf } from "@/lib/doubleBooking";
-import { BookedWarning, overlapping } from "@/components/sessions/booked-warning";
+import { bookedSessionsOf } from "@/features/sessions/doubleBooking";
+import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
 import { campaignTerms } from "@/lib/campaignTerms";
 
 const statusBadge = {

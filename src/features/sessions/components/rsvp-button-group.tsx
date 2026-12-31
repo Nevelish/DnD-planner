@@ -5,13 +5,13 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { CalendarX2Icon, CheckIcon, CircleHelpIcon, XIcon } from "lucide-react";
 
-import { respond } from "@/lib/actions/rsvp";
+import { respond } from "@/features/sessions/actions/rsvp";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CancelReasonDialog } from "@/components/sessions/cancel-reason-dialog";
+import { CancelReasonDialog } from "@/features/sessions/components/cancel-reason-dialog";
 import type { RsvpStatus } from "@prisma/client";
 import { errorMessage } from "@/lib/userError";
-import type { ClashView } from "@/lib/doubleBooking";
+import type { ClashView } from "@/features/sessions/doubleBooking";
 
 const SUCCESS_MESSAGE = {
   YES: "You're in!",

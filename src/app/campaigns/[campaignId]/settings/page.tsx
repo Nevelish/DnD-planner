@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EditCampaignForm } from "@/components/campaigns/edit-campaign-form";
 import { DeleteCampaignButton } from "@/components/campaigns/delete-campaign-button";
 import { DiscordWebhookForm } from "@/components/campaigns/discord-webhook-form";
-import { RecurringRuleForm } from "@/components/sessions/recurring-rule-form";
+import { RecurringRuleForm } from "@/features/sessions/components/recurring-rule-form";
 import { DiscordBotCard } from "@/components/campaigns/discord-bot-card";
 import { DiscordRoleForm } from "@/components/campaigns/discord-role-form";
 import { FoundryForm } from "@/components/campaigns/foundry-form";

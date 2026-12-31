@@ -3,7 +3,7 @@ import { addWeeks, isBefore } from "date-fns";
 import { toZonedTime, fromZonedTime } from "date-fns-tz";
 
 import { prisma } from "@/lib/prisma";
-import { getLastSessionPlace } from "@/lib/lastSessionPlace";
+import { getLastSessionPlace } from "@/features/sessions/lastPlace";
 import { createNotification } from "@/lib/notifications";
 
 // Matches ProposeSessionDialog's own default, used when there's no prior

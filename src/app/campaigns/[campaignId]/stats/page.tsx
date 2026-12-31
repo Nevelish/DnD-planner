@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
 import { requireMembershipForPage } from "@/lib/permissions";
-import { completePastSessions } from "@/lib/completeSessions";
+import { completePastSessions } from "@/features/sessions/completeSessions";
 import { campaignStats, formatHours, yearInReview } from "@/lib/campaignStats";
 import { formatDateOnlyForUser, getDateTimePrefs, type DateTimePrefs } from "@/lib/sessionDateFormat";
 import { discordBotConfig } from "@/lib/discord/api";

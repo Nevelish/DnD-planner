@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { CalendarPlusIcon, MapPinIcon, MonitorIcon } from "lucide-react";
 import type { SessionFormat } from "@prisma/client";
 
-import { createProposal, updateProposal, publishDraft } from "@/lib/actions/session";
+import { createProposal, updateProposal, publishDraft } from "@/features/sessions/actions/sessions";
 import {
   addMinutesToLocalValue,
   localInputToISO,
@@ -26,10 +26,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { errorMessage } from "@/lib/userError";
-import { AwayWarning } from "@/components/sessions/away-warning";
+import { AwayWarning } from "@/features/sessions/components/away-warning";
 import type { AwayRange } from "@/lib/awayDays";
-import { BookedWarning, overlapping } from "@/components/sessions/booked-warning";
-import type { BookedSession } from "@/lib/doubleBooking";
+import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
+import type { BookedSession } from "@/features/sessions/doubleBooking";
 
 type Mode = "create" | "edit" | "publish";
 type ProposalDefaults = {

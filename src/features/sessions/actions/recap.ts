@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { requireMember } from "@/lib/permissions";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
-import { recapExcerpt } from "@/lib/recap";
+import { recapExcerpt } from "@/features/sessions/recap";
 import { UserError } from "@/lib/userError";
 import { campaignTerms } from "@/lib/campaignTerms";
 import { canSeeSession, canSetInWorldDate } from "@/lib/access";

@@ -10,16 +10,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { RsvpButtonGroup } from "@/components/sessions/rsvp-button-group";
-import { RsvpList } from "@/components/sessions/rsvp-list";
-import { ProposeSessionDialog } from "@/components/sessions/propose-session-dialog";
-import { proposalDefaults } from "@/lib/proposalDefaults";
-import { ConfirmProposalButton } from "@/components/sessions/confirm-proposal-button";
-import { CancelProposalButton } from "@/components/sessions/cancel-proposal-button";
-import { SessionPlace } from "@/components/sessions/session-place";
+import { RsvpButtonGroup } from "@/features/sessions/components/rsvp-button-group";
+import { RsvpList } from "@/features/sessions/components/rsvp-list";
+import { ProposeSessionDialog } from "@/features/sessions/components/propose-session-dialog";
+import { proposalDefaults } from "@/features/sessions/proposalDefaults";
+import { ConfirmProposalButton } from "@/features/sessions/components/confirm-proposal-button";
+import { CancelProposalButton } from "@/features/sessions/components/cancel-proposal-button";
+import { SessionPlace } from "@/features/sessions/components/session-place";
 import type { RsvpStatus, SessionFormat, SessionProposalStatus } from "@prisma/client";
-import type { BookedSession, ClashView } from "@/lib/doubleBooking";
-import { FoundryJoin } from "@/components/sessions/foundry-join";
+import type { BookedSession, ClashView } from "@/features/sessions/doubleBooking";
+import { FoundryJoin } from "@/features/sessions/components/foundry-join";
 
 type Proposal = {
   id: string;

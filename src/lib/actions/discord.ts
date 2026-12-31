@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, requireDM } from "@/lib/permissions";
 import { addPlayerToCampaign } from "@/lib/membership";
-import { recordRsvp, rsvpNeedsReason } from "@/lib/rsvp";
+import { recordRsvp, rsvpNeedsReason } from "@/features/sessions/rsvp";
 import { readJoinToken } from "@/lib/discord/joinLink";
 import { linkedDiscordId } from "@/lib/discord/accounts";
 import { giveCampaignRole } from "@/lib/discord/roles";

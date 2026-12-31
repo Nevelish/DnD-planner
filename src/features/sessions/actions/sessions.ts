@@ -4,11 +4,11 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { requireDM } from "@/lib/permissions";
-import { proposalSchema } from "@/lib/validations/session";
+import { proposalSchema } from "@/features/sessions/validations/session";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
-import { reminderSentAtFor } from "@/lib/sessionReminders";
-import { describePlace, placeSuffix } from "@/lib/sessionPlace";
+import { reminderSentAtFor } from "@/features/sessions/reminders";
+import { describePlace, placeSuffix } from "@/features/sessions/place";
 import { UserError } from "@/lib/userError";
 
 function parseProposalForm(formData: FormData) {

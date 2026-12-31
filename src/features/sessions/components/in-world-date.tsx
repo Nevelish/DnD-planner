@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CalendarClockIcon, PencilIcon } from "lucide-react";
 import { toast } from "sonner";
 
-import { setInWorldDate } from "@/lib/actions/recap";
+import { setInWorldDate } from "@/features/sessions/actions/recap";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

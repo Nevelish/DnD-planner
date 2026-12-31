@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { completePastSessions } from "@/lib/completeSessions";
+import { completePastSessions } from "@/features/sessions/completeSessions";
 import { isUpcoming, signupsClosedReason } from "@/lib/oneShotRules";
 
 const nameOf = (u: { name: string | null; email: string | null }) => u.name ?? u.email ?? "Someone";

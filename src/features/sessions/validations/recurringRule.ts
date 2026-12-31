@@ -12,7 +12,7 @@ export const recurringRuleSchema = z.object({
 export type RecurringRuleInput = z.infer<typeof recurringRuleSchema>;
 
 // Index = the real day-of-week value (matches JS's Date#getDay(), which the
-// scheduling engine in lib/recurring.ts relies on) — don't reorder this.
+// scheduling engine in features/sessions/recurring.ts relies on) — don't reorder this.
 export const DAYS_OF_WEEK = [
   "Sunday",
   "Monday",

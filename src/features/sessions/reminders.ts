@@ -3,10 +3,10 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { formatSessionDateTimeInTimeZone } from "@/lib/sessionDateFormat";
-import { placeSuffix } from "@/lib/sessionPlace";
+import { placeSuffix } from "@/features/sessions/place";
 import { getServerTimeZone } from "@/lib/timezone";
 import { getRequestOrigin } from "@/lib/requestOrigin";
-import { recapExcerpt } from "@/lib/recap";
+import { recapExcerpt } from "@/features/sessions/recap";
 
 const REMINDER_LEAD_MS = 24 * 60 * 60_000;
 

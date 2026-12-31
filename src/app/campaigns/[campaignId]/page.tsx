@@ -4,8 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 import { PUBLIC_USER_SELECT } from "@/lib/publicUser";
 import { requireMembershipForPage } from "@/lib/permissions";
-import { ensureUpcomingProposals } from "@/lib/recurring";
-import { completePastSessions } from "@/lib/completeSessions";
+import { ensureUpcomingProposals } from "@/features/sessions/recurring";
+import { completePastSessions } from "@/features/sessions/completeSessions";
 import { getDateTimePrefs } from "@/lib/sessionDateFormat";
 import {
   Card,
@@ -15,13 +15,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { NextSessionCard } from "@/components/sessions/next-session-card";
-import { DraftProposalCard } from "@/components/sessions/draft-proposal-card";
+import { NextSessionCard } from "@/features/sessions/components/next-session-card";
+import { DraftProposalCard } from "@/features/sessions/components/draft-proposal-card";
 import { OpenPollCard } from "@/components/polls/open-poll-card";
 import { getOpenPolls } from "@/lib/openPolls";
-import { getLastSessionPlace } from "@/lib/lastSessionPlace";
-import { PreviouslyOnCard } from "@/components/sessions/previously-on-card";
-import { bookedSessionsOf, clashesForPage } from "@/lib/doubleBooking";
+import { getLastSessionPlace } from "@/features/sessions/lastPlace";
+import { PreviouslyOnCard } from "@/features/sessions/components/previously-on-card";
+import { bookedSessionsOf, clashesForPage } from "@/features/sessions/doubleBooking";
 import { loadOneShots } from "@/lib/oneShotBoard";
 import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
 import { SeatsCard } from "@/components/one-shots/seats-card";

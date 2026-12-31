@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { requireDM } from "@/lib/permissions";
-import { recurringRuleSchema } from "@/lib/validations/recurringRule";
+import { recurringRuleSchema } from "@/features/sessions/validations/recurringRule";
 import { UserError } from "@/lib/userError";
 
 export async function upsertRecurringRule(campaignId: string, formData: FormData) {

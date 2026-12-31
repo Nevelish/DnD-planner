@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import type { RsvpAnswer } from "@/lib/rsvp";
+import type { RsvpAnswer } from "@/features/sessions/rsvp";
 
 /**
  * The link the bot gives someone who clicked a button without being in the

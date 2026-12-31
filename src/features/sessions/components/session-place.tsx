@@ -1,7 +1,7 @@
 import { MapPinIcon, MonitorIcon } from "lucide-react";
 import type { SessionFormat } from "@prisma/client";
 
-import { SESSION_FORMAT_LABELS, locationHref } from "@/lib/sessionPlace";
+import { SESSION_FORMAT_LABELS, locationHref } from "@/features/sessions/place";
 
 /** Where the session is (in person / online + address or link) and the
  * DM's notes for it. Renders nothing when none of them are set. */

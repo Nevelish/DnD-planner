@@ -2,8 +2,8 @@ import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
-import { ensureUpcomingProposals } from "@/lib/recurring";
-import { completePastSessions } from "@/lib/completeSessions";
+import { ensureUpcomingProposals } from "@/features/sessions/recurring";
+import { completePastSessions } from "@/features/sessions/completeSessions";
 import { loadOneShots } from "@/lib/oneShotBoard";
 import {
   formatCompactDateTimeForUser,

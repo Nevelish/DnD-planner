@@ -10,7 +10,7 @@ import { bestOptionId, isPast, tallyOption } from "@/lib/pollResults";
 import { getServerTimeZone } from "@/lib/timezone";
 import type { DiscordEmbed } from "@/lib/discord/sessionPosts";
 import { MAX_POLL_OPTIONS } from "@/lib/validations/poll";
-import { pollDateClashes } from "@/lib/doubleBooking";
+import { pollDateClashes } from "@/features/sessions/doubleBooking";
 
 type DiscordMessage = { id: string };
 

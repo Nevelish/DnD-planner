@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { recordAttendance } from "@/lib/actions/attendance";
+import { recordAttendance } from "@/features/sessions/actions/attendance";
 import { errorMessage } from "@/lib/userError";
 import type { AvatarUser } from "@/lib/avatar";
 import { Button } from "@/components/ui/button";

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { requireMember } from "@/lib/permissions";
-import { recordRsvp } from "@/lib/rsvp";
+import { recordRsvp } from "@/features/sessions/rsvp";
 
 export async function respond(
   campaignId: string,

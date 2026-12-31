@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PencilIcon, ScrollTextIcon } from "lucide-react";
 
-import { saveRecap } from "@/lib/actions/recap";
+import { saveRecap } from "@/features/sessions/actions/recap";
 import { Button } from "@/components/ui/button";
 import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
 import { NotesEditor } from "@/components/markdown/notes-editor";

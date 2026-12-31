@@ -1,4 +1,4 @@
-import { sendDueReminders } from "@/lib/sessionReminders";
+import { sendDueReminders } from "@/features/sessions/reminders";
 import { checkBackups } from "@/lib/backups";
 import { purgeOldTrash } from "@/features/notebooks/trash";
 
