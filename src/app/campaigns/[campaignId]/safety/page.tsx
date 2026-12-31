@@ -1,9 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { requireMembershipForPage } from "@/lib/permissions";
-import { SESSION_ZERO_QUESTIONS, parseSessionZero } from "@/lib/sessionZero";
+import { SESSION_ZERO_QUESTIONS, parseSessionZero } from "@/features/safety/sessionZero";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { LinesAndVeils } from "@/components/safety/lines-and-veils";
-import { SessionZeroForm } from "@/components/safety/session-zero-form";
+import { LinesAndVeils } from "@/features/safety/components/lines-and-veils";
+import { SessionZeroForm } from "@/features/safety/components/session-zero-form";
 import { campaignTerms } from "@/features/campaigns/terms";
 
 export default async function SafetyPage({

@@ -3,8 +3,8 @@
 import { useTransition } from "react";
 import { toast } from "sonner";
 
-import { saveSessionZero } from "@/lib/actions/safety";
-import { SESSION_ZERO_QUESTIONS, type SessionZeroAnswers } from "@/lib/sessionZero";
+import { saveSessionZero } from "@/features/safety/actions/safety";
+import { SESSION_ZERO_QUESTIONS, type SessionZeroAnswers } from "@/features/safety/sessionZero";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";

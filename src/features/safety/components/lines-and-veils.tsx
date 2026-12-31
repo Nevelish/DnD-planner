@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { BanIcon, EyeOffIcon, XIcon } from "lucide-react";
 import type { SafetyKind } from "@prisma/client";
 
-import { addSafetyEntry, removeSafetyEntry } from "@/lib/actions/safety";
+import { addSafetyEntry, removeSafetyEntry } from "@/features/safety/actions/safety";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
