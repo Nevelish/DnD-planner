@@ -7,7 +7,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import { disconnectDiscordChannel, setDiscordAutoJoin } from "@/features/discord/actions/discord";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
-import { ConnectDiscordButton } from "@/components/account/connect-discord-button";
+import { ConnectDiscordButton } from "@/features/account/components/connect-discord-button";
 
 export function DiscordBotCard({
   campaignId,

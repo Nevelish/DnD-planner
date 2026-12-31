@@ -4,7 +4,7 @@ import { useActionState, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
-import { changePasswordAction, type ActionResult } from "@/lib/actions/auth";
+import { changePasswordAction, type ActionResult } from "@/features/account/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

@@ -11,7 +11,7 @@ import {
   startAuthentication,
 } from "@simplewebauthn/browser";
 
-import { passkeySignInAction, passkeySignInOptions } from "@/lib/actions/passkey";
+import { passkeySignInAction, passkeySignInOptions } from "@/features/account/actions/passkey";
 import { passkeyErrorMessage } from "@/lib/passkeyErrors";
 import { Button } from "@/components/ui/button";
 

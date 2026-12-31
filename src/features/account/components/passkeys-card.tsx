@@ -6,9 +6,9 @@ import { toast } from "sonner";
 import { CloudIcon, KeyRoundIcon } from "lucide-react";
 import { browserSupportsWebAuthn, sendSignal, startRegistration } from "@simplewebauthn/browser";
 
-import { addPasskey, passkeyRegistrationOptions, removePasskey, renamePasskey } from "@/lib/actions/passkey";
+import { addPasskey, passkeyRegistrationOptions, removePasskey, renamePasskey } from "@/features/account/actions/passkey";
 import { errorMessage } from "@/lib/userError";
-import { deviceLabel } from "@/lib/deviceLabel";
+import { deviceLabel } from "@/features/account/deviceLabel";
 import { passkeyErrorMessage } from "@/lib/passkeyErrors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
-import { dateTimeFormatSchema, discordUserIdSchema } from "@/lib/validations/account";
+import { dateTimeFormatSchema, discordUserIdSchema } from "@/features/account/validations/account";
 import { MENTION_EVENT_TYPES, NOTIFICATION_PREF_TYPES } from "@/features/notifications/prefs";
 import { UserError } from "@/lib/userError";
 

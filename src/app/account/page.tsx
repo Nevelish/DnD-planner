@@ -7,14 +7,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ChangePasswordForm } from "@/components/auth/change-password-form";
-import { DateTimeFormatForm } from "@/components/account/date-time-format-form";
-import { DiscordIdForm } from "@/components/account/discord-id-form";
-import { ConnectDiscordButton } from "@/components/account/connect-discord-button";
-import { NotificationPrefsForm } from "@/components/account/notification-prefs-form";
-import { AvatarUploader } from "@/components/account/avatar-uploader";
-import { PushNotificationsCard } from "@/components/account/push-notifications-card";
-import { PasskeysCard } from "@/components/account/passkeys-card";
+import { ChangePasswordForm } from "@/features/account/components/change-password-form";
+import { DateTimeFormatForm } from "@/features/account/components/date-time-format-form";
+import { DiscordIdForm } from "@/features/account/components/discord-id-form";
+import { ConnectDiscordButton } from "@/features/account/components/connect-discord-button";
+import { NotificationPrefsForm } from "@/features/account/components/notification-prefs-form";
+import { AvatarUploader } from "@/features/account/components/avatar-uploader";
+import { PushNotificationsCard } from "@/features/account/components/push-notifications-card";
+import { PasskeysCard } from "@/features/account/components/passkeys-card";
 import { vapidKeys } from "@/features/notifications/push";
 import { formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 

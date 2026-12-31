@@ -8,7 +8,7 @@ import { AuthError, CredentialsSignin } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { signIn } from "@/lib/auth";
 import { requireUserId } from "@/lib/permissions";
-import { changePasswordSchema, signUpSchema } from "@/lib/validations/auth";
+import { changePasswordSchema, signUpSchema } from "@/features/account/validations/auth";
 import { clientIp, loginRetryAfterMs, recordLoginFailure } from "@/lib/loginRateLimit";
 
 export type ActionResult = { error?: string; success?: boolean };

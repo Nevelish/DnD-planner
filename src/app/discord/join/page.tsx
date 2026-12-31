@@ -12,7 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { DiscordButton } from "@/components/auth/discord-button";
+import { DiscordButton } from "@/features/account/components/discord-button";
 import { JoinFromDiscordButton } from "@/features/discord/components/join-from-discord-button";
 
 const ANSWER = { YES: "I'm in", MAYBE: "Maybe", NO: "Can't make it" } as const;

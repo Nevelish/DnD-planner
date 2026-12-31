@@ -7,7 +7,7 @@ import { BellRingIcon, SmartphoneIcon, XIcon } from "lucide-react";
 
 import { removePushSubscription, savePushSubscription, sendTestPush } from "@/features/notifications/actions/push";
 import { errorMessage } from "@/lib/userError";
-import { deviceLabel } from "@/lib/deviceLabel";
+import { deviceLabel } from "@/features/account/deviceLabel";
 import { Button } from "@/components/ui/button";
 
 export type PushDevice = { id: string; endpoint: string; label: string | null; addedOn: string };

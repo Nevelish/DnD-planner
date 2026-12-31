@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ImageUpIcon, Trash2Icon } from "lucide-react";
 
-import { removeAvatar, uploadAvatar } from "@/lib/actions/avatar";
+import { removeAvatar, uploadAvatar } from "@/features/account/actions/avatar";
 import type { AvatarUser } from "@/lib/avatar";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/user-avatar";

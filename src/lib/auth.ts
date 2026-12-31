@@ -8,7 +8,7 @@ import { cache } from "react";
 import type { UserRole } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { credentialsSchema } from "@/lib/validations/auth";
+import { credentialsSchema } from "@/features/account/validations/auth";
 import { authConfig } from "@/lib/auth.config";
 import {
   clearLoginFailures,

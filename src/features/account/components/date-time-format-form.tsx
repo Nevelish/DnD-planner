@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { updateDateTimeFormat } from "@/lib/actions/account";
+import { updateDateTimeFormat } from "@/features/account/actions/account";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
