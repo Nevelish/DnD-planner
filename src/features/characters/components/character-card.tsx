@@ -9,12 +9,12 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CharacterForm } from "@/components/roster/character-form";
-import { DeleteCharacterButton } from "@/components/roster/delete-character-button";
-import { SheetLinkField } from "@/components/roster/sheet-link-field";
-import { HeroPoints } from "@/components/roster/hero-points";
-import { XpProgress } from "@/components/roster/xp-progress";
-import { PortraitUploader } from "@/components/roster/portrait-uploader";
+import { CharacterForm } from "@/features/characters/components/character-form";
+import { DeleteCharacterButton } from "@/features/characters/components/delete-character-button";
+import { SheetLinkField } from "@/features/characters/components/sheet-link-field";
+import { HeroPoints } from "@/features/characters/components/hero-points";
+import { XpProgress } from "@/features/characters/components/xp-progress";
+import { PortraitUploader } from "@/features/characters/components/portrait-uploader";
 import type { GameTerms } from "@/lib/gameSystem";
 import type { Character } from "@prisma/client";
 

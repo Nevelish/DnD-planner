@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { PlusIcon } from "lucide-react";
 
-import { createCharacter, updateCharacter } from "@/lib/actions/character";
+import { createCharacter, updateCharacter } from "@/features/characters/actions/characters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

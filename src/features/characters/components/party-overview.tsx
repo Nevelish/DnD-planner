@@ -1,11 +1,11 @@
 import type { Character } from "@prisma/client";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { HeroPointPips, StartSessionHeroPointsButton } from "@/components/roster/hero-points";
-import { AwardXpDialog, UndoXpAwardButton, type XpSessionOption } from "@/components/roster/award-xp-dialog";
-import { RANK_LETTERS, RANK_NAMES, SKILLS, partyStats, signed, type PartyStats, type Stat } from "@/lib/pf2eStats";
+import { HeroPointPips, StartSessionHeroPointsButton } from "@/features/characters/components/hero-points";
+import { AwardXpDialog, UndoXpAwardButton, type XpSessionOption } from "@/features/characters/components/award-xp-dialog";
+import { RANK_LETTERS, RANK_NAMES, SKILLS, partyStats, signed, type PartyStats, type Stat } from "@/features/characters/pf2eStats";
 import { cn } from "@/lib/utils";
-import { readyToLevel } from "@/lib/xp";
+import { readyToLevel } from "@/features/characters/xp";
 
 type Row = { character: Character; stats: PartyStats };
 

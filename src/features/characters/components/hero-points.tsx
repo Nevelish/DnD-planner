@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { MinusIcon, PlusIcon } from "lucide-react";
 
-import { changeHeroPoints, startSessionHeroPoints } from "@/lib/actions/heroPoints";
+import { changeHeroPoints, startSessionHeroPoints } from "@/features/characters/actions/heroPoints";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/userError";
 import { cn } from "@/lib/utils";

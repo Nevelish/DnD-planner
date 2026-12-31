@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { Trash2Icon } from "lucide-react";
 
-import { deleteCharacter } from "@/lib/actions/character";
+import { deleteCharacter } from "@/features/characters/actions/characters";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/userError";
 

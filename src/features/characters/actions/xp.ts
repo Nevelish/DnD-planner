@@ -8,7 +8,7 @@ import { requireDM } from "@/lib/permissions";
 import { campaignTerms } from "@/lib/campaignTerms";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { UserError } from "@/lib/userError";
-import { XP_PER_LEVEL, readyToLevel } from "@/lib/xp";
+import { XP_PER_LEVEL, readyToLevel } from "@/features/characters/xp";
 
 async function requirePathfinderGM(campaignId: string) {
   await requireDM(campaignId);

@@ -1,8 +1,8 @@
 import "server-only";
 import type { CharacterSheetSource } from "@prisma/client";
 
-import { fetchDndBeyondCharacter, parseCharacterId } from "@/lib/dndbeyond";
-import { fetchPathbuilderBuild, parseBuildId, readPathbuilderReply } from "@/lib/pathbuilder";
+import { fetchDndBeyondCharacter, parseCharacterId } from "@/features/characters/dndbeyond";
+import { fetchPathbuilderBuild, parseBuildId, readPathbuilderReply } from "@/features/characters/pathbuilder";
 
 /** What a sheet fills in on the roster. Missing fields keep what's there. */
 export type SheetFields = {

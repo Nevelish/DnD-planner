@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { PUBLIC_USER_SELECT } from "@/lib/publicUser";
 import { requireMembershipForPage } from "@/lib/permissions";
-import { CharacterCard } from "@/components/roster/character-card";
-import { CharacterForm } from "@/components/roster/character-form";
-import { PartyOverview } from "@/components/roster/party-overview";
+import { CharacterCard } from "@/features/characters/components/character-card";
+import { CharacterForm } from "@/features/characters/components/character-form";
+import { PartyOverview } from "@/features/characters/components/party-overview";
 import { campaignTerms } from "@/lib/campaignTerms";
-import { PATHBUILDER_BUILD_URL } from "@/lib/pathbuilder";
+import { PATHBUILDER_BUILD_URL } from "@/features/characters/pathbuilder";
 import { cameTo } from "@/features/sessions/attendance";
 import { formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 

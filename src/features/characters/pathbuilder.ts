@@ -20,7 +20,7 @@ const USER_AGENT = "Mozilla/5.0 (compatible; DnD-planner; +https://github.com/Ne
 const isObject = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 
-export { parseBuildId } from "@/lib/pathbuilderId";
+export { parseBuildId } from "@/features/characters/pathbuilderId";
 
 type PathbuilderBuild = {
   name?: unknown;

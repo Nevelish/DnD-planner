@@ -5,13 +5,13 @@ import { toast } from "sonner";
 import { Link2Icon, RefreshCwIcon, Link2OffIcon } from "lucide-react";
 import type { SheetSyncStatus } from "@prisma/client";
 
-import { linkCharacterSheet, unlinkCharacterSheet } from "@/lib/actions/character";
+import { linkCharacterSheet, unlinkCharacterSheet } from "@/features/characters/actions/characters";
 import type { SheetSite } from "@/lib/gameSystem";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { errorMessage } from "@/lib/userError";
-import { parseBuildId } from "@/lib/pathbuilderId";
+import { parseBuildId } from "@/features/characters/pathbuilderId";
 
 /**
  * Fetches a Pathbuilder build from the player's browser: Pathbuilder's

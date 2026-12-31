@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { awardXp, undoXpAward } from "@/lib/actions/xp";
+import { awardXp, undoXpAward } from "@/features/characters/actions/xp";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +17,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { errorMessage } from "@/lib/userError";
-import { XP_PRESETS } from "@/lib/xp";
+import { XP_PRESETS } from "@/features/characters/xp";
 
 export type XpSessionOption = {
   id: string;

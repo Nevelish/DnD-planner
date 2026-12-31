@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ImageUpIcon, Trash2Icon } from "lucide-react";
 
-import { removeCharacterPortrait, uploadCharacterPortrait } from "@/lib/actions/characterPortrait";
+import { removeCharacterPortrait, uploadCharacterPortrait } from "@/features/characters/actions/portrait";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/userError";
 import { PictureCropDialog } from "@/components/ui/picture-crop-dialog";

@@ -5,11 +5,11 @@ import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { requireMember } from "@/lib/permissions";
-import { characterSchema } from "@/lib/validations/character";
-import { SHEET_SITES } from "@/lib/characterSheets";
+import { characterSchema } from "@/features/characters/validations/character";
+import { SHEET_SITES } from "@/features/characters/sheets";
 import { UserError } from "@/lib/userError";
 import { campaignTerms } from "@/lib/campaignTerms";
-import { xpAfterLevelChange } from "@/lib/xp";
+import { xpAfterLevelChange } from "@/features/characters/xp";
 import { ownsCharacter } from "@/lib/access";
 
 function parseCharacterForm(formData: FormData) {

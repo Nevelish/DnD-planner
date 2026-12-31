@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { XP_PER_LEVEL, readyToLevel } from "@/lib/xp";
+import { XP_PER_LEVEL, readyToLevel } from "@/features/characters/xp";
 
 /** A character's XP towards the next level, on their roster card (Pathfinder). */
 export function XpProgress({ xp, isOwn, linked }: { xp: number; isOwn: boolean; linked: boolean }) {
