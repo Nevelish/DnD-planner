@@ -1,6 +1,6 @@
-import { discordBotConfig } from "@/lib/discord/api";
-import { verifyDiscordSignature } from "@/lib/discord/verify";
-import { handleInteraction, type Interaction } from "@/lib/discord/interactions";
+import { discordBotConfig } from "@/features/discord/api";
+import { verifyDiscordSignature } from "@/features/discord/verify";
+import { handleInteraction, type Interaction } from "@/features/discord/interactions";
 
 /**
  * Discord's "Interactions Endpoint URL": slash commands and button clicks

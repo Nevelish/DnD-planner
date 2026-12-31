@@ -5,10 +5,10 @@ import { prisma } from "@/lib/prisma";
 import { requireMembershipForPage } from "@/lib/permissions";
 import { Badge } from "@/components/ui/badge";
 import { TabNav } from "@/components/layout/tab-nav";
-import { CampaignSearchBox } from "@/components/campaigns/campaign-search-box";
-import { openRequestCount } from "@/lib/dmRequests";
-import { termsFor } from "@/lib/gameSystem";
-import { GameTermsProvider } from "@/components/campaigns/game-terms";
+import { CampaignSearchBox } from "@/features/campaigns/components/campaign-search-box";
+import { openRequestCount } from "@/features/requests/requests";
+import { termsFor } from "@/features/campaigns/gameSystem";
+import { GameTermsProvider } from "@/features/campaigns/components/game-terms";
 
 export default async function CampaignLayout({
   children,

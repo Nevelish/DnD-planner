@@ -1,10 +1,10 @@
 import { CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, DownloadIcon } from "lucide-react";
 
 import { requireAdminForPage } from "@/lib/permissions";
-import { STALE_AFTER_HOURS, ago, backupStatus, formatBytes } from "@/lib/backups";
+import { STALE_AFTER_HOURS, ago, backupStatus, formatBytes } from "@/features/admin/backups";
 import { formatSessionDateTimeForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BackupNowButton, BackupSettingsForm } from "@/components/admin/backup-controls";
+import { BackupNowButton, BackupSettingsForm } from "@/features/admin/components/backup-controls";
 
 /** The nightly backups the app makes: how they're doing, when they run,
  * and every one kept, to download. */

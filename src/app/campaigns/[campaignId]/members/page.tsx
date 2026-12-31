@@ -3,13 +3,13 @@ import { PUBLIC_USER_SELECT } from "@/lib/publicUser";
 import { requireMembershipForPage } from "@/lib/permissions";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { InviteCodeBox } from "@/components/campaigns/invite-code-box";
-import { MemberList } from "@/components/campaigns/member-list";
-import { RemovedPlayers } from "@/components/campaigns/removed-players";
+import { InviteCodeBox } from "@/features/campaigns/components/invite-code-box";
+import { MemberList } from "@/features/campaigns/components/member-list";
+import { RemovedPlayers } from "@/features/campaigns/components/removed-players";
 import { formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 import { formatInTimeZone } from "date-fns-tz";
-import { attendanceOverview } from "@/lib/attendance";
-import { AttendanceCard } from "@/components/campaigns/attendance-card";
+import { attendanceOverview } from "@/features/sessions/attendance";
+import { AttendanceCard } from "@/features/campaigns/components/attendance-card";
 
 export default async function MembersPage({
   params,

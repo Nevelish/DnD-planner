@@ -7,9 +7,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { SignInForm } from "@/components/auth/signin-form";
-import { DiscordButton } from "@/components/auth/discord-button";
-import { PasskeySignIn } from "@/components/auth/passkey-sign-in";
+import { SignInForm } from "@/features/account/components/signin-form";
+import { DiscordButton } from "@/features/account/components/discord-button";
+import { PasskeySignIn } from "@/features/account/components/passkey-sign-in";
 
 export default async function SignInPage({
   searchParams,

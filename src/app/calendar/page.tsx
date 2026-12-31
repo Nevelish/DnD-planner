@@ -1,17 +1,17 @@
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
-import { ensureUpcomingProposals } from "@/lib/recurring";
-import { ensureCalendarToken } from "@/lib/calendarToken";
+import { ensureUpcomingProposals } from "@/features/sessions/recurring";
+import { ensureCalendarToken } from "@/features/calendar/calendarToken";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import { formatSessionDateTimeForUser, getDateTimePrefs, weekStartsOnForUser } from "@/lib/sessionDateFormat";
-import { CampaignCalendar, type CalendarSession } from "@/components/calendar/campaign-calendar";
-import { AwayDatesCard } from "@/components/calendar/away-dates-card";
-import { AvailabilityCard } from "@/components/calendar/availability-card";
+import { CampaignCalendar, type CalendarSession } from "@/features/calendar/components/campaign-calendar";
+import { AwayDatesCard } from "@/features/calendar/components/away-dates-card";
+import { AvailabilityCard } from "@/features/calendar/components/availability-card";
 import { getServerTimeZone } from "@/lib/timezone";
-import { dayOf, groupToday } from "@/lib/away";
-import { formatDayRange } from "@/lib/awayDays";
-import { completePastSessions } from "@/lib/completeSessions";
-import { SubscribeCalendarBox } from "@/components/calendar/subscribe-calendar-box";
+import { dayOf, groupToday } from "@/features/calendar/away";
+import { formatDayRange } from "@/features/calendar/awayDays";
+import { completePastSessions } from "@/features/sessions/completeSessions";
+import { SubscribeCalendarBox } from "@/features/calendar/components/subscribe-calendar-box";
 import {
   Card,
   CardContent,

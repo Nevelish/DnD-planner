@@ -1,16 +1,16 @@
 import { prisma } from "@/lib/prisma";
 import { requireDMForPage } from "@/lib/permissions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { EditCampaignForm } from "@/components/campaigns/edit-campaign-form";
-import { DeleteCampaignButton } from "@/components/campaigns/delete-campaign-button";
-import { DiscordWebhookForm } from "@/components/campaigns/discord-webhook-form";
-import { RecurringRuleForm } from "@/components/sessions/recurring-rule-form";
-import { DiscordBotCard } from "@/components/campaigns/discord-bot-card";
-import { DiscordRoleForm } from "@/components/campaigns/discord-role-form";
-import { FoundryForm } from "@/components/campaigns/foundry-form";
-import { discordApi, discordBotConfig } from "@/lib/discord/api";
-import { linkedDiscordId } from "@/lib/discord/accounts";
-import { OneShotSettingsForm } from "@/components/one-shots/one-shot-settings-form";
+import { EditCampaignForm } from "@/features/campaigns/components/edit-campaign-form";
+import { DeleteCampaignButton } from "@/features/campaigns/components/delete-campaign-button";
+import { DiscordWebhookForm } from "@/features/campaigns/components/discord-webhook-form";
+import { RecurringRuleForm } from "@/features/sessions/components/recurring-rule-form";
+import { DiscordBotCard } from "@/features/campaigns/components/discord-bot-card";
+import { DiscordRoleForm } from "@/features/campaigns/components/discord-role-form";
+import { FoundryForm } from "@/features/campaigns/components/foundry-form";
+import { discordApi, discordBotConfig } from "@/features/discord/api";
+import { linkedDiscordId } from "@/features/discord/accounts";
+import { OneShotSettingsForm } from "@/features/one-shots/components/one-shot-settings-form";
 
 // Read Messages, Send Messages, Embed Links, Read Message History, and
 // Manage Roles (to give players the campaign's role, if the DM wants that).

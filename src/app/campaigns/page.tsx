@@ -2,12 +2,12 @@ import Link from "next/link";
 
 import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
-import { purgeDate } from "@/lib/notebookTrash";
+import { purgeDate } from "@/features/notebooks/trash";
 import { formatCompactDateTimeForUser, formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
-import { CampaignTrash } from "@/components/campaigns/campaign-trash";
+import { CampaignTrash } from "@/features/campaigns/components/campaign-trash";
 import { Button } from "@/components/ui/button";
-import { CampaignCard } from "@/components/campaigns/campaign-card";
-import { JoinByCodeDialog } from "@/components/campaigns/join-by-code-dialog";
+import { CampaignCard } from "@/features/campaigns/components/campaign-card";
+import { JoinByCodeDialog } from "@/features/campaigns/components/join-by-code-dialog";
 
 export default async function CampaignsPage() {
   const userId = await requireUserId();

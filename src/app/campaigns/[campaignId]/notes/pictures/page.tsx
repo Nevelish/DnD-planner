@@ -1,7 +1,7 @@
 import { requireDMForPage } from "@/lib/permissions";
-import { loadPictureInventory } from "@/lib/notebookImages";
+import { loadPictureInventory } from "@/features/notebooks/pictures";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PictureInventory } from "@/components/notes/picture-inventory";
+import { PictureInventory } from "@/features/notebooks/components/picture-inventory";
 
 /** The DM's overview of the campaign's notebook pictures, for tidying up. */
 export default async function PicturesPage({ params }: { params: Promise<{ campaignId: string }> }) {

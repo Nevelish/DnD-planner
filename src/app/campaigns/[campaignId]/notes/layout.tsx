@@ -1,5 +1,5 @@
 import { requireMembershipForPage } from "@/lib/permissions";
-import { NotebookTabs } from "@/components/notes/notebook-tabs";
+import { NotebookTabs } from "@/features/notebooks/components/notebook-tabs";
 
 export default async function NotesLayout({
   params,

@@ -4,8 +4,8 @@ import { formatDistanceToNow } from "date-fns";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
 import { Card, CardContent } from "@/components/ui/card";
-import { MarkAllReadButton } from "@/components/notifications/mark-all-read-button";
-import { ClearAllNotificationsButton } from "@/components/notifications/clear-all-notifications-button";
+import { MarkAllReadButton } from "@/features/notifications/components/mark-all-read-button";
+import { ClearAllNotificationsButton } from "@/features/notifications/components/clear-all-notifications-button";
 
 export default async function NotificationsPage() {
   const userId = await requireUserId();

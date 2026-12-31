@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { UsersTable } from "@/components/admin/users-table";
-import { CreateUserDialog } from "@/components/admin/create-user-dialog";
+import { UsersTable } from "@/features/admin/components/users-table";
+import { CreateUserDialog } from "@/features/admin/components/create-user-dialog";
 
 export default async function AdminUsersPage() {
   const session = await auth();

@@ -12,8 +12,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { JoinCampaignButton } from "@/components/campaigns/join-campaign-button";
-import { termsFor } from "@/lib/gameSystem";
+import { JoinCampaignButton } from "@/features/campaigns/components/join-campaign-button";
+import { termsFor } from "@/features/campaigns/gameSystem";
 
 export default async function InvitePage({
   params,

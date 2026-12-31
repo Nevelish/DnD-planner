@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
-import { buildICSFeed, type ICSEvent } from "@/lib/ics";
-import { describePlace } from "@/lib/sessionPlace";
+import { buildICSFeed, type ICSEvent } from "@/features/calendar/ics";
+import { describePlace } from "@/features/sessions/place";
 
 export async function GET(
   request: NextRequest,

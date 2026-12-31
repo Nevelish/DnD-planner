@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, getMembership } from "@/lib/permissions";
-import { notebookScope } from "@/lib/notebookData";
+import { notebookScope } from "@/features/notebooks/data";
 import {
   MAX_UPLOAD_BYTES,
   checkCampaignImageSpace,
   notebookImageUrl,
   processNotebookImage,
-} from "@/lib/notebookImages";
+} from "@/features/notebooks/pictures";
 import { UserError } from "@/lib/userError";
 
 /**

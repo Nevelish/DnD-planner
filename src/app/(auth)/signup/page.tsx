@@ -7,8 +7,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { SignUpForm } from "@/components/auth/signup-form";
-import { DiscordButton } from "@/components/auth/discord-button";
+import { SignUpForm } from "@/features/account/components/signup-form";
+import { DiscordButton } from "@/features/account/components/discord-button";
 
 export default async function SignUpPage({
   searchParams,

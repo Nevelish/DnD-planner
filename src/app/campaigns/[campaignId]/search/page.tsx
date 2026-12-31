@@ -2,9 +2,9 @@ import Link from "next/link";
 
 import { requireMembershipForPage } from "@/lib/permissions";
 import { getDateTimePrefs } from "@/lib/sessionDateFormat";
-import { searchCampaign, type SearchHit } from "@/lib/campaignSearch";
+import { searchCampaign, type SearchHit } from "@/features/campaigns/search";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 function Results({ heading, hits }: { heading: string; hits: SearchHit[] }) {
   if (hits.length === 0) return null;

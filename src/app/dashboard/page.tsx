@@ -2,9 +2,9 @@ import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
-import { ensureUpcomingProposals } from "@/lib/recurring";
-import { completePastSessions } from "@/lib/completeSessions";
-import { loadOneShots } from "@/lib/oneShotBoard";
+import { ensureUpcomingProposals } from "@/features/sessions/recurring";
+import { completePastSessions } from "@/features/sessions/completeSessions";
+import { loadOneShots } from "@/features/one-shots/board";
 import {
   formatCompactDateTimeForUser,
   getDateTimePrefs,
@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { termsFor } from "@/lib/gameSystem";
+import { termsFor } from "@/features/campaigns/gameSystem";
 import type { GameSystem } from "@prisma/client";
 
 export default async function DashboardPage() {

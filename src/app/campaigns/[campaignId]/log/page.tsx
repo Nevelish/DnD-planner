@@ -2,10 +2,10 @@ import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
 import { requireMembershipForPage } from "@/lib/permissions";
-import { completePastSessions } from "@/lib/completeSessions";
+import { completePastSessions } from "@/features/sessions/completeSessions";
 import { formatSessionDateTimeForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { MarkdownRenderer } from "@/components/notes/markdown-renderer";
+import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
 
 /** Every played session's recap, oldest first, so it reads as the story
  * of the campaign so far. */

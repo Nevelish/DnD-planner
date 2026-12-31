@@ -3,7 +3,7 @@ import { ScrollTextIcon } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
 import { requireMembershipForPage } from "@/lib/permissions";
-import { completePastSessions } from "@/lib/completeSessions";
+import { completePastSessions } from "@/features/sessions/completeSessions";
 import {
   formatDateOnlyForUser,
   formatSessionDateTimeForUser,
@@ -12,15 +12,15 @@ import {
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ProposeSessionDialog } from "@/components/sessions/propose-session-dialog";
-import { CreatePollDialog } from "@/components/polls/create-poll-dialog";
-import { OpenPollCard } from "@/components/polls/open-poll-card";
-import { getOpenPolls } from "@/lib/openPolls";
-import { getLastSessionPlace } from "@/lib/lastSessionPlace";
-import { SESSION_FORMAT_LABELS } from "@/lib/sessionPlace";
-import { loadCampaignAway, toAwayRanges } from "@/lib/away";
-import { bookedSessionsOf } from "@/lib/doubleBooking";
-import { usualStartTime } from "@/lib/dateSuggestions";
+import { ProposeSessionDialog } from "@/features/sessions/components/propose-session-dialog";
+import { CreatePollDialog } from "@/features/polls/components/create-poll-dialog";
+import { OpenPollCard } from "@/features/polls/components/open-poll-card";
+import { getOpenPolls } from "@/features/polls/openPolls";
+import { getLastSessionPlace } from "@/features/sessions/lastPlace";
+import { SESSION_FORMAT_LABELS } from "@/features/sessions/place";
+import { loadCampaignAway, toAwayRanges } from "@/features/calendar/away";
+import { bookedSessionsOf } from "@/features/sessions/doubleBooking";
+import { usualStartTime } from "@/features/polls/dateSuggestions";
 import { sessionsWhere } from "@/lib/access";
 
 const statusVariant = {

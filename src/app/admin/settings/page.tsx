@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PublicUrlForm } from "@/components/admin/public-url-form";
+import { PublicUrlForm } from "@/features/admin/components/public-url-form";
 
 export default async function AdminSettingsPage() {
   const settings = await prisma.appSettings.findUnique({ where: { id: "default" } });

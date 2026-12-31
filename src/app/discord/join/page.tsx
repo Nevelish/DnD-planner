@@ -2,8 +2,8 @@ import Link from "next/link";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/permissions";
-import { readJoinToken } from "@/lib/discord/joinLink";
-import { linkedDiscordId } from "@/lib/discord/accounts";
+import { readJoinToken } from "@/features/discord/joinLink";
+import { linkedDiscordId } from "@/features/discord/accounts";
 import { formatSessionDateTimeForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 import {
   Card,
@@ -12,8 +12,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { DiscordButton } from "@/components/auth/discord-button";
-import { JoinFromDiscordButton } from "@/components/discord/join-from-discord-button";
+import { DiscordButton } from "@/features/account/components/discord-button";
+import { JoinFromDiscordButton } from "@/features/discord/components/join-from-discord-button";
 
 const ANSWER = { YES: "I'm in", MAYBE: "Maybe", NO: "Can't make it" } as const;
 

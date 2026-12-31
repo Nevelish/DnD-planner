@@ -1,4 +1,4 @@
-import { createCampaign } from "@/lib/actions/campaign";
+import { createCampaign } from "@/features/campaigns/actions/campaigns";
 import {
   Card,
   CardContent,
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { GameSystemSelect } from "@/components/campaigns/game-system-select";
+import { GameSystemSelect } from "@/features/campaigns/components/game-system-select";
 
 export default function NewCampaignPage() {
   return (
