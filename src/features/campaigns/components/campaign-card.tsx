@@ -3,7 +3,7 @@ import type { Campaign, CampaignRole } from "@prisma/client";
 
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { termsFor } from "@/lib/gameSystem";
+import { termsFor } from "@/features/campaigns/gameSystem";
 
 export function CampaignCard({
   campaign,

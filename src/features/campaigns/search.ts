@@ -4,7 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDateOnlyForUser, type DateTimePrefs } from "@/lib/sessionDateFormat";
 import { openingOf, rankMatches, searchTerms, snippetOf, type SearchSnippet } from "@/lib/fuzzySearch";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 import { readableNotebooksWhere, sessionsWhere, type Viewer } from "@/lib/access";
 
 const MAX_PER_GROUP = 20;

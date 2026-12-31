@@ -8,7 +8,7 @@ import { requireMember } from "@/lib/permissions";
 import { canDeleteTrashItemForever, canEmptyTrashSection, canSeeTrashItem, trashWhere } from "@/lib/access";
 import { restoreFromTrash } from "@/features/notebooks/trash";
 import { UserError } from "@/lib/userError";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 /**
  * Finds a Trash item only if this person may see it (lib/access.ts).

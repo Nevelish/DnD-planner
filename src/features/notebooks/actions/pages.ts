@@ -20,7 +20,7 @@ import { sharePicturesWithParty } from "@/features/notebooks/pictures";
 import { movePageToTrash } from "@/features/notebooks/trash";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { recapExcerpt } from "@/features/sessions/recap";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 const MAX_CONTENT_LENGTH = 100_000;
 const MAX_PAGES_PER_NOTEBOOK = 500;

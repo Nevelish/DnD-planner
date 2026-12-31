@@ -3,7 +3,7 @@
 import useSWR from "swr";
 import { ExternalLinkIcon } from "lucide-react";
 
-import type { FoundryStatus } from "@/lib/foundry";
+import type { FoundryStatus } from "@/features/campaigns/foundry";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

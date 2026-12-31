@@ -8,11 +8,11 @@ import { DownloadIcon, SendIcon } from "lucide-react";
 import {
   updateCampaignDiscordWebhook,
   testCampaignDiscordWebhook,
-} from "@/lib/actions/campaign";
+} from "@/features/campaigns/actions/campaigns";
 import {
   DISCORD_WEBHOOK_EVENT_TYPES,
   DISCORD_WEBHOOK_EVENT_LABELS,
-} from "@/lib/validations/campaign";
+} from "@/features/campaigns/validations/campaign";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

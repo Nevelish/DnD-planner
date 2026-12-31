@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RotateCcwIcon, Trash2Icon } from "lucide-react";
 
-import { deleteCampaignForever, restoreCampaign } from "@/lib/actions/campaign";
+import { deleteCampaignForever, restoreCampaign } from "@/features/campaigns/actions/campaigns";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 

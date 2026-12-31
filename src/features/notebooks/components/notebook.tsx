@@ -43,7 +43,7 @@ import { NotesEditor } from "@/components/markdown/notes-editor";
 import { NotebookMarkdown, type LinkablePage } from "@/features/notebooks/components/notebook-markdown";
 import { RevealDialog } from "@/features/notebooks/components/reveal-dialog";
 import { errorMessage } from "@/lib/userError";
-import { useGameTerms } from "@/components/campaigns/game-terms";
+import { useGameTerms } from "@/features/campaigns/components/game-terms";
 
 export type NotebookPage = {
   id: string;

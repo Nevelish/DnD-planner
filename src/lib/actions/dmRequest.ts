@@ -8,7 +8,7 @@ import { requireDM, requireMember } from "@/lib/permissions";
 import { createNotification } from "@/lib/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { UserError } from "@/lib/userError";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 /**
  * Downtime and questions: a player sends the DM something private between

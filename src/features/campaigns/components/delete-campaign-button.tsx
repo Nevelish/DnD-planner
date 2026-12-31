@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { deleteCampaign } from "@/lib/actions/campaign";
+import { deleteCampaign } from "@/features/campaigns/actions/campaigns";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

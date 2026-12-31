@@ -3,7 +3,7 @@ import { getDateTimePrefs } from "@/lib/sessionDateFormat";
 import { loadNotebook, notebookScope } from "@/features/notebooks/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Notebook } from "@/features/notebooks/components/notebook";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 /** The party notebook: shared by everyone in the campaign, DM included. */
 export default async function PartyNotebookPage({

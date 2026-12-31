@@ -3,13 +3,13 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireMembershipForPage } from "@/lib/permissions";
 import { completePastSessions } from "@/features/sessions/completeSessions";
-import { campaignStats, formatHours, yearInReview } from "@/lib/campaignStats";
+import { campaignStats, formatHours, yearInReview } from "@/features/campaigns/stats";
 import { formatDateOnlyForUser, getDateTimePrefs, type DateTimePrefs } from "@/lib/sessionDateFormat";
 import { discordBotConfig } from "@/lib/discord/api";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PostYearButton } from "@/components/stats/post-year-button";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { PostYearButton } from "@/features/campaigns/components/post-year-button";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 const list = (names: string[]) =>
   names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;

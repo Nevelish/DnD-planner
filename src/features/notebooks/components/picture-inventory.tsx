@@ -12,7 +12,7 @@ import type { InventoryPicture } from "@/features/notebooks/pictures";
 import { errorMessage } from "@/lib/userError";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useGameTerms } from "@/components/campaigns/game-terms";
+import { useGameTerms } from "@/features/campaigns/components/game-terms";
 
 function formatBytes(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;

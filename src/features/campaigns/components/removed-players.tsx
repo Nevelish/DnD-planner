@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { toast } from "sonner";
 
-import { allowBackIntoCampaign } from "@/lib/actions/campaign";
+import { allowBackIntoCampaign } from "@/features/campaigns/actions/campaigns";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 

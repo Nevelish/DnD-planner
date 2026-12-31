@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useGameTerms } from "@/components/campaigns/game-terms";
+import { useGameTerms } from "@/features/campaigns/components/game-terms";
 
 export function CancelReasonDialog({
   open,

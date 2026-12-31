@@ -3,7 +3,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { createNotification } from "@/lib/notifications";
 import { UserError } from "@/lib/userError";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 const removedMessage = async (campaignId: string) =>
   `The ${(await campaignTerms(campaignId)).gm} removed you from this campaign. Ask them if you'd like to rejoin.`;

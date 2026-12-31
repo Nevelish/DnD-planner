@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { KeyRoundIcon } from "lucide-react";
 
-import { joinCampaignByCode } from "@/lib/actions/campaign";
+import { joinCampaignByCode } from "@/features/campaigns/actions/campaigns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

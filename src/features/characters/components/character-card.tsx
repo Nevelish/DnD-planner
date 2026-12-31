@@ -15,7 +15,7 @@ import { SheetLinkField } from "@/features/characters/components/sheet-link-fiel
 import { HeroPoints } from "@/features/characters/components/hero-points";
 import { XpProgress } from "@/features/characters/components/xp-progress";
 import { PortraitUploader } from "@/features/characters/components/portrait-uploader";
-import type { GameTerms } from "@/lib/gameSystem";
+import type { GameTerms } from "@/features/campaigns/gameSystem";
 import type { Character } from "@prisma/client";
 
 /** "Elf", "Woodland Elf", or "Elf (Cavern)": the heritage when it names the ancestry. */

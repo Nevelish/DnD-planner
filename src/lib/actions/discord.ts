@@ -4,13 +4,13 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, requireDM } from "@/lib/permissions";
-import { addPlayerToCampaign } from "@/lib/membership";
+import { addPlayerToCampaign } from "@/features/campaigns/membership";
 import { recordRsvp, rsvpNeedsReason } from "@/features/sessions/rsvp";
 import { readJoinToken } from "@/lib/discord/joinLink";
 import { linkedDiscordId } from "@/lib/discord/accounts";
 import { giveCampaignRole } from "@/lib/discord/roles";
 import { refreshSessionMessages } from "@/lib/discord/sessionPosts";
-import { normalizeFoundryUrl } from "@/lib/foundry";
+import { normalizeFoundryUrl } from "@/features/campaigns/foundry";
 import { UserError } from "@/lib/userError";
 
 /**

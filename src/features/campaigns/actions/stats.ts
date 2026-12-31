@@ -6,7 +6,7 @@ import { discordBotConfig } from "@/lib/discord/api";
 import { postChannelMessage } from "@/lib/discord/sessionPosts";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import { getServerTimeZone } from "@/lib/timezone";
-import { formatHours, yearInReview } from "@/lib/campaignStats";
+import { formatHours, yearInReview } from "@/features/campaigns/stats";
 import { UserError } from "@/lib/userError";
 
 const list = (names: string[]) =>

@@ -4,7 +4,7 @@ import { loadRequests } from "@/lib/dmRequests";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RequestForm } from "@/components/requests/request-form";
 import { RequestItem, type RequestView } from "@/components/requests/request-item";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 const DONE_SHOWN = 30;
 

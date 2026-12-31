@@ -6,14 +6,14 @@ import { nanoid } from "nanoid";
 
 import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { requireUserId, requireDM, requireMember } from "@/lib/permissions";
-import { campaignSchema, discordWebhookSettingsSchema } from "@/lib/validations/campaign";
+import { campaignSchema, discordWebhookSettingsSchema } from "@/features/campaigns/validations/campaign";
 import { createNotification } from "@/lib/notifications";
 import { postToDiscordWebhook } from "@/lib/discordWebhook";
 import { UserError } from "@/lib/userError";
-import { addPlayerToCampaign, recordRemoval } from "@/lib/membership";
+import { addPlayerToCampaign, recordRemoval } from "@/features/campaigns/membership";
 import { afterSeatFreed, giveUpSeat, signUp } from "@/lib/oneShots";
 import { takeCampaignRoles } from "@/lib/discord/roles";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 import { ownsCampaign } from "@/lib/access";
 
 export async function createCampaign(formData: FormData) {

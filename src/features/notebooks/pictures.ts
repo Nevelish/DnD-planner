@@ -4,7 +4,7 @@ import sharp from "sharp";
 
 import { prisma } from "@/lib/prisma";
 import { UserError } from "@/lib/userError";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 const MAX_SIDE = 2400; // plenty for a battle map on a big screen

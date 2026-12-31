@@ -3,7 +3,7 @@ import { Prisma, type NotificationType } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { getRequestOrigin } from "@/lib/requestOrigin";
-import { addPlayerToCampaign, isRemovedFromCampaign } from "@/lib/membership";
+import { addPlayerToCampaign, isRemovedFromCampaign } from "@/features/campaigns/membership";
 import { recordRsvp, rsvpNeedsReason, type RsvpAnswer } from "@/features/sessions/rsvp";
 import { UserError } from "@/lib/userError";
 import { createJoinToken, type JoinTarget } from "@/lib/discord/joinLink";
@@ -27,7 +27,7 @@ import { clashReason, sessionClashes } from "@/features/sessions/doubleBooking";
 import { getServerTimeZone } from "@/lib/timezone";
 import { saveVotesFromList } from "@/features/polls/votes";
 import { giveUpSeat, leaveWaitlist, oneShotSession, signUp } from "@/lib/oneShots";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 import { canVoteInPolls } from "@/lib/access";
 
 // What Discord sends: https://discord.com/developers/docs/interactions/receiving-and-responding

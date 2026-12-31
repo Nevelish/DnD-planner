@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { ImagesIcon, NotebookPenIcon, Trash2Icon, UsersIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useGameTerms } from "@/components/campaigns/game-terms";
+import { useGameTerms } from "@/features/campaigns/components/game-terms";
 
 /** Switches between your own notebook and the party's (and, for the DM,
  * the campaign's pictures), and the Trash. */

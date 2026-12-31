@@ -2,12 +2,12 @@ import "server-only";
 
 import { prisma, type PrismaTx } from "@/lib/prisma";
 import { createNotification } from "@/lib/notifications";
-import { isRemovedFromCampaign } from "@/lib/membership";
+import { isRemovedFromCampaign } from "@/features/campaigns/membership";
 import { refreshSessionMessages, replyToSessionMessage } from "@/lib/discord/sessionPosts";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import { UserError } from "@/lib/userError";
 import { isUpcoming, signupsClosedReason } from "@/lib/oneShotRules";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 export { isUpcoming, signupsClosedReason };
 

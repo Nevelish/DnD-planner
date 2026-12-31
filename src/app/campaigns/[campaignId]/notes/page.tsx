@@ -4,7 +4,7 @@ import { getDateTimePrefs } from "@/lib/sessionDateFormat";
 import { loadNotebook, notebookScope } from "@/features/notebooks/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Notebook } from "@/features/notebooks/components/notebook";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 /** Your own notebook: the DM notebook for the DM, a private one for a player. */
 export default async function MyNotebookPage({

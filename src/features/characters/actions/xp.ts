@@ -5,7 +5,7 @@ import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { requireDM } from "@/lib/permissions";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { UserError } from "@/lib/userError";
 import { XP_PER_LEVEL, readyToLevel } from "@/features/characters/xp";

@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { joinCampaignByCode } from "@/lib/actions/campaign";
+import { joinCampaignByCode } from "@/features/campaigns/actions/campaigns";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/userError";
 

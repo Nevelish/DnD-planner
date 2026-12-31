@@ -20,7 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useGameTerms } from "@/components/campaigns/game-terms";
+import { useGameTerms } from "@/features/campaigns/components/game-terms";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

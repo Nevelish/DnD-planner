@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { termsFor } from "@/lib/gameSystem";
+import { termsFor } from "@/features/campaigns/gameSystem";
 import type { GameSystem } from "@prisma/client";
 
 export default async function DashboardPage() {

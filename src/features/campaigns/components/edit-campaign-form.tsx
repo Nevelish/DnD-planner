@@ -3,13 +3,13 @@
 import { useTransition } from "react";
 import { toast } from "sonner";
 
-import { updateCampaign } from "@/lib/actions/campaign";
+import { updateCampaign } from "@/features/campaigns/actions/campaigns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/lib/userError";
-import { GameSystemSelect } from "@/components/campaigns/game-system-select";
+import { GameSystemSelect } from "@/features/campaigns/components/game-system-select";
 
 export function EditCampaignForm({
   campaignId,

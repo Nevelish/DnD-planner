@@ -8,7 +8,7 @@ import { notifyCampaignMembers } from "@/lib/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { recapExcerpt } from "@/features/sessions/recap";
 import { UserError } from "@/lib/userError";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 import { canSeeSession, canSetInWorldDate } from "@/lib/access";
 
 const MAX_RECAP_LENGTH = 50_000;

@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { SendIcon } from "lucide-react";
 
-import { postYearInReview } from "@/lib/actions/stats";
+import { postYearInReview } from "@/features/campaigns/actions/stats";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 

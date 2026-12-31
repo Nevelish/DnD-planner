@@ -8,7 +8,7 @@ import { requireMember } from "@/lib/permissions";
 import { characterSchema } from "@/features/characters/validations/character";
 import { SHEET_SITES } from "@/features/characters/sheets";
 import { UserError } from "@/lib/userError";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 import { xpAfterLevelChange } from "@/features/characters/xp";
 import { ownsCharacter } from "@/lib/access";
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { GAME_SYSTEM_IDS } from "@/lib/gameSystem";
+import { GAME_SYSTEM_IDS } from "@/features/campaigns/gameSystem";
 
 /** What a campaign plays. Optional, so a form without it leaves it as it is. */
 export const gameSystemField = z

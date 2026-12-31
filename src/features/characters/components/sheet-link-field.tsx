@@ -6,7 +6,7 @@ import { Link2Icon, RefreshCwIcon, Link2OffIcon } from "lucide-react";
 import type { SheetSyncStatus } from "@prisma/client";
 
 import { linkCharacterSheet, unlinkCharacterSheet } from "@/features/characters/actions/characters";
-import type { SheetSite } from "@/lib/gameSystem";
+import type { SheetSite } from "@/features/campaigns/gameSystem";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

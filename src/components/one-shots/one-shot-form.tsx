@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { GameSystemSelect } from "@/components/campaigns/game-system-select";
+import { GameSystemSelect } from "@/features/campaigns/components/game-system-select";
 
 const FORMAT_OPTIONS = [
   { value: "IN_PERSON", label: "In person", icon: MapPinIcon },

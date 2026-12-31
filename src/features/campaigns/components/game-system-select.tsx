@@ -1,4 +1,4 @@
-import { GAME_SYSTEM_IDS, GAME_SYSTEMS } from "@/lib/gameSystem";
+import { GAME_SYSTEM_IDS, GAME_SYSTEMS } from "@/features/campaigns/gameSystem";
 import { Label } from "@/components/ui/label";
 
 /** Picks what a campaign plays. Sets the wording and whether D&D Beyond is offered. */

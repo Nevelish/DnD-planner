@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { requireDM, requireMember } from "@/lib/permissions";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 import { UserError } from "@/lib/userError";
 import { canChangeHeroPoints } from "@/lib/access";
 

@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { UserMinusIcon } from "lucide-react";
 
-import { removeMember, leaveCampaign } from "@/lib/actions/campaign";
+import { removeMember, leaveCampaign } from "@/features/campaigns/actions/campaigns";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import type { AvatarUser } from "@/lib/avatar";
 import { errorMessage } from "@/lib/userError";
-import { useGameTerms } from "@/components/campaigns/game-terms";
+import { useGameTerms } from "@/features/campaigns/components/game-terms";
 
 type MemberRow = {
   id: string;

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, getMembership } from "@/lib/permissions";
-import { foundryStatus } from "@/lib/foundry";
+import { foundryStatus } from "@/features/campaigns/foundry";
 
 /** Whether the campaign's Foundry has a world running, for its members.
  * Asked by the page after it loads, so a slow Foundry never slows it down. */

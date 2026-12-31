@@ -25,7 +25,7 @@ import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayName, awayOn } from "@/lib/awayDays";
 import { bookedSessionsOf } from "@/features/sessions/doubleBooking";
 import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 const statusBadge = {
   OPEN: { label: "Voting open", variant: "secondary" },

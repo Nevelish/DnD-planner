@@ -7,7 +7,7 @@ import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
 import { describePlace } from "@/features/sessions/place";
 import { isUpcoming, signupsClosedReason } from "@/lib/oneShotRules";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 export type DiscordEmbed = {
   author?: { name: string };

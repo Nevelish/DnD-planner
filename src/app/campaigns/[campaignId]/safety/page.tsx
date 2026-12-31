@@ -4,7 +4,7 @@ import { SESSION_ZERO_QUESTIONS, parseSessionZero } from "@/lib/sessionZero";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LinesAndVeils } from "@/components/safety/lines-and-veils";
 import { SessionZeroForm } from "@/components/safety/session-zero-form";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 
 export default async function SafetyPage({
   params,

@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react";
 
-import { GAME_SYSTEMS, type GameTerms } from "@/lib/gameSystem";
+import { GAME_SYSTEMS, type GameTerms } from "@/features/campaigns/gameSystem";
 
 const Terms = createContext<GameTerms>(GAME_SYSTEMS.DND5E);
 

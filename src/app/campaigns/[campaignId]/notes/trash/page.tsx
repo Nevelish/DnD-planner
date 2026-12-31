@@ -1,7 +1,7 @@
 import { requireMembershipForPage } from "@/lib/permissions";
 import { getDateTimePrefs, formatCompactDateTimeForUser, formatDateOnlyForUser } from "@/lib/sessionDateFormat";
 import { loadTrash, TRASH_DAYS, type TrashEntry } from "@/features/notebooks/trash";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrashList, type TrashSection } from "@/features/notebooks/components/trash-list";
 import { canEmptyTrashSection } from "@/lib/access";

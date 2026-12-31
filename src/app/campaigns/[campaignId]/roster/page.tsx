@@ -4,7 +4,7 @@ import { requireMembershipForPage } from "@/lib/permissions";
 import { CharacterCard } from "@/features/characters/components/character-card";
 import { CharacterForm } from "@/features/characters/components/character-form";
 import { PartyOverview } from "@/features/characters/components/party-overview";
-import { campaignTerms } from "@/lib/campaignTerms";
+import { campaignTerms } from "@/features/campaigns/terms";
 import { PATHBUILDER_BUILD_URL } from "@/features/characters/pathbuilder";
 import { cameTo } from "@/features/sessions/attendance";
 import { formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";

@@ -21,7 +21,7 @@ import {
   signUp,
 } from "@/lib/oneShots";
 import { UserError } from "@/lib/userError";
-import { gameSystemField } from "@/lib/validations/campaign";
+import { gameSystemField } from "@/features/campaigns/validations/campaign";
 
 async function signedIn() {
   const userId = await getCurrentUserId();
