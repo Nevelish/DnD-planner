@@ -9,9 +9,9 @@ import {
   markAllRead,
   markRead,
   unreadNotificationCount,
-} from "@/lib/actions/notification";
+} from "@/features/notifications/actions/notifications";
 import { Button } from "@/components/ui/button";
-import { BELL_COUNT_KEY, BELL_LIST_KEY } from "@/components/notifications/use-refresh-bell";
+import { BELL_COUNT_KEY, BELL_LIST_KEY } from "@/features/notifications/components/use-refresh-bell";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,

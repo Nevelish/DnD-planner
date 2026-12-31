@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
 import { UserError } from "@/lib/userError";
-import { isAllowedEndpoint, sendPush } from "@/lib/push";
+import { isAllowedEndpoint, sendPush } from "@/features/notifications/push";
 
 const BASE64URL = /^[A-Za-z0-9_-]+=*$/;
 

@@ -3,8 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { postToDiscordWebhook } from "@/features/discord/webhook";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import type { NotificationType } from "@prisma/client";
-import { MENTION_EVENT_TYPES } from "@/lib/notificationPrefs";
-import { pushToRecipients } from "@/lib/push";
+import { MENTION_EVENT_TYPES } from "@/features/notifications/prefs";
+import { pushToRecipients } from "@/features/notifications/push";
 import { discordBotConfig } from "@/features/discord/api";
 import {
   postChannelMessage,

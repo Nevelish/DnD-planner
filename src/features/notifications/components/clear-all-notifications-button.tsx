@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { clearAllNotifications } from "@/lib/actions/notification";
+import { clearAllNotifications } from "@/features/notifications/actions/notifications";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,7 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { errorMessage } from "@/lib/userError";
-import { useRefreshBell } from "@/components/notifications/use-refresh-bell";
+import { useRefreshBell } from "@/features/notifications/components/use-refresh-bell";
 
 export function ClearAllNotificationsButton() {
   const router = useRouter();

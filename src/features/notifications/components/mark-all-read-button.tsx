@@ -3,9 +3,9 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-import { markAllRead } from "@/lib/actions/notification";
+import { markAllRead } from "@/features/notifications/actions/notifications";
 import { Button } from "@/components/ui/button";
-import { useRefreshBell } from "@/components/notifications/use-refresh-bell";
+import { useRefreshBell } from "@/features/notifications/components/use-refresh-bell";
 
 export function MarkAllReadButton() {
   const router = useRouter();

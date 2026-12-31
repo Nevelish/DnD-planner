@@ -5,7 +5,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 import { prisma } from "@/lib/prisma";
-import { pushToRecipients } from "@/lib/push";
+import { pushToRecipients } from "@/features/notifications/push";
 
 /**
  * Nightly backups of the whole database, made by the app itself with

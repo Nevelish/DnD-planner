@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import type { NotificationType } from "@prisma/client";
 
 import { updateNotificationPrefs } from "@/lib/actions/account";
-import { MENTION_EVENT_TYPES, NOTIFICATION_PREF_GROUPS } from "@/lib/notificationPrefs";
+import { MENTION_EVENT_TYPES, NOTIFICATION_PREF_GROUPS } from "@/features/notifications/prefs";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/userError";
 

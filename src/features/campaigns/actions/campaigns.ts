@@ -7,7 +7,7 @@ import { nanoid } from "nanoid";
 import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { requireUserId, requireDM, requireMember } from "@/lib/permissions";
 import { campaignSchema, discordWebhookSettingsSchema } from "@/features/campaigns/validations/campaign";
-import { createNotification } from "@/lib/notifications";
+import { createNotification } from "@/features/notifications/notifications";
 import { postToDiscordWebhook } from "@/features/discord/webhook";
 import { UserError } from "@/lib/userError";
 import { addPlayerToCampaign, recordRemoval } from "@/features/campaigns/membership";

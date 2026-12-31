@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma, type PrismaTx } from "@/lib/prisma";
-import { createNotification } from "@/lib/notifications";
+import { createNotification } from "@/features/notifications/notifications";
 import { isRemovedFromCampaign } from "@/features/campaigns/membership";
 import { refreshSessionMessages, replyToSessionMessage } from "@/features/discord/sessionPosts";
 import { getRequestOrigin } from "@/lib/requestOrigin";

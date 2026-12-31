@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { createNotification } from "@/lib/notifications";
+import { createNotification } from "@/features/notifications/notifications";
 import { UserError } from "@/lib/userError";
 import { campaignTerms } from "@/features/campaigns/terms";
 

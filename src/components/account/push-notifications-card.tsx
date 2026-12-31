@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { BellRingIcon, SmartphoneIcon, XIcon } from "lucide-react";
 
-import { removePushSubscription, savePushSubscription, sendTestPush } from "@/lib/actions/push";
+import { removePushSubscription, savePushSubscription, sendTestPush } from "@/features/notifications/actions/push";
 import { errorMessage } from "@/lib/userError";
 import { deviceLabel } from "@/lib/deviceLabel";
 import { Button } from "@/components/ui/button";

@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { requireDM, requireMember } from "@/lib/permissions";
-import { createNotification } from "@/lib/notifications";
+import { createNotification } from "@/features/notifications/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { UserError } from "@/lib/userError";
 import { campaignTerms } from "@/features/campaigns/terms";

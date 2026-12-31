@@ -2,7 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { MAX_POLL_OPTIONS } from "@/features/polls/validations/poll";
-import { notifyCampaignMembers } from "@/lib/notifications";
+import { notifyCampaignMembers } from "@/features/notifications/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { UserError } from "@/lib/userError";
 import { canVoteInPolls } from "@/lib/access";

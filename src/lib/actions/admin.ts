@@ -14,7 +14,7 @@ import {
 import { UserError } from "@/lib/userError";
 import { linkedDiscordIdOf, takeCampaignRoles } from "@/features/discord/roles";
 import { formatBytes, runBackup } from "@/lib/backups";
-import { createNotification } from "@/lib/notifications";
+import { createNotification } from "@/features/notifications/notifications";
 
 export type ActionResult = { error?: string; success?: boolean };
 

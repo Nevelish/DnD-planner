@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireDM } from "@/lib/permissions";
 import { proposalSchema } from "@/features/sessions/validations/session";
-import { notifyCampaignMembers } from "@/lib/notifications";
+import { notifyCampaignMembers } from "@/features/notifications/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { reminderSentAtFor } from "@/features/sessions/reminders";
 import { describePlace, placeSuffix } from "@/features/sessions/place";

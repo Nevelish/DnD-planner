@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
 import { dateTimeFormatSchema, discordUserIdSchema } from "@/lib/validations/account";
-import { MENTION_EVENT_TYPES, NOTIFICATION_PREF_TYPES } from "@/lib/notificationPrefs";
+import { MENTION_EVENT_TYPES, NOTIFICATION_PREF_TYPES } from "@/features/notifications/prefs";
 import { UserError } from "@/lib/userError";
 
 export async function updateDateTimeFormat(formData: FormData) {

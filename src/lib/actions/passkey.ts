@@ -13,7 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { signIn } from "@/lib/auth";
 import { requireUserId } from "@/lib/permissions";
 import { UserError } from "@/lib/userError";
-import { createNotification } from "@/lib/notifications";
+import { createNotification } from "@/features/notifications/notifications";
 import { relyingParty, rememberChallenge, signInOptions, takeChallenge, userHandle } from "@/lib/passkeys";
 
 const MAX_PASSKEYS = 20;

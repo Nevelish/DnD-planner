@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { requireMember } from "@/lib/permissions";
-import { notifyCampaignMembers } from "@/lib/notifications";
+import { notifyCampaignMembers } from "@/features/notifications/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { recapExcerpt } from "@/features/sessions/recap";
 import { UserError } from "@/lib/userError";

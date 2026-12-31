@@ -15,7 +15,7 @@ import { NotificationPrefsForm } from "@/components/account/notification-prefs-f
 import { AvatarUploader } from "@/components/account/avatar-uploader";
 import { PushNotificationsCard } from "@/components/account/push-notifications-card";
 import { PasskeysCard } from "@/components/account/passkeys-card";
-import { vapidKeys } from "@/lib/push";
+import { vapidKeys } from "@/features/notifications/push";
 import { formatDateOnlyForUser, getDateTimePrefs } from "@/lib/sessionDateFormat";
 
 export default async function AccountPage() {

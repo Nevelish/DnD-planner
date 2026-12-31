@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, requireDM } from "@/lib/permissions";
-import { createNotification } from "@/lib/notifications";
+import { createNotification } from "@/features/notifications/notifications";
 import { discordBotConfig } from "@/features/discord/api";
 import { postSessionMessage } from "@/features/discord/sessionPosts";
 import { getRequestOrigin } from "@/lib/requestOrigin";

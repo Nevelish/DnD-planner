@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { notifyCampaignMembers } from "@/lib/notifications";
+import { notifyCampaignMembers } from "@/features/notifications/notifications";
 import { formatSessionDateTimeInTimeZone } from "@/lib/sessionDateFormat";
 import { placeSuffix } from "@/features/sessions/place";
 import { getServerTimeZone } from "@/lib/timezone";

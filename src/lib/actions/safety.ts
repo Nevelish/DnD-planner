@@ -6,7 +6,7 @@ import { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { requireDM, requireMember } from "@/lib/permissions";
-import { notifyCampaignMembers } from "@/lib/notifications";
+import { notifyCampaignMembers } from "@/features/notifications/notifications";
 import { SESSION_ZERO_QUESTIONS } from "@/lib/sessionZero";
 import { UserError } from "@/lib/userError";
 import { removableSafetyEntriesWhere } from "@/lib/access";

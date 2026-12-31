@@ -9,7 +9,7 @@ import {
   createPollSchema,
   pollVoteSchema,
 } from "@/features/polls/validations/poll";
-import { notifyCampaignMembers } from "@/lib/notifications";
+import { notifyCampaignMembers } from "@/features/notifications/notifications";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { reminderSentAtFor } from "@/features/sessions/reminders";
 import { getLastSessionPlace } from "@/features/sessions/lastPlace";

@@ -18,7 +18,7 @@ import {
 import { UserError } from "@/lib/userError";
 import { sharePicturesWithParty } from "@/features/notebooks/pictures";
 import { movePageToTrash } from "@/features/notebooks/trash";
-import { notifyCampaignMembers } from "@/lib/notifications";
+import { notifyCampaignMembers } from "@/features/notifications/notifications";
 import { recapExcerpt } from "@/features/sessions/recap";
 import { campaignTerms } from "@/features/campaigns/terms";
 

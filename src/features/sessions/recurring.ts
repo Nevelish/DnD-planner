@@ -4,7 +4,7 @@ import { toZonedTime, fromZonedTime } from "date-fns-tz";
 
 import { prisma } from "@/lib/prisma";
 import { getLastSessionPlace } from "@/features/sessions/lastPlace";
-import { createNotification } from "@/lib/notifications";
+import { createNotification } from "@/features/notifications/notifications";
 
 // Matches ProposeSessionDialog's own default, used when there's no prior
 // session on this rule yet to carry a duration forward from.
