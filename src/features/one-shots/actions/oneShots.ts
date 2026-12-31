@@ -19,7 +19,7 @@ import {
   leaveWaitlist,
   refreshOneShotPost,
   signUp,
-} from "@/lib/oneShots";
+} from "@/features/one-shots/oneShots";
 import { UserError } from "@/lib/userError";
 import { gameSystemField } from "@/features/campaigns/validations/campaign";
 

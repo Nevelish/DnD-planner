@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowUpIcon, XIcon } from "lucide-react";
 
-import { moveUpWaitlist, removeFromWaitlist } from "@/lib/actions/oneShot";
+import { moveUpWaitlist, removeFromWaitlist } from "@/features/one-shots/actions/oneShots";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 

@@ -10,7 +10,7 @@ import { DiscordRoleForm } from "@/features/campaigns/components/discord-role-fo
 import { FoundryForm } from "@/features/campaigns/components/foundry-form";
 import { discordApi, discordBotConfig } from "@/lib/discord/api";
 import { linkedDiscordId } from "@/lib/discord/accounts";
-import { OneShotSettingsForm } from "@/components/one-shots/one-shot-settings-form";
+import { OneShotSettingsForm } from "@/features/one-shots/components/one-shot-settings-form";
 
 // Read Messages, Send Messages, Embed Links, Read Message History, and
 // Manage Roles (to give players the campaign's role, if the DM wants that).

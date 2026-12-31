@@ -26,7 +26,7 @@ import { recapForDiscord } from "@/features/sessions/recap";
 import { clashReason, sessionClashes } from "@/features/sessions/doubleBooking";
 import { getServerTimeZone } from "@/lib/timezone";
 import { saveVotesFromList } from "@/features/polls/votes";
-import { giveUpSeat, leaveWaitlist, oneShotSession, signUp } from "@/lib/oneShots";
+import { giveUpSeat, leaveWaitlist, oneShotSession, signUp } from "@/features/one-shots/oneShots";
 import { campaignTerms } from "@/features/campaigns/terms";
 import { canVoteInPolls } from "@/lib/access";
 

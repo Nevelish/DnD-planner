@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { MapPinIcon, MonitorIcon } from "lucide-react";
 import type { SessionFormat } from "@prisma/client";
 
-import { createOneShot } from "@/lib/actions/oneShot";
+import { createOneShot } from "@/features/one-shots/actions/oneShots";
 import { addMinutesToLocalValue, localInputToISO } from "@/lib/localDateTimeInput";
 import { errorMessage } from "@/lib/userError";
 import { cn } from "@/lib/utils";

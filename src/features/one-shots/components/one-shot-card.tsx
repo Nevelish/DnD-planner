@@ -1,10 +1,10 @@
 import { formatSessionDateTimeForUser, type DateTimePrefs } from "@/lib/sessionDateFormat";
 import { describePlace } from "@/features/sessions/place";
-import type { OneShotListing } from "@/lib/oneShotBoard";
+import type { OneShotListing } from "@/features/one-shots/board";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
-import { SeatActions } from "@/components/one-shots/seat-actions";
+import { SeatActions } from "@/features/one-shots/components/seat-actions";
 
 const seatsLeft = (n: number) => `${n} ${n === 1 ? "seat" : "seats"} left`;
 

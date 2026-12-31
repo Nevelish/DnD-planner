@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
 import { discordBotConfig } from "@/lib/discord/api";
-import { OneShotForm } from "@/components/one-shots/one-shot-form";
+import { OneShotForm } from "@/features/one-shots/components/one-shot-form";
 
 export default async function NewOneShotPage() {
   const userId = await requireUserId();

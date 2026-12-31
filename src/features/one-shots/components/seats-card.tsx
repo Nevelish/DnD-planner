@@ -1,7 +1,7 @@
-import type { OneShotListing } from "@/lib/oneShotBoard";
+import type { OneShotListing } from "@/features/one-shots/board";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { SeatActions } from "@/components/one-shots/seat-actions";
-import { WaitlistControls } from "@/components/one-shots/waitlist-controls";
+import { SeatActions } from "@/features/one-shots/components/seat-actions";
+import { WaitlistControls } from "@/features/one-shots/components/waitlist-controls";
 
 /** A one-shot's seats and waitlist, on its own page. The DM can reorder or
  * trim the waitlist (and remove players on the Members tab). */

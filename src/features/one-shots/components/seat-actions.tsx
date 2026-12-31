@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { claimSeat, leaveOneShot } from "@/lib/actions/oneShot";
+import { claimSeat, leaveOneShot } from "@/features/one-shots/actions/oneShots";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
-import type { OneShotViewer } from "@/lib/oneShotBoard";
+import type { OneShotViewer } from "@/features/one-shots/board";
 
 /**
  * What someone can do about a one-shot: claim a seat (or join the waitlist

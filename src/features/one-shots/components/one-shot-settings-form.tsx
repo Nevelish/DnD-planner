@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { toast } from "sonner";
 
-import { updateOneShot } from "@/lib/actions/oneShot";
+import { updateOneShot } from "@/features/one-shots/actions/oneShots";
 import { localInputToISO, toLocalInputValue } from "@/lib/localDateTimeInput";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";

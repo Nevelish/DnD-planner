@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 import { requireUserId } from "@/lib/permissions";
-import { loadOneShots } from "@/lib/oneShotBoard";
+import { loadOneShots } from "@/features/one-shots/board";
 import { getDateTimePrefs } from "@/lib/sessionDateFormat";
 import { Button } from "@/components/ui/button";
-import { OneShotCard } from "@/components/one-shots/one-shot-card";
+import { OneShotCard } from "@/features/one-shots/components/one-shot-card";
 
 const PAST_SHOWN = 10;
 

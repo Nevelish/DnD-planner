@@ -6,7 +6,7 @@ import { discordApi } from "@/lib/discord/api";
 import { groupDay, loadCampaignAway } from "@/lib/away";
 import { awayOn } from "@/lib/awayDays";
 import { describePlace } from "@/features/sessions/place";
-import { isUpcoming, signupsClosedReason } from "@/lib/oneShotRules";
+import { isUpcoming, signupsClosedReason } from "@/features/one-shots/rules";
 import { campaignTerms } from "@/features/campaigns/terms";
 
 export type DiscordEmbed = {

@@ -22,9 +22,9 @@ import { getOpenPolls } from "@/features/polls/openPolls";
 import { getLastSessionPlace } from "@/features/sessions/lastPlace";
 import { PreviouslyOnCard } from "@/features/sessions/components/previously-on-card";
 import { bookedSessionsOf, clashesForPage } from "@/features/sessions/doubleBooking";
-import { loadOneShots } from "@/lib/oneShotBoard";
+import { loadOneShots } from "@/features/one-shots/board";
 import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
-import { SeatsCard } from "@/components/one-shots/seats-card";
+import { SeatsCard } from "@/features/one-shots/components/seats-card";
 import { openRequestCount } from "@/lib/dmRequests";
 
 export default async function CampaignOverviewPage({

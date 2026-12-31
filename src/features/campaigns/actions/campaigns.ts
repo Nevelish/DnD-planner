@@ -11,7 +11,7 @@ import { createNotification } from "@/lib/notifications";
 import { postToDiscordWebhook } from "@/lib/discordWebhook";
 import { UserError } from "@/lib/userError";
 import { addPlayerToCampaign, recordRemoval } from "@/features/campaigns/membership";
-import { afterSeatFreed, giveUpSeat, signUp } from "@/lib/oneShots";
+import { afterSeatFreed, giveUpSeat, signUp } from "@/features/one-shots/oneShots";
 import { takeCampaignRoles } from "@/lib/discord/roles";
 import { campaignTerms } from "@/features/campaigns/terms";
 import { ownsCampaign } from "@/lib/access";
