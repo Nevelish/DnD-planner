@@ -4,6 +4,7 @@ import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { UserError } from "@/lib/userError";
 import { notebookImageUrl } from "@/lib/notebookImages";
 import { recapExcerpt } from "@/lib/recap";
+import { canDeleteTrashItemForever, trashSectionOf, trashWhere, type TrashSection, type Viewer } from "@/lib/access";
 
 /** How long a deleted page or picture can be put back before it's gone for good. */
 export const TRASH_DAYS = 30;
@@ -197,21 +198,14 @@ const personName = (u: { name: string | null; email: string | null } | null) => 
  * notebook's, and for the DM the pictures. Never another player's private
  * notebook, and never the DM's for a player: the same rule as the notebooks.
  */
-export async function loadTrash(campaignId: string, viewer: { userId: string; isDM: boolean }) {
-  const mine = viewer.isDM ? { kind: "DM" as const, ownerId: null } : { kind: "PERSONAL" as const, ownerId: viewer.userId };
+export async function loadTrash(campaignId: string, viewer: Pick<Viewer, "userId" | "role">) {
   const rows = await prisma.notebookTrash.findMany({
-    where: {
-      campaignId,
-      OR: [
-        { type: "PAGE", ...mine },
-        { type: "PAGE", kind: "PARTY" },
-        ...(viewer.isDM ? [{ type: "PICTURE" as const, kind: { in: ["DM" as const, "PARTY" as const] } }] : []),
-      ],
-    },
+    where: { campaignId, ...trashWhere(viewer) },
     select: {
       id: true,
       type: true,
       kind: true,
+      ownerId: true,
       title: true,
       content: true,
       width: true,
@@ -238,13 +232,9 @@ export async function loadTrash(campaignId: string, viewer: { userId: string; is
     purgeAt: purgeDate(r.deletedAt).toISOString(),
     deletedBy: personName(r.deletedBy),
     wasPrep: !!r.sessionProposalId,
-    // In the party notebook, the same rule as deleting: its author or the DM.
-    canDeleteForever: r.kind !== "PARTY" || r.type === "PICTURE" || viewer.isDM || r.createdById === viewer.userId,
+    canDeleteForever: canDeleteTrashItemForever(viewer, r),
   });
 
-  return {
-    mine: rows.filter((r) => r.type === "PAGE" && r.kind !== "PARTY").map(entry),
-    party: rows.filter((r) => r.type === "PAGE" && r.kind === "PARTY").map(entry),
-    pictures: rows.filter((r) => r.type === "PICTURE").map(entry),
-  };
+  const section = (name: TrashSection) => rows.filter((r) => trashSectionOf(viewer, r) === name).map(entry);
+  return { mine: section("mine"), party: section("party"), pictures: section("pictures") };
 }

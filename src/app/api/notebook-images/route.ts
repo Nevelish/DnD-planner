@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     const image = await processNotebookImage(Buffer.from(await file.arrayBuffer()));
     await checkCampaignImageSpace(campaignId, image.data.length);
 
-    const scope = notebookScope(campaignId, notebook, { userId, isDM: membership.role === "DM" });
+    const scope = notebookScope(campaignId, notebook, membership);
     const saved = await prisma.notebookImage.create({
       data: {
         campaignId,

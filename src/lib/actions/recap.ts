@@ -9,6 +9,7 @@ import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { recapExcerpt } from "@/lib/recap";
 import { UserError } from "@/lib/userError";
 import { campaignTerms } from "@/lib/campaignTerms";
+import { canSeeSession, canSetInWorldDate } from "@/lib/access";
 
 const MAX_RECAP_LENGTH = 50_000;
 
@@ -93,11 +94,15 @@ export async function setInWorldDate(campaignId: string, proposalId: string, val
     select: { status: true },
   });
   // Players never see the DM's drafts, so they can't date them either.
-  if (!session || (session.status === "DRAFT" && membership.role !== "DM")) {
+  if (!session || !canSeeSession(membership, session)) {
     throw new UserError("Session not found.");
   }
-  if (membership.role !== "DM" && session.status !== "COMPLETED") {
-    throw new UserError(`Only the ${(await campaignTerms(campaignId)).gm} can set the in-world date before the session has been played.`);
+  if (!canSetInWorldDate(membership, session)) {
+    throw new UserError(
+      session.status === "CANCELLED"
+        ? "A cancelled session doesn't get an in-world date."
+        : `Only the ${(await campaignTerms(campaignId)).gm} can set the in-world date before the session has been played.`,
+    );
   }
 
   await prisma.sessionProposal.update({ where: { id: proposalId }, data: { inWorldDate } });

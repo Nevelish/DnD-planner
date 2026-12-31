@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { formatDateOnlyForUser, type DateTimePrefs } from "@/lib/sessionDateFormat";
 import { openingOf, rankMatches, searchTerms, snippetOf, type SearchSnippet } from "@/lib/fuzzySearch";
 import { campaignTerms } from "@/lib/campaignTerms";
+import { readableNotebooksWhere, sessionsWhere, type Viewer } from "@/lib/access";
 
 const MAX_PER_GROUP = 20;
 
@@ -47,7 +48,7 @@ function byScore<T extends { id: string }>(rows: T[], scores: Map<string, number
  */
 export async function searchCampaign(input: {
   campaignId: string;
-  viewer: { userId: string; isDM: boolean };
+  viewer: Pick<Viewer, "userId" | "role">;
   query: string;
   prefs: DateTimePrefs;
 }): Promise<SearchResults | null> {
@@ -60,12 +61,12 @@ export async function searchCampaign(input: {
   const visible = {
     pages: {
       campaignId,
-      OR: [viewer.isDM ? { kind: "DM", ownerId: null } : { kind: "PERSONAL", ownerId: viewer.userId }, { kind: "PARTY" }],
+      ...readableNotebooksWhere(viewer),
     } satisfies Prisma.NotebookPageWhereInput,
     recaps: { campaignId, status: "COMPLETED", recap: { not: null } } satisfies Prisma.SessionProposalWhereInput,
     sessions: {
       campaignId,
-      ...(viewer.isDM ? {} : { status: { not: "DRAFT" } }),
+      ...sessionsWhere(viewer),
     } satisfies Prisma.SessionProposalWhereInput,
     characters: { campaignId } satisfies Prisma.CharacterWhereInput,
   };

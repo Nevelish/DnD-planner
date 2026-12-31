@@ -17,6 +17,7 @@ import { placeSuffix } from "@/lib/sessionPlace";
 import { UserError } from "@/lib/userError";
 import { refreshPollMessages } from "@/lib/discord/pollPosts";
 import { addPollDate } from "@/lib/pollOptions";
+import { canRemovePollOption, canVoteInPolls } from "@/lib/access";
 
 /** After any change to a poll: refresh its pages, and the Discord bot's
  * posts about it (counts, the best date, or which date was picked). */
@@ -73,7 +74,7 @@ export async function votePoll(
   choice: "YES" | "MAYBE" | "NO",
 ) {
   const membership = await requireMember(campaignId);
-  if (membership.role === "DM") {
+  if (!canVoteInPolls(membership)) {
     throw new UserError("Only players vote — the dates on offer are the ones you can make.");
   }
 
@@ -225,7 +226,7 @@ export async function removePollOption(campaignId: string, pollId: string, optio
   if (option.poll.status !== "OPEN") {
     throw new UserError("This poll is closed.");
   }
-  if (membership.role !== "DM" && option.addedById !== membership.userId) {
+  if (!canRemovePollOption(membership, option)) {
     throw new UserError("You can only remove dates you added.");
   }
   if (option.poll._count.options <= 2) {

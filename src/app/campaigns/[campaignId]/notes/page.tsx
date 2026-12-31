@@ -18,7 +18,8 @@ export default async function MyNotebookPage({
   const { page, q, edit } = await searchParams;
   const { userId, membership } = await requireMembershipForPage(campaignId);
   const { gm } = await campaignTerms(campaignId);
-  const viewer = { userId, isDM: membership.role === "DM" };
+  const viewer = membership;
+  const isDM = membership.role === "DM";
 
   const notebook = await loadNotebook({
     scope: notebookScope(campaignId, "mine", viewer),
@@ -29,7 +30,7 @@ export default async function MyNotebookPage({
     startInEdit: edit === "1",
   });
   // For "Reveal to party": which links would point at pages the party has.
-  const partyTitles = viewer.isDM
+  const partyTitles = isDM
     ? (await prisma.notebookPage.findMany({ where: { campaignId, kind: "PARTY" }, select: { title: true } })).map(
         (p) => p.title,
       )
@@ -38,9 +39,9 @@ export default async function MyNotebookPage({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{viewer.isDM ? `${gm} notebook` : "My notebook"}</CardTitle>
+        <CardTitle>{isDM ? `${gm} notebook` : "My notebook"}</CardTitle>
         <CardDescription>
-          {viewer.isDM
+          {isDM
             ? "Only you can see this. NPCs, places, plot threads, and the prep for each session."
             : `Only you can see this, not even the ${gm}. People you've met, places, clues, and notes from each session.`}
         </CardDescription>
@@ -49,7 +50,7 @@ export default async function MyNotebookPage({
         <Notebook
           campaignId={campaignId}
           notebook="mine"
-          kind={viewer.isDM ? "dm" : "player"}
+          kind={isDM ? "dm" : "player"}
           pages={notebook.pages}
           selected={notebook.selected}
           search={notebook.search}

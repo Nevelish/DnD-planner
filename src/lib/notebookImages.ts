@@ -56,19 +56,6 @@ export async function checkCampaignImageSpace(campaignId: string, adding: number
   }
 }
 
-/**
- * Whether someone may see a notebook image: the same rule as for the pages
- * of the notebook it was added to.
- */
-export function canSeeNotebookImage(
-  image: { kind: "DM" | "PERSONAL" | "PARTY"; ownerId: string | null },
-  viewer: { userId: string; role: "DM" | "PLAYER" },
-) {
-  if (image.kind === "PARTY") return true;
-  if (image.kind === "DM") return viewer.role === "DM";
-  return image.ownerId === viewer.userId;
-}
-
 export type InventoryPicture = {
   id: string;
   url: string;

@@ -21,6 +21,7 @@ import { SESSION_FORMAT_LABELS } from "@/lib/sessionPlace";
 import { loadCampaignAway, toAwayRanges } from "@/lib/away";
 import { bookedSessionsOf } from "@/lib/doubleBooking";
 import { usualStartTime } from "@/lib/dateSuggestions";
+import { sessionsWhere } from "@/lib/access";
 
 const statusVariant = {
   DRAFT: "secondary",
@@ -43,7 +44,7 @@ export default async function SessionsPage({
 
   const [proposals, prefs, { polls, playerCount }, lastPlace, away] = await Promise.all([
     prisma.sessionProposal.findMany({
-      where: { campaignId, status: isDM ? undefined : { not: "DRAFT" } },
+      where: { campaignId, ...sessionsWhere(membership) },
       orderBy: { startsAt: "desc" },
     }),
     getDateTimePrefs(userId),

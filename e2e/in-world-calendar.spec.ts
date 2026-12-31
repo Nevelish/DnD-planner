@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { DM, PLAYER1, campaignId, go, login, resetDatabase, sql, tamper, userId } from "./support";
+import { DM, PLAYER1, campaignId, fetchHtml, go, login, resetDatabase, sql, tamper, userId } from "./support";
 
 /** In-world dates: when each session happens in the story. The DM can set
  * one on any session; players only on played ones, as with recaps. */
@@ -87,6 +87,13 @@ test("the server checks it too: no dating upcoming sessions or drafts as a playe
   expect(stored(upcoming)).toBe("5th of Mirtul, 1492 DR");
   expect(stored("draft")).toBe("<none>");
   expect(stored("ambush")).toBe("3rd of Mirtul, 1492 DR");
+});
+
+test("a draft's page is the DM's alone, even by its address", async () => {
+  const forPercy = await fetchHtml(percy, url("draft"));
+  expect(forPercy).toContain("Nothing here");
+  expect(forPercy).not.toContain("Secret plans");
+  expect(await fetchHtml(dm, url("draft"))).toContain("Secret plans");
 });
 
 test("clearing it removes it", async () => {

@@ -9,6 +9,7 @@ import type {
 } from "@/components/notes/notebook";
 import { findUnlinkedMentions, normalizeTitle, wikiLinkTargets } from "@/lib/wikiLinks";
 import { openingOf, rankMatches, searchTerms, snippetOf } from "@/lib/fuzzySearch";
+import { canDeleteNotebookPage, notebookWhere, type NotebookName, type Viewer } from "@/lib/access";
 
 type PageRow = {
   id: string;
@@ -28,17 +29,9 @@ function toNotebookPage(campaignId: string, p: PageRow, prefs: DateTimePrefs): N
   };
 }
 
-/** Which pages make up a notebook, for whoever is looking. Mirrors
- * resolveNotebook in lib/actions/notebook.ts. */
-export function notebookScope(
-  campaignId: string,
-  which: "mine" | "party",
-  viewer: { userId: string; isDM: boolean },
-) {
-  if (which === "party") return { campaignId, kind: "PARTY" as const };
-  return viewer.isDM
-    ? { campaignId, kind: "DM" as const, ownerId: null }
-    : { campaignId, kind: "PERSONAL" as const, ownerId: viewer.userId };
+/** Which pages make up a notebook, for whoever is looking (lib/access.ts). */
+export function notebookScope(campaignId: string, which: NotebookName, viewer: Pick<Viewer, "userId" | "role">) {
+  return { campaignId, ...notebookWhere(viewer, which) };
 }
 
 /** One notebook's pages. Every query here filters on `scope`, so pages
@@ -52,7 +45,7 @@ export async function loadNotebook({
   startInEdit,
 }: {
   scope: ReturnType<typeof notebookScope>;
-  viewer: { userId: string; isDM: boolean };
+  viewer: Pick<Viewer, "userId" | "role">;
   prefs: DateTimePrefs;
   requestedId: string | undefined;
   rawQuery: string | undefined;
@@ -161,8 +154,11 @@ export async function loadNotebook({
             : null,
         revealedOn:
           scope.kind === "PARTY" && page.revealedAt ? formatDateOnlyForUser(page.revealedAt, prefs) : null,
-        // Shared party pages can only be deleted by their author or the DM.
-        canDelete: scope.kind !== "PARTY" || viewer.isDM || page.createdById === viewer.userId,
+        canDelete: canDeleteNotebookPage(viewer, {
+          kind: scope.kind,
+          ownerId: "ownerId" in scope ? scope.ownerId : null,
+          createdById: page.createdById,
+        }),
         backlinks: linking.map((p) => ({
           id: p.id,
           label: toNotebookPage(campaignId, p, prefs).label,

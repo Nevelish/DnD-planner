@@ -17,7 +17,7 @@ export default async function PartyNotebookPage({
   const { page, q, edit } = await searchParams;
   const { userId, membership } = await requireMembershipForPage(campaignId);
   const { gm } = await campaignTerms(campaignId);
-  const viewer = { userId, isDM: membership.role === "DM" };
+  const viewer = membership;
 
   const notebook = await loadNotebook({
     scope: notebookScope(campaignId, "party", viewer),

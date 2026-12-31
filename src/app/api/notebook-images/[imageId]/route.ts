@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, getMembership } from "@/lib/permissions";
-import { canSeeNotebookImage } from "@/lib/notebookImages";
+import { canSeeNotebookPicture, canSeeTrashItem } from "@/lib/access";
 
 /** A notebook picture, for whoever may see that notebook's pages. */
 export async function GET(request: Request, { params }: { params: Promise<{ imageId: string }> }) {
@@ -25,15 +25,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ imag
       });
   const membership = image ? await getMembership(image.campaignId, userId) : null;
   // "Not found" either way, so the address doesn't confirm a hidden image exists.
-  // The Trash's pictures are the DM's to manage (a party picture too).
   const allowed =
     !!image &&
     !!membership &&
-    (fromTrash
-      ? image.kind === "PERSONAL"
-        ? image.ownerId === userId
-        : membership.role === "DM"
-      : canSeeNotebookImage(image, { userId, role: membership.role }));
+    (fromTrash ? canSeeTrashItem(membership, { ...image, type: "PICTURE" }) : canSeeNotebookPicture(membership, image));
   if (!image || !membership || !allowed) {
     return new NextResponse("Not found", { status: 404 });
   }

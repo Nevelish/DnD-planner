@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { requireDM, requireMember } from "@/lib/permissions";
+import { canDeleteNotebookPage, isGM, notebookWhere } from "@/lib/access";
 import { NOTE_TEMPLATES, templatesFor } from "@/lib/noteTemplates";
 import {
   findUnlinkedMentions,
@@ -46,24 +47,14 @@ export type NotebookName = z.infer<typeof notebookSchema>;
 async function resolveNotebook(campaignId: string, name: NotebookName) {
   const notebook = notebookSchema.parse(name);
   const membership = await requireMember(campaignId);
-  const isDM = membership.role === "DM";
-  const userId = membership.userId;
-  if (notebook === "party") {
-    return { isDM, userId, kind: "PARTY" as const, where: { campaignId, kind: "PARTY" as const } };
-  }
-  return isDM
-    ? {
-        isDM,
-        userId,
-        kind: "DM" as const,
-        where: { campaignId, kind: "DM" as const, ownerId: null },
-      }
-    : {
-        isDM,
-        userId,
-        kind: "PERSONAL" as const,
-        where: { campaignId, kind: "PERSONAL" as const, ownerId: userId },
-      };
+  const scope = notebookWhere(membership, notebook);
+  return {
+    viewer: membership,
+    isDM: isGM(membership),
+    userId: membership.userId,
+    kind: scope.kind,
+    where: { campaignId, ...scope },
+  };
 }
 
 function revalidateNotebook(campaignId: string, sessionProposalId?: string | null) {
@@ -223,15 +214,15 @@ export async function deleteNotebookPage(
   notebook: NotebookName,
   pageId: string,
 ) {
-  const { isDM, userId, kind, where } = await resolveNotebook(campaignId, notebook);
+  const { viewer, userId, where } = await resolveNotebook(campaignId, notebook);
   const page = await prisma.notebookPage.findFirst({
     where: { ...where, id: pageId },
-    select: { sessionProposalId: true, createdById: true },
+    select: { sessionProposalId: true, kind: true, ownerId: true, createdById: true },
   });
   if (!page) throw new UserError("Page not found.");
   // In the shared party notebook anyone can edit, but only the page's
   // author or the DM can delete it, so nobody wipes the loot list by accident.
-  if (kind === "PARTY" && !isDM && page.createdById !== userId) {
+  if (!canDeleteNotebookPage(viewer, page)) {
     throw new UserError(`Only the person who made this page, or the ${(await campaignTerms(campaignId)).gm}, can delete it.`);
   }
   // Into the Trash, where it can be put back for 30 days.

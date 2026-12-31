@@ -9,6 +9,7 @@ import { requireDM, requireMember } from "@/lib/permissions";
 import { notifyCampaignMembers } from "@/lib/notifications";
 import { SESSION_ZERO_QUESTIONS } from "@/lib/sessionZero";
 import { UserError } from "@/lib/userError";
+import { removableSafetyEntriesWhere } from "@/lib/access";
 
 const MAX_ENTRIES_PER_CAMPAIGN = 200;
 
@@ -62,7 +63,7 @@ export async function removeSafetyEntry(campaignId: string, entryId: string) {
     where: {
       id: entryId,
       campaignId,
-      ...(membership.role === "DM" ? {} : { authorId: membership.userId }),
+      ...removableSafetyEntriesWhere(membership),
     },
   });
   if (count === 0) {

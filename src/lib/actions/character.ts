@@ -10,6 +10,7 @@ import { SHEET_SITES } from "@/lib/characterSheets";
 import { UserError } from "@/lib/userError";
 import { campaignTerms } from "@/lib/campaignTerms";
 import { xpAfterLevelChange } from "@/lib/xp";
+import { ownsCharacter } from "@/lib/access";
 
 function parseCharacterForm(formData: FormData) {
   const parsed = characterSchema.safeParse({
@@ -30,7 +31,7 @@ function parseCharacterForm(formData: FormData) {
 async function requireOwnCharacter(campaignId: string, characterId: string) {
   const membership = await requireMember(campaignId);
   const character = await prisma.character.findUnique({ where: { id: characterId } });
-  if (!character || character.memberId !== membership.id) {
+  if (!character || !ownsCharacter(membership, character)) {
     throw new UserError("You can only manage your own character.");
   }
   return { membership, character };
