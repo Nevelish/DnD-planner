@@ -25,7 +25,7 @@ import { bookedSessionsOf, clashesForPage } from "@/features/sessions/doubleBook
 import { loadOneShots } from "@/features/one-shots/board";
 import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
 import { SeatsCard } from "@/features/one-shots/components/seats-card";
-import { openRequestCount } from "@/lib/dmRequests";
+import { openRequestCount } from "@/features/requests/requests";
 
 export default async function CampaignOverviewPage({
   params,

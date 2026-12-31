@@ -12,7 +12,7 @@ import {
   resolveDmRequest,
   saveDmRequestForNextSession,
   withdrawDmRequest,
-} from "@/lib/actions/dmRequest";
+} from "@/features/requests/actions/requests";
 import { errorMessage } from "@/lib/userError";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

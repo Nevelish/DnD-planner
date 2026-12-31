@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { HourglassIcon, MessageCircleQuestionIcon } from "lucide-react";
 
-import { sendDmRequest } from "@/lib/actions/dmRequest";
+import { sendDmRequest } from "@/features/requests/actions/requests";
 import { errorMessage } from "@/lib/userError";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

@@ -7,7 +7,7 @@ import {
   formatSessionDateTimeForUser,
   type DateTimePrefs,
 } from "@/lib/sessionDateFormat";
-import type { RequestView } from "@/components/requests/request-item";
+import type { RequestView } from "@/features/requests/components/request-item";
 
 /**
  * Downtime requests and questions to the DM, ready to show. Callers decide

@@ -1,9 +1,9 @@
 import { requireMembershipForPage } from "@/lib/permissions";
 import { getDateTimePrefs } from "@/lib/sessionDateFormat";
-import { loadRequests } from "@/lib/dmRequests";
+import { loadRequests } from "@/features/requests/requests";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { RequestForm } from "@/components/requests/request-form";
-import { RequestItem, type RequestView } from "@/components/requests/request-item";
+import { RequestForm } from "@/features/requests/components/request-form";
+import { RequestItem, type RequestView } from "@/features/requests/components/request-item";
 import { campaignTerms } from "@/features/campaigns/terms";
 
 const DONE_SHOWN = 30;
