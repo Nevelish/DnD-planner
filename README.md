@@ -430,13 +430,19 @@ Backups and count towards how many are kept.
 
 - `src/app/` holds the pages and API routes only (Next.js routes by folder).
 - `src/features/<feature>/` holds everything else for one part of the app:
-  its logic at the top, its server actions in `actions/`, and its screens in
-  `components/`. Moved so far: `notebooks` (pages, pictures, the Trash, wiki
-  links and templates).
+  its logic at the top, its server actions in `actions/`, its form
+  validation in `validations/`, and its screens in `components/`. The
+  features: `sessions` (scheduling, RSVPs, recaps, repeating schedules,
+  reminders), `polls`, `notebooks` (pages, pictures, the Trash, wiki links),
+  `characters` (sheets, D&D Beyond and Pathbuilder, XP, Hero Points),
+  `campaigns` (settings, members, game system, search, stats, Foundry),
+  `one-shots`, `calendar` (away dates, availability, the calendar feed),
+  `discord`, `notifications`, `safety`, `requests`, `account` and `admin`.
 - Shared pieces stay shared: `src/components/ui` (buttons, dialogs…),
   `src/components/layout`, `src/components/markdown` (the editor and renderer
   used by notebooks, recaps and requests), and `src/lib` (database, sign-in,
-  dates, and `access.ts`, which decides who can see and change what).
+  dates, the background scheduler, and `access.ts`, which decides who can
+  see and change what).
 
 ## Tests
 
