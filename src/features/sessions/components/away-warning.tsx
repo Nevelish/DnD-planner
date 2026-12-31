@@ -1,6 +1,6 @@
 import { PlaneIcon } from "lucide-react";
 
-import { awayName, awayOn, type AwayRange } from "@/lib/awayDays";
+import { awayName, awayOn, type AwayRange } from "@/features/calendar/awayDays";
 import { cn } from "@/lib/utils";
 
 /**

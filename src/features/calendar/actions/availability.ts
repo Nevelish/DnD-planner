@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, requireDM } from "@/lib/permissions";
 import { UserError } from "@/lib/userError";
-import { minutesOf } from "@/lib/availabilityDays";
+import { minutesOf } from "@/features/calendar/availabilityDays";
 import { suggestDates } from "@/features/polls/dateSuggestions";
 
 /**

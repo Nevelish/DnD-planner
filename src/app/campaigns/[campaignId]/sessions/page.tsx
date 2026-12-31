@@ -18,7 +18,7 @@ import { OpenPollCard } from "@/features/polls/components/open-poll-card";
 import { getOpenPolls } from "@/features/polls/openPolls";
 import { getLastSessionPlace } from "@/features/sessions/lastPlace";
 import { SESSION_FORMAT_LABELS } from "@/features/sessions/place";
-import { loadCampaignAway, toAwayRanges } from "@/lib/away";
+import { loadCampaignAway, toAwayRanges } from "@/features/calendar/away";
 import { bookedSessionsOf } from "@/features/sessions/doubleBooking";
 import { usualStartTime } from "@/features/polls/dateSuggestions";
 import { sessionsWhere } from "@/lib/access";

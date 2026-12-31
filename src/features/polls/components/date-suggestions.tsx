@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { PlusIcon, SparklesIcon } from "lucide-react";
 
-import { suggestPollDates } from "@/lib/actions/availability";
+import { suggestPollDates } from "@/features/calendar/actions/availability";
 import type { DateSuggestion, PlayerAnswer } from "@/features/polls/dateSuggestions";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";

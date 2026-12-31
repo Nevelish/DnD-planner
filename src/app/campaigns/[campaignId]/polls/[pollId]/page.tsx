@@ -21,8 +21,8 @@ import { CancelPollButton } from "@/features/polls/components/cancel-poll-button
 import { AddPollDateForm } from "@/features/polls/components/add-poll-date-form";
 import { RemovePollDateButton } from "@/features/polls/components/remove-poll-date-button";
 import { MAX_POLL_OPTIONS } from "@/features/polls/validations/poll";
-import { groupDay, loadCampaignAway } from "@/lib/away";
-import { awayName, awayOn } from "@/lib/awayDays";
+import { groupDay, loadCampaignAway } from "@/features/calendar/away";
+import { awayName, awayOn } from "@/features/calendar/awayDays";
 import { bookedSessionsOf } from "@/features/sessions/doubleBooking";
 import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
 import { campaignTerms } from "@/features/campaigns/terms";

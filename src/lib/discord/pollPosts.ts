@@ -4,8 +4,8 @@ import { formatInTimeZone } from "date-fns-tz";
 
 import { prisma } from "@/lib/prisma";
 import { discordApi } from "@/lib/discord/api";
-import { groupDay, loadCampaignAway } from "@/lib/away";
-import { awayOn } from "@/lib/awayDays";
+import { groupDay, loadCampaignAway } from "@/features/calendar/away";
+import { awayOn } from "@/features/calendar/awayDays";
 import { bestOptionId, isPast, tallyOption } from "@/features/polls/results";
 import { getServerTimeZone } from "@/lib/timezone";
 import type { DiscordEmbed } from "@/lib/discord/sessionPosts";

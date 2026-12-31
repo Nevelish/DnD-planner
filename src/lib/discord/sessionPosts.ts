@@ -3,8 +3,8 @@ import type { Prisma, RsvpStatus } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { discordApi } from "@/lib/discord/api";
-import { groupDay, loadCampaignAway } from "@/lib/away";
-import { awayOn } from "@/lib/awayDays";
+import { groupDay, loadCampaignAway } from "@/features/calendar/away";
+import { awayOn } from "@/features/calendar/awayDays";
 import { describePlace } from "@/features/sessions/place";
 import { isUpcoming, signupsClosedReason } from "@/features/one-shots/rules";
 import { campaignTerms } from "@/features/campaigns/terms";

@@ -25,8 +25,8 @@ import { CancelProposalButton } from "@/features/sessions/components/cancel-prop
 import { SessionPlace } from "@/features/sessions/components/session-place";
 import { RecapSection } from "@/features/sessions/components/recap-section";
 import { SessionPrepSection } from "@/features/sessions/components/session-prep-section";
-import { groupDay, loadCampaignAway, toAwayRanges } from "@/lib/away";
-import { awayOn } from "@/lib/awayDays";
+import { groupDay, loadCampaignAway, toAwayRanges } from "@/features/calendar/away";
+import { awayOn } from "@/features/calendar/awayDays";
 import { bookedSessionsOf, clashesForPage } from "@/features/sessions/doubleBooking";
 import { FoundryJoin } from "@/features/sessions/components/foundry-join";
 import { InWorldDate } from "@/features/sessions/components/in-world-date";

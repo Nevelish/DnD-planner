@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
-import { dayOf, groupToday } from "@/lib/away";
+import { dayOf, groupToday } from "@/features/calendar/away";
 import { UserError } from "@/lib/userError";
 import { discordBotConfig } from "@/lib/discord/api";
 import { refreshSessionMessages } from "@/lib/discord/sessionPosts";

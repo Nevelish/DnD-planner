@@ -1,8 +1,8 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { dayOf, groupDay } from "@/lib/away";
-import { awayOn } from "@/lib/awayDays";
+import { dayOf, groupDay } from "@/features/calendar/away";
+import { awayOn } from "@/features/calendar/awayDays";
 
 const SESSIONS = 10;
 

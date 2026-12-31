@@ -3,7 +3,7 @@ import { formatInTimeZone } from "date-fns-tz";
 
 import { prisma } from "@/lib/prisma";
 import { getServerTimeZone } from "@/lib/timezone";
-import type { AwayRange } from "@/lib/awayDays";
+import type { AwayRange } from "@/features/calendar/awayDays";
 
 /** The calendar day a moment falls on for the group ("YYYY-MM-DD"), in the
  * server's timezone, which is the one away dates are meant in. */

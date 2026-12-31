@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import "react-big-calendar/lib/css/react-big-calendar.css";
-import "@/components/calendar/campaign-calendar.css";
+import "@/features/calendar/components/campaign-calendar.css";
 
 export type CalendarSession = {
   id: string;

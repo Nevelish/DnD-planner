@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { getCurrentUserId } from "@/lib/permissions";
-import { createAwayPeriod, deleteAwayPeriods } from "@/lib/awayPeriods";
+import { createAwayPeriod, deleteAwayPeriods } from "@/features/calendar/awayPeriods";
 import { UserError } from "@/lib/userError";
 
 async function requireSignedIn() {

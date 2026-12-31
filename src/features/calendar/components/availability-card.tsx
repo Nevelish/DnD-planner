@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { saveWeeklyAvailability } from "@/lib/actions/availability";
-import { WEEKDAYS, type AvailabilityWindow } from "@/lib/availabilityDays";
+import { saveWeeklyAvailability } from "@/features/calendar/actions/availability";
+import { WEEKDAYS, type AvailabilityWindow } from "@/features/calendar/availabilityDays";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

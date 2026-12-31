@@ -2,10 +2,10 @@ import "server-only";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
 import { prisma } from "@/lib/prisma";
-import { groupDay, loadCampaignAway } from "@/lib/away";
-import { awayOn } from "@/lib/awayDays";
+import { groupDay, loadCampaignAway } from "@/features/calendar/away";
+import { awayOn } from "@/features/calendar/awayDays";
 import { bookedByUser } from "@/features/sessions/doubleBooking";
-import { minutesOf, type AvailabilityWindow } from "@/lib/availabilityDays";
+import { minutesOf, type AvailabilityWindow } from "@/features/calendar/availabilityDays";
 import { getServerTimeZone } from "@/lib/timezone";
 
 const DAYS_AHEAD = 28;

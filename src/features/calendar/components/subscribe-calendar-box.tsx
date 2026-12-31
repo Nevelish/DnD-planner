@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { CheckIcon, CopyIcon, ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 
-import { regenerateCalendarToken } from "@/lib/actions/calendarToken";
+import { regenerateCalendarToken } from "@/features/calendar/actions/calendarToken";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { errorMessage } from "@/lib/userError";

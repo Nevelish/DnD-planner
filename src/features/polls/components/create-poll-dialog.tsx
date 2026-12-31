@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/dialog";
 import { errorMessage } from "@/lib/userError";
 import { AwayWarning } from "@/features/sessions/components/away-warning";
-import type { AwayRange } from "@/lib/awayDays";
+import type { AwayRange } from "@/features/calendar/awayDays";
 import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
 import type { BookedSession } from "@/features/sessions/doubleBooking";
 

@@ -17,9 +17,9 @@ import {
   usualPollTime,
 } from "@/lib/discord/pollPosts";
 import { postSessionMessage, rsvpButtonId, sessionMessage } from "@/lib/discord/sessionPosts";
-import { groupDay, groupToday, loadCampaignAway } from "@/lib/away";
-import { awayOn, formatDayRange } from "@/lib/awayDays";
-import { createAwayPeriod, deleteAwayPeriods, upcomingAwayOf } from "@/lib/awayPeriods";
+import { groupDay, groupToday, loadCampaignAway } from "@/features/calendar/away";
+import { awayOn, formatDayRange } from "@/features/calendar/awayDays";
+import { createAwayPeriod, deleteAwayPeriods, upcomingAwayOf } from "@/features/calendar/awayPeriods";
 import { addPollDate } from "@/features/polls/options";
 import { readDateAndTime, readDay } from "@/lib/dateInput";
 import { recapForDiscord } from "@/features/sessions/recap";
