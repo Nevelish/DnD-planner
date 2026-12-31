@@ -15,7 +15,7 @@ import { reminderSentAtFor } from "@/features/sessions/reminders";
 import { getLastSessionPlace } from "@/features/sessions/lastPlace";
 import { placeSuffix } from "@/features/sessions/place";
 import { UserError } from "@/lib/userError";
-import { refreshPollMessages } from "@/lib/discord/pollPosts";
+import { refreshPollMessages } from "@/features/discord/pollPosts";
 import { addPollDate } from "@/features/polls/options";
 import { canRemovePollOption, canVoteInPolls } from "@/lib/access";
 

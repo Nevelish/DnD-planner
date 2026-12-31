@@ -3,7 +3,7 @@ import "server-only";
 import { prisma, type PrismaTx } from "@/lib/prisma";
 import { createNotification } from "@/lib/notifications";
 import { isRemovedFromCampaign } from "@/features/campaigns/membership";
-import { refreshSessionMessages, replyToSessionMessage } from "@/lib/discord/sessionPosts";
+import { refreshSessionMessages, replyToSessionMessage } from "@/features/discord/sessionPosts";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import { UserError } from "@/lib/userError";
 import { isUpcoming, signupsClosedReason } from "@/features/one-shots/rules";

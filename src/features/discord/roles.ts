@@ -1,7 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { discordApi, discordBotConfig } from "@/lib/discord/api";
+import { discordApi, discordBotConfig } from "@/features/discord/api";
 
 // Giving the campaign's Discord role (/planner role) to players who join
 // from Discord, and taking it back when they leave. Needs the bot to have

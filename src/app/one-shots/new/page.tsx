@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/permissions";
-import { discordBotConfig } from "@/lib/discord/api";
+import { discordBotConfig } from "@/features/discord/api";
 import { OneShotForm } from "@/features/one-shots/components/one-shot-form";
 
 export default async function NewOneShotPage() {

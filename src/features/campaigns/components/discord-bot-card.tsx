@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ExternalLinkIcon } from "lucide-react";
 
-import { disconnectDiscordChannel, setDiscordAutoJoin } from "@/lib/actions/discord";
+import { disconnectDiscordChannel, setDiscordAutoJoin } from "@/features/discord/actions/discord";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { ConnectDiscordButton } from "@/components/account/connect-discord-button";

@@ -2,7 +2,7 @@ import "server-only";
 import type { Prisma, RsvpStatus } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { discordApi } from "@/lib/discord/api";
+import { discordApi } from "@/features/discord/api";
 import { groupDay, loadCampaignAway } from "@/features/calendar/away";
 import { awayOn } from "@/features/calendar/awayDays";
 import { describePlace } from "@/features/sessions/place";

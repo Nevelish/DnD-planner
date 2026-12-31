@@ -12,7 +12,7 @@ import {
   publicUrlSchema,
 } from "@/lib/validations/admin";
 import { UserError } from "@/lib/userError";
-import { linkedDiscordIdOf, takeCampaignRoles } from "@/lib/discord/roles";
+import { linkedDiscordIdOf, takeCampaignRoles } from "@/features/discord/roles";
 import { formatBytes, runBackup } from "@/lib/backups";
 import { createNotification } from "@/lib/notifications";
 

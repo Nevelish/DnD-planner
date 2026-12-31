@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { joinFromDiscord } from "@/lib/actions/discord";
+import { joinFromDiscord } from "@/features/discord/actions/discord";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 

@@ -5,7 +5,7 @@ import { requireMembershipForPage } from "@/lib/permissions";
 import { completePastSessions } from "@/features/sessions/completeSessions";
 import { campaignStats, formatHours, yearInReview } from "@/features/campaigns/stats";
 import { formatDateOnlyForUser, getDateTimePrefs, type DateTimePrefs } from "@/lib/sessionDateFormat";
-import { discordBotConfig } from "@/lib/discord/api";
+import { discordBotConfig } from "@/features/discord/api";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PostYearButton } from "@/features/campaigns/components/post-year-button";

@@ -1,11 +1,11 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { postToDiscordWebhook } from "@/lib/discordWebhook";
+import { postToDiscordWebhook } from "@/features/discord/webhook";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import type { NotificationType } from "@prisma/client";
 import { MENTION_EVENT_TYPES } from "@/lib/notificationPrefs";
 import { pushToRecipients } from "@/lib/push";
-import { discordBotConfig } from "@/lib/discord/api";
+import { discordBotConfig } from "@/features/discord/api";
 import {
   postChannelMessage,
   postSessionMessage,
@@ -13,13 +13,13 @@ import {
   replyToSessionMessage,
   sessionIdFromLink,
   type DiscordEmbed,
-} from "@/lib/discord/sessionPosts";
+} from "@/features/discord/sessionPosts";
 import {
   pollIdFromLink,
   postPollMessage,
   refreshPollMessages,
   replyToPollMessage,
-} from "@/lib/discord/pollPosts";
+} from "@/features/discord/pollPosts";
 
 // With the Discord bot, posts about these get RSVP buttons...
 const RSVP_BUTTON_TYPES: NotificationType[] = [

@@ -4,9 +4,9 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { dayOf, groupToday } from "@/features/calendar/away";
 import { UserError } from "@/lib/userError";
-import { discordBotConfig } from "@/lib/discord/api";
-import { refreshSessionMessages } from "@/lib/discord/sessionPosts";
-import { refreshPollMessages } from "@/lib/discord/pollPosts";
+import { discordBotConfig } from "@/features/discord/api";
+import { refreshSessionMessages } from "@/features/discord/sessionPosts";
+import { refreshPollMessages } from "@/features/discord/pollPosts";
 
 // Adding and removing away dates, the same from the website and Discord.
 

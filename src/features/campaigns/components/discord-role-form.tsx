@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { setDiscordAssignRole, setDiscordRole } from "@/lib/actions/discord";
+import { setDiscordAssignRole, setDiscordRole } from "@/features/discord/actions/discord";
 import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

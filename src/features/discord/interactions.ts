@@ -6,8 +6,8 @@ import { getRequestOrigin } from "@/lib/requestOrigin";
 import { addPlayerToCampaign, isRemovedFromCampaign } from "@/features/campaigns/membership";
 import { recordRsvp, rsvpNeedsReason, type RsvpAnswer } from "@/features/sessions/rsvp";
 import { UserError } from "@/lib/userError";
-import { createJoinToken, type JoinTarget } from "@/lib/discord/joinLink";
-import { giveCampaignRole } from "@/lib/discord/roles";
+import { createJoinToken, type JoinTarget } from "@/features/discord/joinLink";
+import { giveCampaignRole } from "@/features/discord/roles";
 import {
   pollMessage,
   pollVoteButtonId,
@@ -15,8 +15,8 @@ import {
   postPollMessage,
   refreshPollMessages,
   usualPollTime,
-} from "@/lib/discord/pollPosts";
-import { postSessionMessage, rsvpButtonId, sessionMessage } from "@/lib/discord/sessionPosts";
+} from "@/features/discord/pollPosts";
+import { postSessionMessage, rsvpButtonId, sessionMessage } from "@/features/discord/sessionPosts";
 import { groupDay, groupToday, loadCampaignAway } from "@/features/calendar/away";
 import { awayOn, formatDayRange } from "@/features/calendar/awayDays";
 import { createAwayPeriod, deleteAwayPeriods, upcomingAwayOf } from "@/features/calendar/awayPeriods";

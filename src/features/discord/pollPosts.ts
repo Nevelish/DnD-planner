@@ -3,12 +3,12 @@ import type { Prisma } from "@prisma/client";
 import { formatInTimeZone } from "date-fns-tz";
 
 import { prisma } from "@/lib/prisma";
-import { discordApi } from "@/lib/discord/api";
+import { discordApi } from "@/features/discord/api";
 import { groupDay, loadCampaignAway } from "@/features/calendar/away";
 import { awayOn } from "@/features/calendar/awayDays";
 import { bestOptionId, isPast, tallyOption } from "@/features/polls/results";
 import { getServerTimeZone } from "@/lib/timezone";
-import type { DiscordEmbed } from "@/lib/discord/sessionPosts";
+import type { DiscordEmbed } from "@/features/discord/sessionPosts";
 import { MAX_POLL_OPTIONS } from "@/features/polls/validations/poll";
 import { pollDateClashes } from "@/features/sessions/doubleBooking";
 

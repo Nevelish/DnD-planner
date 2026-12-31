@@ -6,10 +6,10 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, requireDM } from "@/lib/permissions";
 import { addPlayerToCampaign } from "@/features/campaigns/membership";
 import { recordRsvp, rsvpNeedsReason } from "@/features/sessions/rsvp";
-import { readJoinToken } from "@/lib/discord/joinLink";
-import { linkedDiscordId } from "@/lib/discord/accounts";
-import { giveCampaignRole } from "@/lib/discord/roles";
-import { refreshSessionMessages } from "@/lib/discord/sessionPosts";
+import { readJoinToken } from "@/features/discord/joinLink";
+import { linkedDiscordId } from "@/features/discord/accounts";
+import { giveCampaignRole } from "@/features/discord/roles";
+import { refreshSessionMessages } from "@/features/discord/sessionPosts";
 import { normalizeFoundryUrl } from "@/features/campaigns/foundry";
 import { UserError } from "@/lib/userError";
 

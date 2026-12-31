@@ -2,8 +2,8 @@
 
 import { requireDM } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { discordBotConfig } from "@/lib/discord/api";
-import { postChannelMessage } from "@/lib/discord/sessionPosts";
+import { discordBotConfig } from "@/features/discord/api";
+import { postChannelMessage } from "@/features/discord/sessionPosts";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import { getServerTimeZone } from "@/lib/timezone";
 import { formatHours, yearInReview } from "@/features/campaigns/stats";

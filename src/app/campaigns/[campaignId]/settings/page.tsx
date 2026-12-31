@@ -8,8 +8,8 @@ import { RecurringRuleForm } from "@/features/sessions/components/recurring-rule
 import { DiscordBotCard } from "@/features/campaigns/components/discord-bot-card";
 import { DiscordRoleForm } from "@/features/campaigns/components/discord-role-form";
 import { FoundryForm } from "@/features/campaigns/components/foundry-form";
-import { discordApi, discordBotConfig } from "@/lib/discord/api";
-import { linkedDiscordId } from "@/lib/discord/accounts";
+import { discordApi, discordBotConfig } from "@/features/discord/api";
+import { linkedDiscordId } from "@/features/discord/accounts";
 import { OneShotSettingsForm } from "@/features/one-shots/components/one-shot-settings-form";
 
 // Read Messages, Send Messages, Embed Links, Read Message History, and

@@ -8,11 +8,11 @@ import { prisma, prismaIncludingDeleted } from "@/lib/prisma";
 import { requireUserId, requireDM, requireMember } from "@/lib/permissions";
 import { campaignSchema, discordWebhookSettingsSchema } from "@/features/campaigns/validations/campaign";
 import { createNotification } from "@/lib/notifications";
-import { postToDiscordWebhook } from "@/lib/discordWebhook";
+import { postToDiscordWebhook } from "@/features/discord/webhook";
 import { UserError } from "@/lib/userError";
 import { addPlayerToCampaign, recordRemoval } from "@/features/campaigns/membership";
 import { afterSeatFreed, giveUpSeat, signUp } from "@/features/one-shots/oneShots";
-import { takeCampaignRoles } from "@/lib/discord/roles";
+import { takeCampaignRoles } from "@/features/discord/roles";
 import { campaignTerms } from "@/features/campaigns/terms";
 import { ownsCampaign } from "@/lib/access";
 
