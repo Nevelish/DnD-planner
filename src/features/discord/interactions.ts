@@ -7,16 +7,8 @@ import { addPlayerToCampaign, isRemovedFromCampaign } from "@/features/campaigns
 import { recordRsvp, rsvpNeedsReason, type RsvpAnswer } from "@/features/sessions/rsvp";
 import { UserError } from "@/lib/userError";
 import { createJoinToken, type JoinTarget } from "@/features/discord/joinLink";
-import { giveCampaignRole } from "@/features/discord/roles";
-import {
-  pollMessage,
-  pollVoteButtonId,
-  pollVotePanel,
-  postPollMessage,
-  refreshPollMessages,
-  usualPollTime,
-} from "@/features/discord/pollPosts";
-import { postSessionMessage, rsvpButtonId, sessionMessage } from "@/features/discord/sessionPosts";
+import { pollMessage, pollVoteButtonId, pollVotePanel, usualPollTime } from "@/features/discord/pollPosts";
+import { rsvpButtonId, sessionMessage } from "@/features/discord/sessionPosts";
 import { groupDay, groupToday, loadCampaignAway } from "@/features/calendar/away";
 import { awayOn, formatDayRange } from "@/features/calendar/awayDays";
 import { createAwayPeriod, deleteAwayPeriods, upcomingAwayOf } from "@/features/calendar/awayPeriods";
@@ -29,6 +21,7 @@ import { saveVotesFromList } from "@/features/polls/votes";
 import { giveUpSeat, leaveWaitlist, oneShotSession, signUp } from "@/features/one-shots/oneShots";
 import { campaignTerms } from "@/features/campaigns/terms";
 import { canVoteInPolls } from "@/lib/access";
+import { enqueue } from "@/lib/jobs/queue";
 
 // What Discord sends: https://discord.com/developers/docs/interactions/receiving-and-responding
 type DiscordUser = { id: string; username: string; global_name?: string | null; avatar?: string | null };
@@ -314,7 +307,7 @@ async function memberForClick(
   }
   user ??= await createUserFromDiscord(discordUser, interaction.member?.nick);
   const joined = await addPlayerToCampaign(campaign.id, user.id);
-  void giveCampaignRole(campaign.id, discordUser.id);
+  await enqueue("discord.give-role", { campaignId: campaign.id, discordUserId: discordUser.id });
   return { membership: joined, welcome: true };
 }
 
@@ -494,7 +487,7 @@ async function pollListChange(interaction: Interaction, pollId: string, choice: 
   }
 
   await saveVotesFromList({ pollId, memberId: membership.id, choice, optionIds: interaction.data?.values ?? [] });
-  void refreshPollMessages(pollId);
+  await enqueue("discord.refresh-poll", { pollId }, { key: pollId });
   const panel = await pollVotePanel(pollId, membership.id, "Saved.");
   if (!panel) return { type: Callback.UPDATE_MESSAGE, data: { content: "This poll is closed.", components: [] } };
   return { type: Callback.UPDATE_MESSAGE, data: { content: panel.content, components: panel.components } };
@@ -553,7 +546,7 @@ async function pollSuggestSubmit(interaction: Interaction, pollId: string) {
   } else {
     try {
       await addPollDate({ campaignId: player.campaignId, pollId, membership: player.membership, startsAt: read.date });
-      void refreshPollMessages(pollId);
+      await enqueue("discord.refresh-poll", { pollId }, { key: pollId });
       notice = `Added <t:${Math.floor(read.date.getTime() / 1000)}:F>, and you're marked as a Yes for it.`;
     } catch (e) {
       if (!(e instanceof UserError)) throw e;
@@ -627,7 +620,7 @@ async function nextCommand(interaction: Interaction) {
     url: `${await getRequestOrigin()}/campaigns/${campaign.id}/sessions/${session.id}`,
   };
   if (wantsToShare(interaction)) {
-    void postSessionMessage({ channelId: interaction.channel_id!, sessionId: session.id, embed: announcement });
+    await enqueue("discord.post-session", { channelId: interaction.channel_id!, sessionId: session.id, embed: announcement });
     return privately("Posted it in the channel.");
   }
   const message = await sessionMessage(session.id, announcement);
@@ -648,7 +641,7 @@ async function pollCommand(interaction: Interaction) {
     url: `${await getRequestOrigin()}/campaigns/${campaign.id}/polls/${poll.id}`,
   };
   if (wantsToShare(interaction)) {
-    void postPollMessage({ channelId: interaction.channel_id!, pollId: poll.id, embed: announcement });
+    await enqueue("discord.post-poll", { channelId: interaction.channel_id!, pollId: poll.id, embed: announcement });
     return privately("Posted it in the channel.");
   }
   const message = await pollMessage(poll.id, announcement);

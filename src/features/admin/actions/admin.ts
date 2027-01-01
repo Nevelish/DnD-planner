@@ -12,9 +12,10 @@ import {
   publicUrlSchema,
 } from "@/features/admin/validations/admin";
 import { UserError } from "@/lib/userError";
-import { linkedDiscordIdOf, takeCampaignRoles } from "@/features/discord/roles";
+import { linkedDiscordIdOf } from "@/features/discord/roles";
 import { formatBytes, runBackup } from "@/features/admin/backups";
 import { createNotification } from "@/features/notifications/notifications";
+import { enqueue } from "@/lib/jobs/queue";
 
 export type ActionResult = { error?: string; success?: boolean };
 
@@ -105,7 +106,7 @@ export async function deleteUser(userId: string) {
     }
     throw e;
   }
-  void takeCampaignRoles(userId, memberships.map((m) => m.campaignId), discordId);
+  await enqueue("discord.take-roles", { userId, campaignIds: memberships.map((m) => m.campaignId), discordId });
 
   revalidatePath("/admin/users");
 }

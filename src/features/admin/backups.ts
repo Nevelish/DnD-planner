@@ -5,7 +5,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 import { prisma } from "@/lib/prisma";
-import { pushToRecipients } from "@/features/notifications/push";
+import { queuePush } from "@/features/notifications/push";
 
 /**
  * Nightly backups of the whole database, made by the app itself with
@@ -176,7 +176,14 @@ async function makeBackup(): Promise<BackupResult> {
     if (folder !== "ok") throw Object.assign(new Error(`The app can't write to ${dir}.`), { stderr: "" });
 
     const { url, password } = connection();
-    await promisify(execFile)(pgDump(), ["--format=custom", `--file=${partial}`, `--dbname=${url}`], {
+    await promisify(execFile)(pgDump(), [
+      "--format=custom",
+      // The job queue's own tables: work in progress, not data to restore
+      // (an old backup would otherwise bring back reminders long since sent).
+      "--exclude-schema=pgboss",
+      `--file=${partial}`,
+      `--dbname=${url}`,
+    ], {
       env: { ...process.env, PGPASSWORD: password },
       timeout: PG_DUMP_TIMEOUT_MS,
       maxBuffer: 1024 * 1024,
@@ -290,7 +297,7 @@ export async function checkBackups(now = new Date()) {
   await prisma.notification.createMany({
     data: admins.map((a) => ({ recipientId: a.id, type: "BACKUP_ALERT" as const, link, ...message })),
   });
-  await pushToRecipients(
+  await queuePush(
     admins.map((a) => a.id),
     "BACKUP_ALERT",
     { ...message, url: link, tag: "BACKUP_ALERT" },

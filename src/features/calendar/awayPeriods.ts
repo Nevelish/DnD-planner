@@ -5,8 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { dayOf, groupToday } from "@/features/calendar/away";
 import { UserError } from "@/lib/userError";
 import { discordBotConfig } from "@/features/discord/api";
-import { refreshSessionMessages } from "@/features/discord/sessionPosts";
-import { refreshPollMessages } from "@/features/discord/pollPosts";
+import { enqueue } from "@/lib/jobs/queue";
 
 // Adding and removing away dates, the same from the website and Discord.
 
@@ -90,8 +89,6 @@ async function refreshAwayPosts(userId: string) {
       select: { id: true },
     }),
   ]);
-  await Promise.all([
-    ...sessions.map((s) => refreshSessionMessages(s.id)),
-    ...polls.map((p) => refreshPollMessages(p.id)),
-  ]);
+  for (const s of sessions) await enqueue("discord.refresh-session", { sessionId: s.id }, { key: s.id });
+  for (const p of polls) await enqueue("discord.refresh-poll", { pollId: p.id }, { key: p.id });
 }

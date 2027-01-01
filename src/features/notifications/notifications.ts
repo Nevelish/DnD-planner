@@ -1,25 +1,19 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { postToDiscordWebhook } from "@/features/discord/webhook";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import type { NotificationType } from "@prisma/client";
 import { MENTION_EVENT_TYPES } from "@/features/notifications/prefs";
-import { pushToRecipients } from "@/features/notifications/push";
+import { queuePush } from "@/features/notifications/push";
+import { enqueue } from "@/lib/jobs/queue";
 import { discordBotConfig } from "@/features/discord/api";
 import {
   postChannelMessage,
   postSessionMessage,
-  refreshSessionMessages,
   replyToSessionMessage,
   sessionIdFromLink,
   type DiscordEmbed,
 } from "@/features/discord/sessionPosts";
-import {
-  pollIdFromLink,
-  postPollMessage,
-  refreshPollMessages,
-  replyToPollMessage,
-} from "@/features/discord/pollPosts";
+import { pollIdFromLink, postPollMessage, replyToPollMessage } from "@/features/discord/pollPosts";
 
 // With the Discord bot, posts about these get RSVP buttons...
 const RSVP_BUTTON_TYPES: NotificationType[] = [
@@ -40,7 +34,7 @@ const REPLY_TYPES: NotificationType[] = [
 /** Posts one event as the bot: a reply to the session's (or poll's) post
  * where there is one, a new post with buttons for session and poll news, a
  * plain post otherwise. */
-async function postViaBot(input: {
+export async function postViaBot(input: {
   type: NotificationType;
   channelId: string;
   sessionId: string | null;
@@ -107,9 +101,9 @@ const DEFAULT_DISCORD_EMBED_COLORS: Record<NotificationType, number> = {
  * get it from the bot (with RSVP buttons on session posts); others through
  * their webhook, if they have one. Looked up here rather than at each call
  * site, so every event that creates an in-app notification gets Discord
- * support for free. Fire-and-forget: the Discord request itself isn't
- * awaited, so a slow or unreachable Discord never adds latency to the
- * action that triggered it. */
+ * support for free. The post itself is a background job, so a slow or
+ * unreachable Discord never holds up the action that triggered it, and a
+ * post that fails because Discord is down is tried again later. */
 async function notifyDiscord(
   campaignId: string | null | undefined,
   input: {
@@ -148,8 +142,8 @@ async function notifyDiscord(
   const sessionId = sessionIdFromLink(input.link);
   const pollId = pollIdFromLink(input.link);
   const useBot = !!campaign.discordChannelId && !!discordBotConfig();
-  if (sessionId && useBot) void refreshSessionMessages(sessionId);
-  if (pollId && useBot) void refreshPollMessages(pollId);
+  if (sessionId && useBot) await enqueue("discord.refresh-session", { sessionId }, { key: sessionId });
+  if (pollId && useBot) await enqueue("discord.refresh-poll", { pollId }, { key: pollId });
 
   if (!useBot && !campaign.discordWebhookUrl) return;
   if (!campaign.discordWebhookEvents.includes(input.type)) return;
@@ -197,7 +191,7 @@ async function notifyDiscord(
       footer: { text: campaign.name },
       timestamp,
     };
-    void postViaBot({
+    await enqueue("discord.notify", {
       type: input.type,
       channelId: campaign.discordChannelId!,
       sessionId,
@@ -210,14 +204,9 @@ async function notifyDiscord(
     return;
   }
 
-  void postToDiscordWebhook(campaign.discordWebhookUrl!, {
-    title: input.title,
-    body,
-    url,
-    color,
-    footerText: campaign.name,
-    timestamp,
-    content,
+  await enqueue("discord.webhook", {
+    url: campaign.discordWebhookUrl!,
+    event: { title: input.title, body, url, color, footerText: campaign.name, timestamp, content },
   });
 }
 
@@ -249,7 +238,7 @@ export async function createNotification(input: {
   if (recipient && !recipient.mutedNotificationTypes.includes(input.type)) {
     await prisma.notification.create({ data: input });
   }
-  void pushToRecipients([input.recipientId], input.type, pushPayload(input));
+  await queuePush([input.recipientId], input.type, pushPayload(input));
   await notifyDiscord(input.campaignId, { ...input, mentionUserIds: [input.recipientId] });
 }
 
@@ -285,10 +274,8 @@ export async function notifyCampaignMembers(
   });
   // Phones and browsers have their own on/off per type, so they go to the
   // whole audience, whatever each person chose for the bell.
-  void prisma.campaignMember
-    .findMany({ where: audience, select: { userId: true } })
-    .then((all) => pushToRecipients(all.map((m) => m.userId), input.type, pushPayload(input)))
-    .catch((e) => console.error("Sending push notifications failed:", e));
+  const everyone = await prisma.campaignMember.findMany({ where: audience, select: { userId: true } });
+  await queuePush(everyone.map((m) => m.userId), input.type, pushPayload(input));
 
   if (members.length > 0) {
     await prisma.notification.createMany({

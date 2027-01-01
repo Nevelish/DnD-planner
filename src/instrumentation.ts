@@ -1,8 +1,8 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
-    const { startReminderScheduler } = await import("@/lib/reminderScheduler");
-    startReminderScheduler();
-    const { registerDiscordCommands } = await import("@/features/discord/api");
-    void registerDiscordCommands();
+    // Background work: Discord posts, push notifications, reminders,
+    // backups and the Trash clean-up (src/lib/jobs).
+    const { startJobs } = await import("@/lib/jobs/worker");
+    void startJobs();
   }
 }

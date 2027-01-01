@@ -107,17 +107,28 @@ export const modalSubmitValues = (discordId: string, customId: string, values: R
 
 export type FakeDiscordRequest = { method: string; path: string; body: Record<string, unknown> | null };
 
-/** Discord's REST API, as far as the bot uses it: records every request. */
+/** Discord's REST API, as far as the bot uses it: records every request.
+ * With `down` set, it's having an outage: every request gets a 503, and is
+ * recorded in `refused` instead. */
 export async function startFakeDiscord() {
   const requests: FakeDiscordRequest[] = [];
+  const refused: FakeDiscordRequest[] = [];
+  const state = { down: false };
   let messageId = 1000;
   const server = http.createServer((req, res) => {
     let raw = "";
     req.on("data", (chunk) => (raw += chunk));
     req.on("end", () => {
       const path = (req.url ?? "").replace(/^\/api/, "");
-      requests.push({ method: req.method ?? "", path, body: raw ? JSON.parse(raw) : null });
+      const request = { method: req.method ?? "", path, body: raw ? JSON.parse(raw) : null };
       res.setHeader("content-type", "application/json");
+      if (state.down) {
+        refused.push(request);
+        res.statusCode = 503;
+        res.end(JSON.stringify({ message: "Service Unavailable" }));
+        return;
+      }
+      requests.push(request);
       const channel = path.match(/^\/channels\/(\d+)/)?.[1];
       if (req.method === "POST" && path.endsWith("/messages")) {
         res.end(JSON.stringify({ id: String(++messageId), channel_id: channel }));
@@ -131,6 +142,11 @@ export async function startFakeDiscord() {
   await new Promise<void>((resolve) => server.listen(FAKE_DISCORD_PORT, "127.0.0.1", resolve));
   return {
     requests,
+    refused,
+    /** Starts or ends an outage. */
+    setDown: (down: boolean) => {
+      state.down = down;
+    },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
 }

@@ -12,6 +12,7 @@ export default async function AdminLayout({
     { href: "/admin/settings", label: "Settings" },
     { href: "/admin/users", label: "Users" },
     { href: "/admin/backups", label: "Backups" },
+    { href: "/admin/jobs", label: "Jobs" },
   ];
 
   return (

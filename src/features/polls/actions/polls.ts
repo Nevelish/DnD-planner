@@ -15,17 +15,17 @@ import { reminderSentAtFor } from "@/features/sessions/reminders";
 import { getLastSessionPlace } from "@/features/sessions/lastPlace";
 import { placeSuffix } from "@/features/sessions/place";
 import { UserError } from "@/lib/userError";
-import { refreshPollMessages } from "@/features/discord/pollPosts";
 import { addPollDate } from "@/features/polls/options";
 import { canRemovePollOption, canVoteInPolls } from "@/lib/access";
+import { enqueue } from "@/lib/jobs/queue";
 
 /** After any change to a poll: refresh its pages, and the Discord bot's
  * posts about it (counts, the best date, or which date was picked). */
-function revalidatePoll(campaignId: string, pollId: string) {
+async function revalidatePoll(campaignId: string, pollId: string) {
   revalidatePath(`/campaigns/${campaignId}/polls/${pollId}`);
   revalidatePath(`/campaigns/${campaignId}/sessions`);
   revalidatePath(`/campaigns/${campaignId}`);
-  void refreshPollMessages(pollId);
+  await enqueue("discord.refresh-poll", { pollId }, { key: pollId });
 }
 
 export async function createPoll(campaignId: string, formData: FormData) {
@@ -63,7 +63,7 @@ export async function createPoll(campaignId: string, formData: FormData) {
     excludeUserId: dm.userId,
   });
 
-  revalidatePoll(campaignId, poll.id);
+  await revalidatePoll(campaignId, poll.id);
   return { pollId: poll.id };
 }
 
@@ -100,7 +100,7 @@ export async function votePoll(
     update: { choice: parsed.data.choice },
   });
 
-  revalidatePoll(campaignId, pollId);
+  await revalidatePoll(campaignId, pollId);
 }
 
 /**
@@ -180,7 +180,7 @@ export async function decidePoll(campaignId: string, pollId: string, optionId: s
     excludeUserId: dm.userId,
   });
 
-  revalidatePoll(campaignId, pollId);
+  await revalidatePoll(campaignId, pollId);
   revalidatePath(`/campaigns/${campaignId}/sessions/${session.id}`);
   revalidatePath("/calendar");
   revalidatePath("/dashboard");
@@ -193,7 +193,7 @@ export async function cancelPoll(campaignId: string, pollId: string) {
     where: { id: pollId, campaignId, status: "OPEN" },
     data: { status: "CANCELLED" },
   });
-  revalidatePoll(campaignId, pollId);
+  await revalidatePoll(campaignId, pollId);
 }
 
 /** Adds a date to an open poll from the site (see addPollDate). */
@@ -205,7 +205,7 @@ export async function addPollOption(campaignId: string, pollId: string, formData
     throw new UserError(parsed.error.issues[0]?.message ?? "Pick a valid date and time.");
   }
   await addPollDate({ campaignId, pollId, membership, startsAt: parsed.data.startsAt });
-  revalidatePoll(campaignId, pollId);
+  await revalidatePoll(campaignId, pollId);
 }
 
 /** Removes a date from an open poll: the DM can remove any, anyone else
@@ -234,5 +234,5 @@ export async function removePollOption(campaignId: string, pollId: string, optio
   }
 
   await prisma.datePollOption.delete({ where: { id: optionId } });
-  revalidatePoll(campaignId, pollId);
+  await revalidatePoll(campaignId, pollId);
 }

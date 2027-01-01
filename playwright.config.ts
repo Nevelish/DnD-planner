@@ -63,6 +63,8 @@ export default defineConfig({
       TZ: "Europe/Oslo",
       // Look for due session reminders every two seconds, not every five minutes.
       REMINDER_CHECK_INTERVAL_MS: "2000",
+      // Background jobs whose service was down are tried again after 1 s, not 10.
+      JOB_RETRY_DELAY_SECONDS: "1",
       // Lets pushes go to the fake push service in e2e/push.spec.ts.
       PUSH_ENDPOINT_ALLOW: "127.0.0.1:4700",
       // Lets the Foundry status check reach the fake Foundry in e2e/foundry.spec.ts.
