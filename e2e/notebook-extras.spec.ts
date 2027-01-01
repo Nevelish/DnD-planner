@@ -2,7 +2,18 @@ import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
 import {
-  BASE_URL, DM, PLAYER1, PLAYER2, campaignId, fetchHtml, go, login, resetDatabase, sql, tamper,
+  BASE_URL,
+  DM,
+  PLAYER1,
+  PLAYER2,
+  campaignId,
+  fetchHtml,
+  go,
+  login,
+  resetDatabase,
+  sql,
+  tamper,
+  confirmDialog,
 } from "./support";
 
 /** Checklists you can tick in a page's readable view, and pictures in
@@ -237,7 +248,10 @@ test.describe("the DM's Pictures page", () => {
     await go(dm, pictures());
     const own = partyImage.split("/").pop()!;
     const victim = p1Image.split("/").pop()!;
-    expect(await tamper(dm, own, victim, () => card(dm, partyImage).getByRole("button", { name: /^Delete/ }).click())).toBe(true);
+    expect(await tamper(dm, own, victim, async () => {
+    await card(dm, partyImage).getByRole("button", { name: /^Delete/ }).click();
+    await confirmDialog(dm, "Move to Trash");
+  })).toBe(true);
     await expect(dm.getByText("That picture was already removed.")).toBeVisible();
     expect(sql(`SELECT count(*) FROM "NotebookImage" WHERE id = '${victim}'`)).toBe("1");
     expect(sql(`SELECT count(*) FROM "NotebookImage" WHERE id = '${own}'`)).toBe("1");
@@ -246,6 +260,7 @@ test.describe("the DM's Pictures page", () => {
   test("deleting a used picture leaves a note on its page", async () => {
     await go(dm, pictures());
     await card(dm, dmImage).getByRole("button", { name: /^Delete/ }).click();
+    await confirmDialog(dm, "Move to Trash");
     await expect(dm.getByText("Picture moved to the Trash.")).toBeVisible();
     await go(dm, `${notes}?page=${dmPageId}`);
     await expect(activePanel(dm).getByText("Picture removed: dungeon map")).toBeVisible();

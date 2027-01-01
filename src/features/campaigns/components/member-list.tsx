@@ -1,6 +1,5 @@
 "use client";
 
-import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { UserMinusIcon } from "lucide-react";
@@ -10,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import type { AvatarUser } from "@/lib/avatar";
-import { errorMessage } from "@/lib/userError";
 import { useGameTerms } from "@/features/campaigns/components/game-terms";
+import { useServerAction } from "@/hooks/use-server-action";
+import { useConfirm } from "@/components/confirm";
 
 type MemberRow = {
   id: string;
@@ -32,29 +32,28 @@ export function MemberList({
 }) {
   const router = useRouter();
   const { gm } = useGameTerms();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
+  const confirm = useConfirm();
 
-  function handleRemove(memberId: string, name: string) {
-    if (!window.confirm(`Remove ${name} from the campaign? They won't be able to rejoin until you allow them back.`)) return;
-    startTransition(async () => {
-      try {
-        await removeMember(campaignId, memberId);
-        toast.success("Member removed.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+  async function handleRemove(memberId: string, name: string) {
+    const yes = await confirm({
+      title: `Remove ${name} from the campaign?`,
+      description: "They won't be able to rejoin until you allow them back.",
+      confirmLabel: "Remove",
+      destructive: true,
+    });
+    if (!yes) return;
+    run(async () => {
+      await removeMember(campaignId, memberId);
+      toast.success("Member removed.");
     });
   }
 
   function handleLeave() {
-    startTransition(async () => {
-      try {
-        await leaveCampaign(campaignId);
-        toast.success("You left the campaign.");
-        router.push("/campaigns");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await leaveCampaign(campaignId);
+      toast.success("You left the campaign.");
+      router.push("/campaigns");
     });
   }
 

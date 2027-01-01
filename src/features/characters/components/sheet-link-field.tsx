@@ -64,8 +64,8 @@ export function SheetLinkField({
   const [url, setUrl] = useState(sheetUrl ?? "");
   const [isPending, startTransition] = useTransition();
   const status =
-    syncStatus === "PRIVATE" && site.source === "PATHBUILDER"
-      ? { label: "Build not found", variant: "destructive" as const }
+    syncStatus === "PRIVATE" && site.privateLabel
+      ? { label: site.privateLabel, variant: "destructive" as const }
       : statusCopy[syncStatus];
 
   function handleLink() {

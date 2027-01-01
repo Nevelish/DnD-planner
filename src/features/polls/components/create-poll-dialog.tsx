@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CalendarSearchIcon, PlusIcon, XIcon } from "lucide-react";
@@ -32,12 +32,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { errorMessage } from "@/lib/userError";
 import { AwayWarning } from "@/features/sessions/components/away-warning";
 import type { AwayRange } from "@/features/calendar/awayDays";
 import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
 import type { BookedSession } from "@/features/sessions/doubleBooking";
 import { DEFAULT_SESSION_MINUTES } from "@/features/sessions/timing";
+import { useServerAction } from "@/hooks/use-server-action";
 
 const LENGTH_OPTIONS = [2, 3, 4, 5, 6].map((h) => ({ minutes: h * 60, label: `${h} hours` }));
 
@@ -55,7 +55,7 @@ function PollFormFields({
   onDone: () => void;
 }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
   const [title, setTitle] = useState("");
   const [durationMinutes, setDurationMinutes] = useState(String(DEFAULT_SESSION_MINUTES));
   const [dates, setDates] = useState(["", "", ""]);
@@ -96,14 +96,10 @@ function PollFormFields({
     }
 
     startTransition(async () => {
-      try {
-        const { pollId } = await createPoll(campaignId, formData);
-        toast.success("Poll sent to the party.");
-        onDone();
-        router.push(`/campaigns/${campaignId}/polls/${pollId}`);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      const { pollId } = await createPoll(campaignId, formData);
+      toast.success("Poll sent to the party.");
+      onDone();
+      router.push(`/campaigns/${campaignId}/polls/${pollId}`);
     });
   }
 

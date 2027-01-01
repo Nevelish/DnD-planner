@@ -1,6 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { DM, PLAYER1, PLAYER2, addPlayer, campaignId, futureDate, go, login, resetDatabase, sql } from "./support";
+import {
+  DM,
+  PLAYER1,
+  PLAYER2,
+  addPlayer,
+  campaignId,
+  futureDate,
+  go,
+  login,
+  resetDatabase,
+  sql,
+  confirmDialog,
+} from "./support";
 
 /** Date polls: the DM offers dates, players vote or suggest their own, and
  * the picked date becomes a session with RSVPs filled in from the votes. */
@@ -161,6 +173,7 @@ test.describe("suggesting a date", () => {
   test("the suggester can take it back", async () => {
     await p2.reload({ waitUntil: "networkidle" });
     await p2.getByRole("button", { name: /^Remove / }).click();
+    await confirmDialog(p2, "Remove date");
     await expect(p2.getByText("Date removed.")).toBeVisible();
     expect(sql(`SELECT count(*) FROM "DatePollOption" WHERE "pollId" = '${pollId}'`)).toBe("2");
   });

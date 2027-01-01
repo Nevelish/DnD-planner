@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { CheckIcon, CopyIcon, RefreshCwIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { regenerateInviteCode } from "@/features/campaigns/actions/campaigns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function InviteCodeBox({
   campaignId,
@@ -20,7 +20,7 @@ export function InviteCodeBox({
 }) {
   const [code, setCode] = useState(inviteCode);
   const [copied, setCopied] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   const inviteUrl = `${origin}/invite/${code}`;
 
@@ -32,14 +32,10 @@ export function InviteCodeBox({
   }
 
   function regenerate() {
-    startTransition(async () => {
-      try {
-        const next = await regenerateInviteCode(campaignId);
-        setCode(next);
-        toast.success("Invite link regenerated. The old link no longer works.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      const next = await regenerateInviteCode(campaignId);
+      setCode(next);
+      toast.success("Invite link regenerated. The old link no longer works.");
     });
   }
 

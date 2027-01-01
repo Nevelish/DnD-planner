@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function DecidePollButton({
   campaignId,
@@ -32,18 +32,14 @@ export function DecidePollButton({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleDecide() {
-    startTransition(async () => {
-      try {
-        const { sessionId } = await decidePoll(campaignId, pollId, optionId);
-        toast.success("Session proposed for that date.");
-        setOpen(false);
-        router.push(`/campaigns/${campaignId}/sessions/${sessionId}`);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      const { sessionId } = await decidePoll(campaignId, pollId, optionId);
+      toast.success("Session proposed for that date.");
+      setOpen(false);
+      router.push(`/campaigns/${campaignId}/sessions/${sessionId}`);
     });
   }
 

@@ -1,11 +1,11 @@
 "use client";
 
-import { useTransition } from "react";
 import { toast } from "sonner";
 import { XIcon } from "lucide-react";
 
 import { removePollOption } from "@/features/polls/actions/polls";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
+import { useConfirm } from "@/components/confirm";
 
 export function RemovePollDateButton({
   campaignId,
@@ -18,17 +18,20 @@ export function RemovePollDateButton({
   optionId: string;
   dateLabel: string;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
+  const confirm = useConfirm();
 
-  function handleRemove() {
-    if (!window.confirm(`Remove ${dateLabel} from the poll? Any votes on it are lost.`)) return;
-    startTransition(async () => {
-      try {
-        await removePollOption(campaignId, pollId, optionId);
-        toast.success("Date removed.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+  async function handleRemove() {
+    const yes = await confirm({
+      title: `Remove ${dateLabel} from the poll?`,
+      description: "Any votes on it are lost.",
+      confirmLabel: "Remove date",
+      destructive: true,
+    });
+    if (!yes) return;
+    run(async () => {
+      await removePollOption(campaignId, pollId, optionId);
+      toast.success("Date removed.");
     });
   }
 

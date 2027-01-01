@@ -451,6 +451,13 @@ Backups and count towards how many are kept.
   used by notebooks, recaps and requests), and `src/lib` (database, sign-in,
   dates, `access.ts`, which decides who can see and change what, and
   `jobs/`, the background job queue).
+- Two shared patterns for screens. A button or form that calls a server
+  action uses `useServerAction()` (`src/hooks/use-server-action.ts`), which
+  works like React's `useTransition` but shows the error ("Only the DM can
+  do that.") in a toast if the action fails. Anything hard to undo asks
+  first with `useConfirm()` (`src/components/confirm.tsx`), the app's own
+  "Are you sure?" dialog, rather than the browser's `confirm()` box; in the
+  browser tests, `confirmDialog(page, "Remove")` presses its button.
 - Background work goes through the job queue (pg-boss, in the `pgboss`
   schema of the same database): a feature calls `enqueue("discord.notify",
   …)` instead of calling Discord itself. `src/lib/jobs/queue.ts` lists every
@@ -460,6 +467,15 @@ Backups and count towards how many are kept.
   429 or timeout) calls `retryLaterIfInJob()`, which inside a job makes the
   queue try again later; a failure that won't pass (a deleted message) just
   returns.
+- What differs between games lives in one file per game in
+  `src/features/campaigns/game-systems/` (`dnd5e.ts`, `pf2e.ts`): the words
+  ("DM" or "GM", "Race" or "Ancestry"), where character sheets come from,
+  whether the planner tracks XP (and how much a level takes), Hero Points,
+  and the GM's party overview. The rest of the app asks the campaign's
+  definition (`campaignTerms(campaignId)` on the server, `useGameTerms()` in
+  the browser) instead of checking which game it is. Adding a game means a
+  new value in the `GameSystem` enum in `prisma/schema.prisma`, a migration,
+  and one file there; `gameSystem.test.ts` checks every game is complete.
 
 ## Tests
 
@@ -468,7 +484,7 @@ They sit next to the code they test (`*.test.ts`) and cover the rules that
 are easiest to get subtly wrong: who can see what (`src/lib/access.ts`),
 repeating schedules across daylight saving time, session times and
 overlaps, date suggestions, dates typed in Discord, date formats, away
-dates, and Pathfinder XP.
+dates, Pathfinder XP, and that every game definition is complete.
 
 End-to-end tests in `e2e/` drive a production build of the app in a real
 browser (Playwright) against a real Postgres database. They cover what would

@@ -5,6 +5,7 @@ import "./globals.css";
 import { NavBar } from "@/components/layout/nav-bar";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/layout/theme-provider";
+import { ConfirmProvider } from "@/components/confirm";
 import { TimeZoneSync } from "@/components/layout/timezone-sync";
 
 const geistSans = Geist({
@@ -67,8 +68,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <NavBar />
-          <main className="flex flex-1 flex-col">{children}</main>
+          <ConfirmProvider>
+            <NavBar />
+            <main className="flex flex-1 flex-col">{children}</main>
+          </ConfirmProvider>
           <Toaster richColors position="top-right" />
           <TimeZoneSync />
         </ThemeProvider>

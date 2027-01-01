@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { RecurringRule } from "@prisma/client";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 function minutesToTimeInput(minutes: number) {
   const h = Math.floor(minutes / 60)
@@ -53,7 +53,7 @@ export function RecurringRuleForm({
   const [anchorDate, setAnchorDate] = useState(
     rule ? new Date(rule.anchorDate).toISOString().slice(0, 10) : "",
   );
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleIntervalChange(value: string) {
     setIntervalWeeks(value);
@@ -109,25 +109,17 @@ export function RecurringRuleForm({
       Intl.DateTimeFormat().resolvedOptions().timeZone,
     );
 
-    startTransition(async () => {
-      try {
-        await upsertRecurringRule(campaignId, formData);
-        toast.success("Recurring schedule saved.");
-      } catch (err) {
-        toast.error(errorMessage(err));
-      }
+    run(async () => {
+      await upsertRecurringRule(campaignId, formData);
+      toast.success("Recurring schedule saved.");
     });
   }
 
   function handleTurnOff() {
     if (!rule) return;
-    startTransition(async () => {
-      try {
-        await deactivateRecurringRule(campaignId, rule.id);
-        toast.success("Recurring sessions turned off.");
-      } catch (err) {
-        toast.error(errorMessage(err));
-      }
+    run(async () => {
+      await deactivateRecurringRule(campaignId, rule.id);
+      toast.success("Recurring sessions turned off.");
     });
   }
 

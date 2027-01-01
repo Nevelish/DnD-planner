@@ -1,13 +1,12 @@
 "use client";
 
-import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowUpIcon, XIcon } from "lucide-react";
 
 import { moveUpWaitlist, removeFromWaitlist } from "@/features/one-shots/actions/oneShots";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
+import { useServerAction } from "@/hooks/use-server-action";
 
 /** The DM's buttons beside someone on the waitlist. */
 export function WaitlistControls({
@@ -22,16 +21,12 @@ export function WaitlistControls({
   first: boolean;
 }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useServerAction();
   const run = (action: () => Promise<void>, done: string) =>
     startTransition(async () => {
-      try {
-        await action();
-        toast.success(done);
-        router.refresh();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      await action();
+      toast.success(done);
+      router.refresh();
     });
 
   return (

@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { saveWeeklyAvailability } from "@/features/calendar/actions/availability";
 import { WEEKDAYS, type AvailabilityWindow } from "@/features/calendar/availabilityDays";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useServerAction } from "@/hooks/use-server-action";
 
 const DEFAULT_WINDOW = { startTime: "18:00", endTime: "23:00" };
 
@@ -35,7 +35,7 @@ export function AvailabilityCard({
     }),
   );
   const [dirty, setDirty] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function update(weekday: number, change: Partial<Row>) {
     setRows((prev) => prev.map((r) => (r.weekday === weekday ? { ...r, ...change } : r)));
@@ -43,16 +43,12 @@ export function AvailabilityCard({
   }
 
   function save() {
-    startTransition(async () => {
-      try {
-        await saveWeeklyAvailability(
-          rows.filter((r) => r.on).map(({ weekday, startTime, endTime }) => ({ weekday, startTime, endTime })),
-        );
-        setDirty(false);
-        toast.success("Saved. Your DMs and GMs will see it when they look for a date.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await saveWeeklyAvailability(
+        rows.filter((r) => r.on).map(({ weekday, startTime, endTime }) => ({ weekday, startTime, endTime })),
+      );
+      setDirty(false);
+      toast.success("Saved. Your DMs and GMs will see it when they look for a date.");
     });
   }
 

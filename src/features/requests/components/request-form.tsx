@@ -1,17 +1,17 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { HourglassIcon, MessageCircleQuestionIcon } from "lucide-react";
 
 import { sendDmRequest } from "@/features/requests/actions/requests";
-import { errorMessage } from "@/lib/userError";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useGameTerms } from "@/features/campaigns/components/game-terms";
+import { useServerAction } from "@/hooks/use-server-action";
 
 const KINDS = [
   {
@@ -34,21 +34,17 @@ const KINDS = [
 export function RequestForm({ campaignId }: { campaignId: string }) {
   const router = useRouter();
   const { gm } = useGameTerms();
-  const [pending, startTransition] = useTransition();
+  const [pending, run] = useServerAction();
   const [kind, setKind] = useState<(typeof KINDS)[number]["value"]>("DOWNTIME");
   const [body, setBody] = useState("");
   const current = KINDS.find((k) => k.value === kind)!;
 
   function submit() {
-    startTransition(async () => {
-      try {
-        await sendDmRequest(campaignId, { kind, body });
-        toast.success(`Sent to the ${gm}. You'll be told when they answer.`);
-        setBody("");
-        router.refresh();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await sendDmRequest(campaignId, { kind, body });
+      toast.success(`Sent to the ${gm}. You'll be told when they answer.`);
+      setBody("");
+      router.refresh();
     });
   }
 

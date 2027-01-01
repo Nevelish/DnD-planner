@@ -1,7 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import {
-  DM, PLAYER1, PLAYER2, campaignId, fetchHtml, futureDate, go, login, resetDatabase, sql, startWebhookCatcher, userId,
+  DM,
+  PLAYER1,
+  PLAYER2,
+  campaignId,
+  fetchHtml,
+  futureDate,
+  go,
+  login,
+  resetDatabase,
+  sql,
+  startWebhookCatcher,
+  userId,
+  confirmDialog,
 } from "./support";
 
 /** Session recaps (anyone can write one once a session is played) and the
@@ -125,6 +137,7 @@ test.describe("safety tools", () => {
     await go(dm, safety());
     await expect(dm.getByRole("button", { name: /^Remove "/ })).toHaveCount(2);
     await dm.getByRole("button", { name: 'Remove "Detailed torture"' }).click();
+    await confirmDialog(dm, "Remove");
     await expect(dm.getByText("Detailed torture")).toHaveCount(0);
 
     await go(p1, safety());

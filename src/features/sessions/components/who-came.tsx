@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { recordAttendance } from "@/features/sessions/actions/attendance";
-import { errorMessage } from "@/lib/userError";
 import type { AvatarUser } from "@/lib/avatar";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export type WhoCamePlayer = {
   memberId: string;
@@ -40,7 +40,7 @@ export function WhoCame({
   const [ticked, setTicked] = useState(() => new Set(initialTicked));
   const [saved, setSaved] = useState(taken);
   const [dirty, setDirty] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, run] = useServerAction();
 
   if (players.length === 0) {
     return (
@@ -55,16 +55,12 @@ export function WhoCame({
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        startTransition(async () => {
-          try {
-            await recordAttendance(campaignId, proposalId, [...ticked]);
-            setSaved(true);
-            setDirty(false);
-            toast.success(`Saved: ${ticked.size} of ${players.length} came.`);
-            router.refresh();
-          } catch (err) {
-            toast.error(errorMessage(err));
-          }
+        run(async () => {
+          await recordAttendance(campaignId, proposalId, [...ticked]);
+          setSaved(true);
+          setDirty(false);
+          toast.success(`Saved: ${ticked.size} of ${players.length} came.`);
+          router.refresh();
         });
       }}
     >

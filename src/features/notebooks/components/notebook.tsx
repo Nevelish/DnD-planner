@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -42,8 +42,8 @@ import {
 import { NotesEditor } from "@/components/markdown/notes-editor";
 import { NotebookMarkdown, type LinkablePage } from "@/features/notebooks/components/notebook-markdown";
 import { RevealDialog } from "@/features/notebooks/components/reveal-dialog";
-import { errorMessage } from "@/lib/userError";
 import { useGameTerms } from "@/features/campaigns/components/game-terms";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export type NotebookPage = {
   id: string;
@@ -97,20 +97,16 @@ function NewPageDialog({
   const { gm } = useGameTerms();
   const [open, setOpen] = useState(false);
   const [template, setTemplate] = useState<NoteTemplateKey>("blank");
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     formData.set("template", template);
     startTransition(async () => {
-      try {
-        const { pageId } = await createNotebookPage(campaignId, notebook, formData);
-        setOpen(false);
-        onCreated(pageId);
-      } catch (err) {
-        toast.error(errorMessage(err));
-      }
+      const { pageId } = await createNotebookPage(campaignId, notebook, formData);
+      setOpen(false);
+      onCreated(pageId);
     });
   }
 
@@ -248,7 +244,7 @@ export function Notebook({
   const router = useRouter();
   const pathname = usePathname();
   const [dirty, setDirty] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
   const onDirtyChange = useCallback((d: boolean) => setDirty(d), []);
   const [revealing, setRevealing] = useState(false);
   const canReveal = kind === "dm" && !!partyTitles;
@@ -272,12 +268,8 @@ export function Notebook({
 
   function run<T>(action: () => Promise<T>, done?: (result: T) => void) {
     startTransition(async () => {
-      try {
-        const result = await action();
-        done?.(result);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      const result = await action();
+      done?.(result);
     });
   }
 
@@ -419,21 +411,17 @@ export function Notebook({
                     const title = e.currentTarget.value.trim();
                     if (title && title !== selected.title) {
                       startTransition(async () => {
-                        try {
-                          const { updatedLinks } = await renameNotebookPage(
-                            campaignId,
-                            notebook,
-                            selected.id,
-                            title,
-                          );
-                          toast.success(
-                            updatedLinks
-                              ? `Renamed, and updated links in ${updatedLinks} ${updatedLinks === 1 ? "page" : "pages"}.`
-                              : "Renamed.",
-                          );
-                        } catch (err) {
-                          toast.error(errorMessage(err));
-                        }
+                        const { updatedLinks } = await renameNotebookPage(
+                          campaignId,
+                          notebook,
+                          selected.id,
+                          title,
+                        );
+                        toast.success(
+                          updatedLinks
+                            ? `Renamed, and updated links in ${updatedLinks} ${updatedLinks === 1 ? "page" : "pages"}.`
+                            : "Renamed.",
+                        );
                       });
                     } else {
                       e.currentTarget.value = selected.title;

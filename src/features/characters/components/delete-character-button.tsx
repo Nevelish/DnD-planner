@@ -1,12 +1,11 @@
 "use client";
 
-import { useTransition } from "react";
 import { toast } from "sonner";
 import { Trash2Icon } from "lucide-react";
 
 import { deleteCharacter } from "@/features/characters/actions/characters";
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function DeleteCharacterButton({
   campaignId,
@@ -15,7 +14,7 @@ export function DeleteCharacterButton({
   campaignId: string;
   characterId: string;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
 
   return (
     <Button
@@ -24,12 +23,8 @@ export function DeleteCharacterButton({
       disabled={isPending}
       onClick={() =>
         startTransition(async () => {
-          try {
-            await deleteCharacter(campaignId, characterId);
-            toast.success("Character removed.");
-          } catch (e) {
-            toast.error(errorMessage(e));
-          }
+          await deleteCharacter(campaignId, characterId);
+          toast.success("Character removed.");
         })
       }
     >

@@ -1,11 +1,10 @@
 "use client";
 
-import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { allowBackIntoCampaign } from "@/features/campaigns/actions/campaigns";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
+import { useServerAction } from "@/hooks/use-server-action";
 
 /** People the DM removed, who can't rejoin until allowed back. */
 export function RemovedPlayers({
@@ -15,16 +14,12 @@ export function RemovedPlayers({
   campaignId: string;
   removed: { id: string; name: string; removedOn: string }[];
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function allowBack(entry: { id: string; name: string }) {
-    startTransition(async () => {
-      try {
-        await allowBackIntoCampaign(campaignId, entry.id);
-        toast.success(`${entry.name} can rejoin now, with the invite link or from Discord.`);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await allowBackIntoCampaign(campaignId, entry.id);
+      toast.success(`${entry.name} can rejoin now, with the invite link or from Discord.`);
     });
   }
 

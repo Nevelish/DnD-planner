@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
   FingerprintIcon,
@@ -25,7 +25,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ResetPasswordDialog } from "@/features/admin/components/reset-password-dialog";
 import { DeleteUserDialog } from "@/features/admin/components/delete-user-dialog";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
+import { useConfirm } from "@/components/confirm";
 
 type UserRow = {
   id: string;
@@ -45,18 +46,15 @@ export function UsersTable({
   users: UserRow[];
   currentUserId: string;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
+  const confirm = useConfirm();
   const [resetTarget, setResetTarget] = useState<UserRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<UserRow | null>(null);
 
   function run(action: () => Promise<void>, successMessage: string) {
     startTransition(async () => {
-      try {
-        await action();
-        toast.success(successMessage);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      await action();
+      toast.success(successMessage);
     });
   }
 
@@ -138,16 +136,17 @@ export function UsersTable({
                     )}
                     {user.passkeys > 0 && !isSelf && (
                       <DropdownMenuItem
-                        onSelect={() => {
+                        onSelect={async () => {
                           const name = user.name ?? user.email ?? "this person";
                           const count = user.passkeys === 1 ? "their passkey" : `their ${user.passkeys} passkeys`;
-                          if (
-                            !window.confirm(
-                              `Remove ${count} and sign ${name} out everywhere? Use this for a lost or stolen device. They sign in again with their password or Discord and can add new ones.`,
-                            )
-                          ) {
-                            return;
-                          }
+                          const yes = await confirm({
+                            title: `Remove ${count} and sign ${name} out everywhere?`,
+                            description:
+                              "Use this for a lost or stolen device. They sign in again with their password or Discord and can add new ones.",
+                            confirmLabel: "Remove passkeys",
+                            destructive: true,
+                          });
+                          if (!yes) return;
                           run(
                             () => adminRemovePasskeys(user.id).then(() => {}),
                             `Passkeys removed. ${name} is signed out everywhere.`,

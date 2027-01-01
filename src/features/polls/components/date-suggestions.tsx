@@ -1,15 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
 import { PlusIcon, SparklesIcon } from "lucide-react";
 
 import { suggestPollDates } from "@/features/calendar/actions/availability";
 import type { DateSuggestion, PlayerAnswer } from "@/features/polls/suggestionRules";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useServerAction } from "@/hooks/use-server-action";
 
 const NOT_FREE: Partial<Record<PlayerAnswer, string>> = {
   away: "away",
@@ -44,15 +43,11 @@ export function DateSuggestions({
 }) {
   const [startTime, setStartTime] = useState(defaultStartTime);
   const [result, setResult] = useState<Awaited<ReturnType<typeof suggestPollDates>> | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function suggest() {
-    startTransition(async () => {
-      try {
-        setResult(await suggestPollDates(campaignId, { startTime, durationMinutes }));
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      setResult(await suggestPollDates(campaignId, { startTime, durationMinutes }));
     });
   }
 

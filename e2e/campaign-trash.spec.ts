@@ -1,6 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { DM, PLAYER1, addPlayer, campaignId, fetchHtml, go, login, resetDatabase, sql, tamper, userId } from "./support";
+import {
+  DM,
+  PLAYER1,
+  addPlayer,
+  campaignId,
+  fetchHtml,
+  go,
+  login,
+  resetDatabase,
+  sql,
+  tamper,
+  userId,
+  confirmDialog,
+} from "./support";
 
 /**
  * Deleting a campaign moves it to its owner's Trash for 30 days: it's gone
@@ -37,7 +50,7 @@ test("deleting a campaign hides it from everyone at once", async () => {
 
   await go(dm, `/campaigns/${cid}/settings`);
   await dm.getByRole("button", { name: "Delete campaign" }).click();
-  await expect(dm.getByRole("dialog")).toContainText("put it back, as it was, for 30 days");
+  await expect(dm.getByRole("alertdialog")).toContainText("put it back, as it was, for 30 days");
   await dm.getByRole("button", { name: "Move to Trash" }).click();
   await dm.waitForURL("**/campaigns");
   await expect(dm.getByText("Campaign moved to the Trash.")).toBeVisible();
@@ -78,7 +91,10 @@ test("nobody else can put it back or delete it for good, even with a forged requ
   expect(deletedAt()).not.toBe("-");
 
   await go(p1, "/campaigns");
-  expect(await tamper(p1, "percyc", cid, () => trashItem(p1, "Percy's campaign").getByRole("button", { name: "Delete for good" }).click())).toBe(true);
+  expect(await tamper(p1, "percyc", cid, async () => {
+    await trashItem(p1, "Percy's campaign").getByRole("button", { name: "Delete for good" }).click();
+    await confirmDialog(p1, "Delete for good");
+  })).toBe(true);
   expect(sql(`SELECT count(*) FROM "Campaign" WHERE id = '${cid}'`)).toBe("1");
 });
 

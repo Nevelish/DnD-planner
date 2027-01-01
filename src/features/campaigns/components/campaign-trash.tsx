@@ -1,13 +1,13 @@
 "use client";
 
-import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RotateCcwIcon, Trash2Icon } from "lucide-react";
 
 import { deleteCampaignForever, restoreCampaign } from "@/features/campaigns/actions/campaigns";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
+import { useServerAction } from "@/hooks/use-server-action";
+import { useConfirm } from "@/components/confirm";
 
 export type TrashedCampaign = {
   id: string;
@@ -20,16 +20,13 @@ export type TrashedCampaign = {
 /** The campaigns you deleted in the last 30 days, which you can put back. */
 export function CampaignTrash({ campaigns }: { campaigns: TrashedCampaign[] }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
+  const confirm = useConfirm();
 
   function run<T>(action: () => Promise<T>, done: (result: T) => void) {
     startTransition(async () => {
-      try {
-        done(await action());
-        router.refresh();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      done(await action());
+      router.refresh();
     });
   }
 
@@ -79,13 +76,14 @@ export function CampaignTrash({ campaigns }: { campaigns: TrashedCampaign[] }) {
                 size="sm"
                 variant="ghost"
                 disabled={isPending}
-                onClick={() => {
-                  if (
-                    !window.confirm(
-                      `Delete “${c.name}” for good, with its sessions, notes and roster? This can't be undone.`,
-                    )
-                  )
-                    return;
+                onClick={async () => {
+                  const yes = await confirm({
+                    title: `Delete “${c.name}” for good?`,
+                    description: "Its sessions, notes and roster go with it. This can't be undone.",
+                    confirmLabel: "Delete for good",
+                    destructive: true,
+                  });
+                  if (!yes) return;
                   run(
                     () => deleteCampaignForever(c.id),
                     () => toast.success("Deleted for good."),

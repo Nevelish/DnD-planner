@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -9,7 +9,7 @@ import { toast } from "sonner";
 
 import { createNotebookPage, type NotebookName } from "@/features/notebooks/actions/pages";
 import { linkifyWikiLinks, normalizeTitle, wikiTargetFromHref } from "@/features/notebooks/wikiLinks";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export type LinkablePage = { id: string; title: string };
 
@@ -90,7 +90,7 @@ export function NotebookMarkdown({
   onToggleTask?: (line: number) => void;
 }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
   const byTitle = useMemo(() => {
     const map = new Map<string, string>();
     // pages arrive newest first; keep the first (newest) for duplicate titles
@@ -110,14 +110,10 @@ export function NotebookMarkdown({
     if (confirmLeave && !confirmLeave()) return;
     const formData = new FormData();
     formData.set("title", title);
-    startTransition(async () => {
-      try {
-        const { pageId } = await createNotebookPage(campaignId, notebook, formData);
-        toast.success(`Created "${title}".`);
-        router.push(`${pageHref(pageId)}&edit=1`);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      const { pageId } = await createNotebookPage(campaignId, notebook, formData);
+      toast.success(`Created "${title}".`);
+      router.push(`${pageHref(pageId)}&edit=1`);
     });
   }
 

@@ -10,10 +10,12 @@ import { notifyCampaignMembers } from "@/features/notifications/notifications";
 import { UserError } from "@/lib/userError";
 import { readXpAmount, xpAwardMessage } from "@/features/characters/xp";
 
-async function requirePathfinderGM(campaignId: string) {
+/** The campaign's GM, in a game whose XP the planner tracks. */
+async function requireXpGM(campaignId: string) {
   await requireDM(campaignId);
   const terms = await campaignTerms(campaignId);
-  if (!terms.heroPoints) throw new UserError("XP is only tracked for Pathfinder campaigns.");
+  if (!terms.xp) throw new UserError(`XP isn't tracked for ${terms.label} campaigns.`);
+  return { ...terms, xp: terms.xp };
 }
 
 /** The GM gives XP to some or all of the party, optionally for a played session. */
@@ -21,7 +23,7 @@ export async function awardXp(
   campaignId: string,
   input: { amount: number; reason?: string; sessionId?: string | null; characterIds: string[] },
 ) {
-  await requirePathfinderGM(campaignId);
+  const terms = await requireXpGM(campaignId);
   const checked = readXpAmount(input.amount);
   if ("error" in checked) throw new UserError(checked.error);
   const { amount } = checked;
@@ -58,7 +60,7 @@ export async function awardXp(
 
   await notifyCampaignMembers(campaignId, {
     type: "XP_AWARDED",
-    ...xpAwardMessage(amount, reason, updated),
+    ...xpAwardMessage(amount, reason, updated, terms),
     link: `/campaigns/${campaignId}/roster`,
     onlyUserIds: characters.map((c) => c.member.userId),
   });
@@ -67,7 +69,7 @@ export async function awardXp(
 
 /** Takes back an award given by mistake (never below 0 XP). */
 export async function undoXpAward(campaignId: string, awardId: string) {
-  await requirePathfinderGM(campaignId);
+  await requireXpGM(campaignId);
   const award = await prisma.xpAward.findFirst({
     where: { id: awardId, campaignId },
     select: { id: true, amount: true, characters: { select: { characterId: true } } },

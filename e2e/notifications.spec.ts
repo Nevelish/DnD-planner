@@ -27,7 +27,7 @@ test("mark all read and clear all update the bell straight away", async ({ brows
   await expect(bell).toHaveAccessibleName("Notifications, 3 unread");
 
   await p1.getByRole("button", { name: "Clear all" }).click();
-  await p1.getByRole("dialog").getByRole("button", { name: "Clear all" }).click();
+  await p1.getByRole("alertdialog").getByRole("button", { name: "Clear all" }).click();
   await expect(p1.getByText("Notifications cleared.")).toBeVisible();
   await expect(p1.getByText("No notifications yet.")).toBeVisible();
   await expect(bell).toHaveAccessibleName("Notifications");

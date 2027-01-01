@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { awardXp, undoXpAward } from "@/features/characters/actions/xp";
@@ -16,8 +16,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { errorMessage } from "@/lib/userError";
-import { XP_PRESETS } from "@/features/characters/xp";
+import type { XpRules } from "@/features/campaigns/gameSystem";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export type XpSessionOption = {
   id: string;
@@ -36,17 +36,20 @@ export function AwardXpDialog({
   campaignId,
   characters,
   sessions,
+  presets,
 }: {
   campaignId: string;
   characters: { id: string; name: string }[];
   sessions: XpSessionOption[];
+  /** The game's usual amounts, as quick picks. */
+  presets: XpRules["presets"];
 }) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const [sessionId, setSessionId] = useState(sessions[0]?.id ?? "");
   const [picked, setPicked] = useState(() => new Set(characters.map((c) => c.id)));
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
   const session = sessions.find((s) => s.id === sessionId);
 
   function reset() {
@@ -59,14 +62,10 @@ export function AwardXpDialog({
   function submit(e: React.FormEvent) {
     e.preventDefault();
     startTransition(async () => {
-      try {
-        await awardXp(campaignId, { amount: Number(amount), reason, sessionId: sessionId || null, characterIds: [...picked] });
-        toast.success(`Gave ${amount} XP.`);
-        setOpen(false);
-        reset();
-      } catch (err) {
-        toast.error(errorMessage(err));
-      }
+      await awardXp(campaignId, { amount: Number(amount), reason, sessionId: sessionId || null, characterIds: [...picked] });
+      toast.success(`Gave ${amount} XP.`);
+      setOpen(false);
+      reset();
     });
   }
 
@@ -98,7 +97,7 @@ export function AwardXpDialog({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
               />
-              {XP_PRESETS.map((p) => (
+              {presets.map((p) => (
                 <Button key={p.amount} type="button" size="sm" variant="ghost" onClick={() => setAmount(String(p.amount))}>
                   {p.label} {p.amount}
                 </Button>
@@ -171,7 +170,7 @@ export function AwardXpDialog({
 
 /** Takes an award back, for one given by mistake. */
 export function UndoXpAwardButton({ campaignId, awardId }: { campaignId: string; awardId: string }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
   return (
     <Button
       size="sm"
@@ -180,12 +179,8 @@ export function UndoXpAwardButton({ campaignId, awardId }: { campaignId: string;
       disabled={isPending}
       onClick={() =>
         startTransition(async () => {
-          try {
-            await undoXpAward(campaignId, awardId);
-            toast.success("XP taken back.");
-          } catch (e) {
-            toast.error(errorMessage(e));
-          }
+          await undoXpAward(campaignId, awardId);
+          toast.success("XP taken back.");
         })
       }
     >

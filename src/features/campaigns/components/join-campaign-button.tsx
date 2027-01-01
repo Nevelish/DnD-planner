@@ -1,25 +1,19 @@
 "use client";
 
-import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 
 import { joinCampaignByCode } from "@/features/campaigns/actions/campaigns";
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function JoinCampaignButton({ inviteCode }: { inviteCode: string }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleJoin() {
-    startTransition(async () => {
-      try {
-        const { url } = await joinCampaignByCode(inviteCode);
-        router.push(url);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      const { url } = await joinCampaignByCode(inviteCode);
+      router.push(url);
     });
   }
 

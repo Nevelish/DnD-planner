@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClockIcon, PencilIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { setInWorldDate } from "@/features/sessions/actions/recap";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useServerAction } from "@/hooks/use-server-action";
 
 /** When the session happens in the story, under its title. Free text, so
  * it fits any setting's calendar. Editable by whoever the server allows
@@ -31,7 +31,7 @@ export function InWorldDate({
   const [value, setValue] = useState(initialValue ?? "");
   const [draft, setDraft] = useState(value);
   const [editing, setEditing] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [pending, run] = useServerAction();
 
   if (editing) {
     return (
@@ -39,16 +39,12 @@ export function InWorldDate({
         className="flex flex-wrap items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          startTransition(async () => {
-            try {
-              const { inWorldDate } = await setInWorldDate(campaignId, proposalId, draft);
-              setValue(inWorldDate ?? "");
-              setEditing(false);
-              toast.success(inWorldDate ? "In-world date saved" : "In-world date removed");
-              router.refresh();
-            } catch (err) {
-              toast.error(errorMessage(err));
-            }
+          run(async () => {
+            const { inWorldDate } = await setInWorldDate(campaignId, proposalId, draft);
+            setValue(inWorldDate ?? "");
+            setEditing(false);
+            toast.success(inWorldDate ? "In-world date saved" : "In-world date removed");
+            router.refresh();
           });
         }}
       >

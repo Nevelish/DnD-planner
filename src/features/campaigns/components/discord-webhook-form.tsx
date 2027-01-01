@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
 import { DownloadIcon, SendIcon } from "lucide-react";
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { NotificationType } from "@prisma/client";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function DiscordWebhookForm({
   campaignId,
@@ -30,8 +30,8 @@ export function DiscordWebhookForm({
 }) {
   const [url, setUrl] = useState(discordWebhookUrl ?? "");
   const [events, setEvents] = useState(new Set(discordWebhookEvents));
-  const [isSaving, startSaving] = useTransition();
-  const [isTesting, startTesting] = useTransition();
+  const [isSaving, startSaving] = useServerAction();
+  const [isTesting, startTesting] = useServerAction();
 
   function toggleEvent(type: (typeof DISCORD_WEBHOOK_EVENT_TYPES)[number]) {
     setEvents((prev) => {
@@ -47,23 +47,15 @@ export function DiscordWebhookForm({
 
   function handleSave(formData: FormData) {
     startSaving(async () => {
-      try {
-        await updateCampaignDiscordWebhook(campaignId, formData);
-        toast.success(url ? "Discord webhook saved." : "Discord notifications turned off.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      await updateCampaignDiscordWebhook(campaignId, formData);
+      toast.success(url ? "Discord webhook saved." : "Discord notifications turned off.");
     });
   }
 
   function handleTest() {
     startTesting(async () => {
-      try {
-        await testCampaignDiscordWebhook(campaignId);
-        toast.success("Test message sent — check your Discord channel.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      await testCampaignDiscordWebhook(campaignId);
+      toast.success("Test message sent — check your Discord channel.");
     });
   }
 

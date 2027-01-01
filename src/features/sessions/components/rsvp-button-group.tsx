@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { CalendarX2Icon, CheckIcon, CircleHelpIcon, XIcon } from "lucide-react";
 
@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CancelReasonDialog } from "@/features/sessions/components/cancel-reason-dialog";
 import type { RsvpStatus } from "@prisma/client";
-import { errorMessage } from "@/lib/userError";
 import type { ClashView } from "@/features/sessions/doubleBooking";
+import { useServerAction } from "@/hooks/use-server-action";
 
 const SUCCESS_MESSAGE = {
   YES: "You're in!",
@@ -34,22 +34,18 @@ export function RsvpButtonGroup({
   /** Other sessions at the same time that this player is already booked for. */
   clashes?: ClashView[];
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
   const [dialogOpen, setDialogOpen] = useState(false);
 
   function submit(status: "YES" | "MAYBE" | "NO", reason?: string) {
-    startTransition(async () => {
-      try {
-        await respond(campaignId, proposalId, status, reason);
-        setDialogOpen(false);
-        const clash = clashes[0];
-        if (clash && status !== "NO") {
-          toast.warning(`${SUCCESS_MESSAGE[status]} It overlaps ${clash.title} (${clash.campaignName}), though.`);
-        } else {
-          toast.success(SUCCESS_MESSAGE[status]);
-        }
-      } catch (e) {
-        toast.error(errorMessage(e));
+    run(async () => {
+      await respond(campaignId, proposalId, status, reason);
+      setDialogOpen(false);
+      const clash = clashes[0];
+      if (clash && status !== "NO") {
+        toast.warning(`${SUCCESS_MESSAGE[status]} It overlaps ${clash.title} (${clash.campaignName}), though.`);
+      } else {
+        toast.success(SUCCESS_MESSAGE[status]);
       }
     });
   }
