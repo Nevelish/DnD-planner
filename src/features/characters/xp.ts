@@ -1,19 +1,16 @@
-// Pathfinder XP: a character levels up at 1000 XP, and keeps what's over.
-export const XP_PER_LEVEL = 1000;
+// XP tracked in the planner, for games whose definition has XP rules
+// (Pathfinder: 1000 a level). Plain code, so xp.test.ts checks it.
 
-/** The XP awards the GM picks from most (GM Core's accomplishments). */
-export const XP_PRESETS = [
-  { amount: 10, label: "Minor" },
-  { amount: 30, label: "Moderate" },
-  { amount: 80, label: "Major" },
-] as const;
+import type { GameTerms, XpRules } from "@/features/campaigns/gameSystem";
 
-/** XP after the character goes from one level to another: 1000 spent per level gained. */
-export function xpAfterLevelChange(xp: number, oldLevel: number, newLevel: number) {
-  return newLevel > oldLevel ? Math.max(0, xp - XP_PER_LEVEL * (newLevel - oldLevel)) : xp;
+/** XP after the character goes from one level to another: each level gained
+ * spends what it took. Games without XP rules keep whatever's there. */
+export function xpAfterLevelChange(xp: number, oldLevel: number, newLevel: number, rules: XpRules | null) {
+  if (!rules || newLevel <= oldLevel) return xp;
+  return Math.max(0, xp - rules.perLevel * (newLevel - oldLevel));
 }
 
-export const readyToLevel = (xp: number) => xp >= XP_PER_LEVEL;
+export const readyToLevel = (xp: number, rules: XpRules) => xp >= rules.perLevel;
 
 /** The most XP one award can give. */
 export const MAX_XP_AWARD = 5000;
@@ -28,12 +25,17 @@ export function readXpAmount(value: unknown): { amount: number } | { error: stri
 
 /** What the party is told about an award: who's ready to level up, or
  * everyone's progress towards the next level. */
-export function xpAwardMessage(amount: number, reason: string | null, characters: { name: string; xp: number }[]) {
-  const ready = characters.filter((c) => readyToLevel(c.xp)).map((c) => c.name);
+export function xpAwardMessage(
+  amount: number,
+  reason: string | null,
+  characters: { name: string; xp: number }[],
+  terms: Pick<GameTerms, "sheet"> & { xp: XpRules },
+) {
+  const ready = characters.filter((c) => readyToLevel(c.xp, terms.xp)).map((c) => c.name);
   return {
     title: `+${amount} XP${reason ? `: ${reason}` : ""}`,
     body: ready.length
-      ? `Ready to level up: ${ready.join(", ")}! Level up in Pathbuilder, then press Sync on the roster.`
-      : characters.map((c) => `${c.name}: ${c.xp} / ${XP_PER_LEVEL} XP`).join(", "),
+      ? `Ready to level up: ${ready.join(", ")}! Level up in ${terms.sheet.name}, then press Sync on the roster.`
+      : characters.map((c) => `${c.name}: ${c.xp} / ${terms.xp.perLevel} XP`).join(", "),
   };
 }

@@ -25,7 +25,8 @@ export default async function RosterPage({
   });
 
   // The GM's party overview (Pathfinder): sessions to award XP for, and the latest awards.
-  const showOverview = terms.heroPoints && membership.role === "DM";
+  const overviewXp = terms.partyOverview && membership.role === "DM" ? terms.xp : null;
+  const showOverview = overviewXp !== null;
   const [prefs, played, awards] = showOverview
     ? await Promise.all([
         getDateTimePrefs(userId),
@@ -86,8 +87,14 @@ export default async function RosterPage({
         {canAddCharacter && <CharacterForm campaignId={campaignId} terms={terms} />}
       </div>
 
-      {showOverview && (
-        <PartyOverview campaignId={campaignId} characters={characters} xpSessions={xpSessions} xpAwards={xpAwards} />
+      {overviewXp && (
+        <PartyOverview
+          campaignId={campaignId}
+          characters={characters}
+          xp={overviewXp}
+          xpSessions={xpSessions}
+          xpAwards={xpAwards}
+        />
       )}
 
       {characters.length === 0 ? (

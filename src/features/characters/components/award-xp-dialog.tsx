@@ -17,7 +17,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { errorMessage } from "@/lib/userError";
-import { XP_PRESETS } from "@/features/characters/xp";
+import type { XpRules } from "@/features/campaigns/gameSystem";
 
 export type XpSessionOption = {
   id: string;
@@ -36,10 +36,13 @@ export function AwardXpDialog({
   campaignId,
   characters,
   sessions,
+  presets,
 }: {
   campaignId: string;
   characters: { id: string; name: string }[];
   sessions: XpSessionOption[];
+  /** The game's usual amounts, as quick picks. */
+  presets: XpRules["presets"];
 }) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
@@ -98,7 +101,7 @@ export function AwardXpDialog({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
               />
-              {XP_PRESETS.map((p) => (
+              {presets.map((p) => (
                 <Button key={p.amount} type="button" size="sm" variant="ghost" onClick={() => setAmount(String(p.amount))}>
                   {p.label} {p.amount}
                 </Button>

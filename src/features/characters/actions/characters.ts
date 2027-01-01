@@ -55,11 +55,12 @@ export async function updateCharacter(
 ) {
   const { character } = await requireOwnCharacter(campaignId, characterId);
   const data = parseCharacterForm(formData);
+  const { xp: xpRules } = await campaignTerms(campaignId);
 
   await prisma.character.update({
     where: { id: characterId },
-    // Levelling up spends the 1000 XP it took (Pathfinder).
-    data: { ...data, xp: xpAfterLevelChange(character.xp, character.level, data.level) },
+    // Levelling up spends the XP it took (Pathfinder: 1000 a level).
+    data: { ...data, xp: xpAfterLevelChange(character.xp, character.level, data.level, xpRules) },
   });
   revalidatePath(`/campaigns/${campaignId}/roster`);
 }
@@ -84,7 +85,7 @@ const MAX_BROWSER_REPLY = 500_000;
  */
 export async function linkCharacterSheet(campaignId: string, characterId: string, input: string, browserReply?: unknown) {
   const { character } = await requireOwnCharacter(campaignId, characterId);
-  const { sheet } = await campaignTerms(campaignId);
+  const { sheet, xp: xpRules } = await campaignTerms(campaignId);
   const site = SHEET_SITES[sheet.source];
 
   const url = String(input ?? "").trim().slice(0, 500);
@@ -116,7 +117,7 @@ export async function linkCharacterSheet(campaignId: string, characterId: string
       name: result.name ?? character.name,
       class: result.className ?? character.class,
       level: result.level ?? character.level,
-      xp: xpAfterLevelChange(character.xp, character.level, result.level ?? character.level),
+      xp: xpAfterLevelChange(character.xp, character.level, result.level ?? character.level, xpRules),
       race: result.race ?? character.race,
       heritage: result.heritage ?? character.heritage,
       background: result.background ?? character.background,

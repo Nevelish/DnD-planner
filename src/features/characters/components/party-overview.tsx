@@ -6,6 +6,7 @@ import { AwardXpDialog, UndoXpAwardButton, type XpSessionOption } from "@/featur
 import { RANK_LETTERS, RANK_NAMES, SKILLS, partyStats, signed, type PartyStats, type Stat } from "@/features/characters/pf2eStats";
 import { cn } from "@/lib/utils";
 import { readyToLevel } from "@/features/characters/xp";
+import type { XpRules } from "@/features/campaigns/gameSystem";
 
 type Row = { character: Character; stats: PartyStats };
 
@@ -35,11 +36,14 @@ const firstName = (name: string) => name.split(/\s+/)[0];
 export function PartyOverview({
   campaignId,
   characters,
+  xp,
   xpSessions,
   xpAwards,
 }: {
   campaignId: string;
   characters: Character[];
+  /** The game's XP rules. */
+  xp: XpRules;
   /** Recently played sessions, to award XP for. */
   xpSessions: XpSessionOption[];
   xpAwards: XpAwardEntry[];
@@ -47,6 +51,7 @@ export function PartyOverview({
   const rows: Row[] = [];
   const unlinked: Character[] = [];
   for (const character of characters) {
+    // The stats are read from Pathbuilder's export, the sheet site for Pathfinder.
     const stats = character.sheetSource === "PATHBUILDER" ? partyStats(character.sheetSnapshot, character.level) : null;
     if (stats) rows.push({ character, stats });
     else unlinked.push(character);
@@ -72,6 +77,7 @@ export function PartyOverview({
                 campaignId={campaignId}
                 characters={characters.map((c) => ({ id: c.id, name: c.name }))}
                 sessions={xpSessions}
+                presets={xp.presets}
               />
               <StartSessionHeroPointsButton campaignId={campaignId} />
             </div>
@@ -108,7 +114,7 @@ export function PartyOverview({
                       <td className="border-t px-2 py-2 text-right tabular-nums">{stats.level}</td>
                       <td className="border-t px-2 py-2 text-right whitespace-nowrap tabular-nums">
                         {character.xp}
-                        {readyToLevel(character.xp) && (
+                        {readyToLevel(character.xp, xp) && (
                           <span className="ml-1 text-xs text-emerald-700 dark:text-emerald-400">level up</span>
                         )}
                       </td>

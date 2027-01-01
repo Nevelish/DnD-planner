@@ -125,16 +125,18 @@ export function CharacterCard({
             canSpend={isOwn}
           />
         )}
-        {terms.heroPoints && <XpProgress xp={character.xp} isOwn={isOwn} linked={linked} />}
+        {terms.xp && (
+          <XpProgress xp={character.xp} rules={terms.xp} sheetName={site.name} isOwn={isOwn} linked={linked} />
+        )}
         {character.notes && (
           <p className="whitespace-pre-wrap text-sm text-muted-foreground">
             {character.notes}
           </p>
         )}
-        {linked && site.source === "DNDBEYOND" && character.sheetUrl?.startsWith("https://") && (
+        {linked && site.openLabel && character.sheetUrl?.startsWith("https://") && (
           <Button variant="outline" size="sm" className="w-fit" asChild>
             <a href={character.sheetUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLinkIcon /> Open on D&amp;D Beyond
+              <ExternalLinkIcon /> {site.openLabel}
             </a>
           </Button>
         )}
