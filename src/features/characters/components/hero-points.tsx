@@ -1,13 +1,12 @@
 "use client";
 
-import { useTransition } from "react";
 import { toast } from "sonner";
 import { MinusIcon, PlusIcon } from "lucide-react";
 
 import { changeHeroPoints, startSessionHeroPoints } from "@/features/characters/actions/heroPoints";
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/lib/userError";
 import { cn } from "@/lib/utils";
+import { useServerAction } from "@/hooks/use-server-action";
 
 /** Three pips, filled for each Hero Point. */
 export function HeroPointPips({ points, className }: { points: number; className?: string }) {
@@ -41,15 +40,11 @@ export function HeroPoints({
   canGive: boolean;
   canSpend: boolean;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
   const change = (delta: 1 | -1, done: string) =>
     startTransition(async () => {
-      try {
-        await changeHeroPoints(campaignId, characterId, delta);
-        toast.success(done);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      await changeHeroPoints(campaignId, characterId, delta);
+      toast.success(done);
     });
 
   return (
@@ -92,7 +87,7 @@ export function HeroPoints({
 
 /** For the GM at the start of a session: everyone back to 1 Hero Point. */
 export function StartSessionHeroPointsButton({ campaignId }: { campaignId: string }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
   return (
     <Button
       size="sm"
@@ -100,12 +95,8 @@ export function StartSessionHeroPointsButton({ campaignId }: { campaignId: strin
       disabled={isPending}
       onClick={() =>
         startTransition(async () => {
-          try {
-            await startSessionHeroPoints(campaignId);
-            toast.success("Everyone has 1 Hero Point.");
-          } catch (e) {
-            toast.error(errorMessage(e));
-          }
+          await startSessionHeroPoints(campaignId);
+          toast.success("Everyone has 1 Hero Point.");
         })
       }
     >

@@ -1,14 +1,13 @@
 "use client";
 
-import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { updateOneShot } from "@/features/one-shots/actions/oneShots";
 import { localInputToISO, toLocalInputValue } from "@/lib/localDateTimeInput";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useServerAction } from "@/hooks/use-server-action";
 
 /** The DM's one-shot settings: seats (more seats fill from the waitlist
  * straight away), what to bring, and when sign-ups close. */
@@ -23,18 +22,14 @@ export function OneShotSettingsForm({
   characterNote: string | null;
   signupClosesAt: Date | null;
 }) {
-  const [pending, startTransition] = useTransition();
+  const [pending, run] = useServerAction();
 
   function submit(formData: FormData) {
     const closes = formData.get("signupClosesAt");
     formData.set("signupClosesAt", typeof closes === "string" ? (localInputToISO(closes) ?? "") : "");
-    startTransition(async () => {
-      try {
-        await updateOneShot(campaignId, formData);
-        toast.success("One-shot saved.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await updateOneShot(campaignId, formData);
+      toast.success("One-shot saved.");
     });
   }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { cancelProposal } from "@/features/sessions/actions/sessions";
@@ -16,7 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function CancelProposalButton({
   campaignId,
@@ -27,17 +27,13 @@ export function CancelProposalButton({
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleCancel() {
-    startTransition(async () => {
-      try {
-        await cancelProposal(campaignId, proposalId, reason.trim() || undefined);
-        toast.success("Session cancelled.");
-        setOpen(false);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await cancelProposal(campaignId, proposalId, reason.trim() || undefined);
+      toast.success("Session cancelled.");
+      setOpen(false);
     });
   }
 

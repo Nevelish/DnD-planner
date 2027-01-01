@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { BanIcon, EyeOffIcon, XIcon } from "lucide-react";
 import type { SafetyKind } from "@prisma/client";
@@ -9,8 +9,9 @@ import { addSafetyEntry, removeSafetyEntry } from "@/features/safety/actions/saf
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { errorMessage } from "@/lib/userError";
 import { useGameTerms } from "@/features/campaigns/components/game-terms";
+import { useServerAction } from "@/hooks/use-server-action";
+import { useConfirm } from "@/components/confirm";
 
 type Entry = { id: string; kind: SafetyKind; text: string; mine: boolean };
 
@@ -42,31 +43,25 @@ export function LinesAndVeils({
 }) {
   const { gm } = useGameTerms();
   const [kind, setKind] = useState<SafetyKind>("LINE");
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
+  const confirm = useConfirm();
   const formRef = useRef<HTMLFormElement>(null);
 
   function handleAdd(formData: FormData) {
     formData.set("kind", kind);
-    startTransition(async () => {
-      try {
-        await addSafetyEntry(campaignId, formData);
-        formRef.current?.reset();
-        toast.success(kind === "LINE" ? "Line added." : "Veil added.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await addSafetyEntry(campaignId, formData);
+      formRef.current?.reset();
+      toast.success(kind === "LINE" ? "Line added." : "Veil added.");
     });
   }
 
-  function handleRemove(entry: Entry) {
-    if (!entry.mine && !window.confirm(`Remove "${entry.text}" for everyone?`)) return;
-    startTransition(async () => {
-      try {
-        await removeSafetyEntry(campaignId, entry.id);
-        toast.success("Removed.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+  async function handleRemove(entry: Entry) {
+    if (!entry.mine && !(await confirm({ title: `Remove “${entry.text}” for everyone?`, confirmLabel: "Remove", destructive: true })))
+      return;
+    run(async () => {
+      await removeSafetyEntry(campaignId, entry.id);
+      toast.success("Removed.");
     });
   }
 

@@ -1,7 +1,20 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-import { DM, PLAYER1, PLAYER2, campaignId, fetchHtml, go, login, resetDatabase, sql, tamper, userId } from "./support";
+import {
+  DM,
+  PLAYER1,
+  PLAYER2,
+  campaignId,
+  fetchHtml,
+  go,
+  login,
+  resetDatabase,
+  sql,
+  tamper,
+  userId,
+  confirmDialog,
+} from "./support";
 
 /**
  * The notebooks' Trash: deleting a page or picture moves it there for 30
@@ -111,7 +124,10 @@ test("forged requests can't put back or delete someone else's Trash", async () =
 
   await go(p2, trash);
   expect(
-    await tamper(p2, "p2own", "dmplot", () => trashItem(p2, "Rin scratch").getByRole("button", { name: "Delete for good" }).click()),
+    await tamper(p2, "p2own", "dmplot", async () => {
+    await trashItem(p2, "Rin scratch").getByRole("button", { name: "Delete for good" }).click();
+    await confirmDialog(p2, "Delete for good");
+  }),
   ).toBe(true);
   expect(inTrash("dmplot")).toBe("1");
   expect(inTrash("p2own")).toBe("1");
@@ -127,7 +143,10 @@ test("in the party Trash anyone can put a page back, but only its author or the 
   await expect(p1.getByRole("region", { name: "Party notebook Trash" }).getByRole("button", { name: "Empty" })).toHaveCount(0);
 
   // Player 1 replays deleting their own page for good with the party page's id.
-  expect(await tamper(p1, "p1secret", "partyloot", () => trashItem(p1, "Percy secret").getByRole("button", { name: "Delete for good" }).click())).toBe(true);
+  expect(await tamper(p1, "p1secret", "partyloot", async () => {
+    await trashItem(p1, "Percy secret").getByRole("button", { name: "Delete for good" }).click();
+    await confirmDialog(p1, "Delete for good");
+  })).toBe(true);
   await expect(p1.getByText("Only the person who made this page, or the DM, can delete it for good.")).toBeVisible();
   expect(inTrash("partyloot")).toBe("1");
   expect(inTrash("p1secret")).toBe("1");
@@ -141,6 +160,7 @@ test("in the party Trash anyone can put a page back, but only its author or the 
 test("emptying deletes for good only that part of the Trash", async () => {
   await go(p1, trash);
   await p1.getByRole("region", { name: "My notebook Trash" }).getByRole("button", { name: "Empty" }).click();
+  await confirmDialog(p1, "Empty Trash");
   await expect(p1.getByText("1 item deleted for good.")).toBeVisible();
   expect(inTrash("p1secret")).toBe("0");
   expect(inTrash("p2own")).toBe("1");
@@ -202,6 +222,7 @@ test.describe("pictures", () => {
     await go(dm, `${notes}/pictures`);
     await dm.getByRole("list", { name: "Pictures" }).getByRole("listitem").filter({ has: dm.locator(`img[src="${url}"]`) })
       .getByRole("button", { name: /^Delete/ }).click();
+      await confirmDialog(dm, "Move to Trash");
     await expect(dm.getByText("Picture moved to the Trash.")).toBeVisible();
     expect(sql(`SELECT count(*) FROM "NotebookImage" WHERE id = '${id}'`)).toBe("0");
 

@@ -1,13 +1,11 @@
 "use client";
 
-import { useTransition } from "react";
-import { toast } from "sonner";
 import { CheckIcon, CircleHelpIcon, XIcon } from "lucide-react";
 
 import { votePoll } from "@/features/polls/actions/polls";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 type Choice = "YES" | "MAYBE" | "NO";
 
@@ -30,15 +28,11 @@ export function PollVoteButtons({
   current: Choice | null;
   dateLabel: string;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function vote(choice: Choice) {
-    startTransition(async () => {
-      try {
-        await votePoll(campaignId, pollId, optionId, choice);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await votePoll(campaignId, pollId, optionId, choice);
     });
   }
 

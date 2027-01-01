@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { adminResetPassword } from "@/features/admin/actions/admin";
@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 type TargetUser = { id: string; name: string | null; email: string | null };
 
@@ -27,19 +27,15 @@ export function ResetPasswordDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const [password, setPassword] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleReset() {
     if (!user) return;
-    startTransition(async () => {
-      try {
-        await adminResetPassword(user.id, password);
-        toast.success(`Password updated for ${user.name ?? user.email}, and they were signed out everywhere.`);
-        setPassword("");
-        onOpenChange(false);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await adminResetPassword(user.id, password);
+      toast.success(`Password updated for ${user.name ?? user.email}, and they were signed out everywhere.`);
+      setPassword("");
+      onOpenChange(false);
     });
   }
 

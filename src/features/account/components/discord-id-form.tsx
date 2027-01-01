@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { updateDiscordUserId } from "@/features/account/actions/account";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function DiscordIdForm({
   discordUserId,
@@ -17,19 +17,15 @@ export function DiscordIdForm({
   discordLinked: boolean;
 }) {
   const [value, setValue] = useState(discordUserId ?? "");
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleSave() {
     const formData = new FormData();
     formData.set("discordUserId", value);
 
-    startTransition(async () => {
-      try {
-        await updateDiscordUserId(formData);
-        toast.success("Discord user ID saved.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await updateDiscordUserId(formData);
+      toast.success("Discord user ID saved.");
     });
   }
 

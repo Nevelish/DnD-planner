@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { MapPinIcon, MonitorIcon } from "lucide-react";
@@ -8,13 +8,13 @@ import type { SessionFormat } from "@prisma/client";
 
 import { createOneShot } from "@/features/one-shots/actions/oneShots";
 import { addMinutesToLocalValue, localInputToISO } from "@/lib/localDateTimeInput";
-import { errorMessage } from "@/lib/userError";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { GameSystemSelect } from "@/features/campaigns/components/game-system-select";
+import { useServerAction } from "@/hooks/use-server-action";
 
 const FORMAT_OPTIONS = [
   { value: "IN_PERSON", label: "In person", icon: MapPinIcon },
@@ -34,7 +34,7 @@ function toISO(formData: FormData, ...keys: string[]) {
 
 export function OneShotForm({ channels }: { channels: { id: string; name: string }[] }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, run] = useServerAction();
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
   const [endTouched, setEndTouched] = useState(false);
@@ -42,14 +42,10 @@ export function OneShotForm({ channels }: { channels: { id: string; name: string
 
   function submit(formData: FormData) {
     toISO(formData, "startsAt", "endsAt", "signupClosesAt");
-    startTransition(async () => {
-      try {
-        const { campaignId } = await createOneShot(formData);
-        toast.success("One-shot posted. Everyone's been told.");
-        router.push(`/campaigns/${campaignId}`);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      const { campaignId } = await createOneShot(formData);
+      toast.success("One-shot posted. Everyone's been told.");
+      router.push(`/campaigns/${campaignId}`);
     });
   }
 

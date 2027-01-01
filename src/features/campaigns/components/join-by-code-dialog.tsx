@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import { KeyRoundIcon } from "lucide-react";
 
 import { joinCampaignByCode } from "@/features/campaigns/actions/campaigns";
@@ -18,7 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 /** Accepts either a bare invite code or a full invite link and returns the code. */
 function extractInviteCode(input: string) {
@@ -31,21 +30,17 @@ export function JoinByCodeDialog() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleJoin() {
     const inviteCode = extractInviteCode(code);
     if (!inviteCode) return;
 
-    startTransition(async () => {
-      try {
-        const { url } = await joinCampaignByCode(inviteCode);
-        setOpen(false);
-        setCode("");
-        router.push(url);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      const { url } = await joinCampaignByCode(inviteCode);
+      setOpen(false);
+      setCode("");
+      router.push(url);
     });
   }
 

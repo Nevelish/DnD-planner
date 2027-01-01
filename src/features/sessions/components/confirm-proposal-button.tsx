@@ -1,12 +1,11 @@
 "use client";
 
-import { useTransition } from "react";
 import { toast } from "sonner";
 import { CheckCircle2Icon } from "lucide-react";
 
 import { confirmProposal } from "@/features/sessions/actions/sessions";
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function ConfirmProposalButton({
   campaignId,
@@ -15,16 +14,12 @@ export function ConfirmProposalButton({
   campaignId: string;
   proposalId: string;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleConfirm() {
-    startTransition(async () => {
-      try {
-        await confirmProposal(campaignId, proposalId);
-        toast.success("Session confirmed.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await confirmProposal(campaignId, proposalId);
+      toast.success("Session confirmed.");
     });
   }
 

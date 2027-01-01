@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { ExternalLinkIcon } from "lucide-react";
 
 import { disconnectDiscordChannel, setDiscordAutoJoin } from "@/features/discord/actions/discord";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { ConnectDiscordButton } from "@/features/account/components/connect-discord-button";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function DiscordBotCard({
   campaignId,
@@ -25,17 +25,13 @@ export function DiscordBotCard({
    * /planner connect needs to know it's them. */
   dmDiscordLinked: boolean;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
   const [autoJoinOn, setAutoJoinOn] = useState(autoJoin);
 
   function run(action: () => Promise<void>, success: string) {
     startTransition(async () => {
-      try {
-        await action();
-        toast.success(success);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      await action();
+      toast.success(success);
     });
   }
 

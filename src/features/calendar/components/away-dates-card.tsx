@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { PlaneIcon, XIcon } from "lucide-react";
 
 import { addAwayPeriod, removeAwayPeriod } from "@/features/calendar/actions/away";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export type MyAwayPeriod = { id: string; label: string; note: string | null };
 
@@ -23,7 +23,7 @@ export function AwayDatesCard({ periods, today }: { periods: MyAwayPeriod[]; tod
   const [startsOn, setStartsOn] = useState("");
   const [endsOn, setEndsOn] = useState("");
   const [note, setNote] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleStartChange(value: string) {
     setStartsOn(value);
@@ -36,27 +36,19 @@ export function AwayDatesCard({ periods, today }: { periods: MyAwayPeriod[]; tod
     formData.set("startsOn", startsOn);
     formData.set("endsOn", endsOn);
     formData.set("note", note);
-    startTransition(async () => {
-      try {
-        await addAwayPeriod(formData);
-        toast.success("Away dates added. Whoever runs your games will see them when picking dates.");
-        setStartsOn("");
-        setEndsOn("");
-        setNote("");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await addAwayPeriod(formData);
+      toast.success("Away dates added. Whoever runs your games will see them when picking dates.");
+      setStartsOn("");
+      setEndsOn("");
+      setNote("");
     });
   }
 
   function handleRemove(period: MyAwayPeriod) {
-    startTransition(async () => {
-      try {
-        await removeAwayPeriod(period.id);
-        toast.success("Away dates removed.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await removeAwayPeriod(period.id);
+      toast.success("Away dates removed.");
     });
   }
 

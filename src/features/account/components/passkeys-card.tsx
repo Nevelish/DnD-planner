@@ -13,6 +13,7 @@ import { passkeyErrorMessage } from "@/lib/passkeyErrors";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useConfirm } from "@/components/confirm";
 
 export type PasskeyView = {
   id: string;
@@ -32,6 +33,7 @@ export function PasskeysCard({ passkeys }: { passkeys: PasskeyView[] }) {
   const router = useRouter();
   const supported = useSyncExternalStore(noSubscription, browserSupportsWebAuthn, () => true);
   const [pending, startTransition] = useTransition();
+  const confirm = useConfirm();
   const [renaming, setRenaming] = useState<string | null>(null);
   const [name, setName] = useState("");
 
@@ -64,8 +66,14 @@ export function PasskeysCard({ passkeys }: { passkeys: PasskeyView[] }) {
       }
     });
 
-  const remove = (p: PasskeyView) => {
-    if (!window.confirm(`Remove “${p.name}”? It won't be able to sign in to your account any more.`)) return;
+  const remove = async (p: PasskeyView) => {
+    const yes = await confirm({
+      title: `Remove “${p.name}”?`,
+      description: "It won't be able to sign in to your account any more.",
+      confirmLabel: "Remove",
+      destructive: true,
+    });
+    if (!yes) return;
     run(async () => {
       const signal = await removePasskey(p.id);
       // Lets the password manager drop it from the device too, where the

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { UserPlusIcon } from "lucide-react";
 
@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function CreateUserDialog() {
   const [open, setOpen] = useState(false);
@@ -25,7 +25,7 @@ export function CreateUserDialog() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function reset() {
     setName("");
@@ -35,15 +35,11 @@ export function CreateUserDialog() {
   }
 
   function handleCreate() {
-    startTransition(async () => {
-      try {
-        await createUser({ name, email, password, isAdmin });
-        toast.success(`Account created for ${email}.`);
-        setOpen(false);
-        reset();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await createUser({ name, email, password, isAdmin });
+      toast.success(`Account created for ${email}.`);
+      setOpen(false);
+      reset();
     });
   }
 

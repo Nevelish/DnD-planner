@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -13,13 +13,13 @@ import {
   saveDmRequestForNextSession,
   withdrawDmRequest,
 } from "@/features/requests/actions/requests";
-import { errorMessage } from "@/lib/userError";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
 import { useGameTerms } from "@/features/campaigns/components/game-terms";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export type RequestView = {
   id: string;
@@ -58,21 +58,17 @@ export function RequestItem({
 }) {
   const router = useRouter();
   const { gm } = useGameTerms();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useServerAction();
   const [mode, setMode] = useState<"view" | "answer" | "edit">("view");
   const [text, setText] = useState("");
   const forDM = viewer === "dm";
 
   const run = (action: () => Promise<unknown>, done: string) =>
     startTransition(async () => {
-      try {
-        await action();
-        toast.success(done);
-        setMode("view");
-        router.refresh();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      await action();
+      toast.success(done);
+      setMode("view");
+      router.refresh();
     });
 
   const status = statusLine(r, forDM, gm);

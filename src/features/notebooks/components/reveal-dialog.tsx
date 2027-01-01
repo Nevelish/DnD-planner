@@ -1,13 +1,12 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { EyeIcon } from "lucide-react";
 
 import { revealNotebookPage } from "@/features/notebooks/actions/pages";
 import { normalizeTitle, wikiLinkTitles } from "@/features/notebooks/wikiLinks";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useGameTerms } from "@/features/campaigns/components/game-terms";
+import { useServerAction } from "@/hooks/use-server-action";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -48,7 +48,7 @@ export function RevealDialog({
 }) {
   const router = useRouter();
   const { gm } = useGameTerms();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
   const [title, setTitle] = useState(existing?.partyTitle ?? page.title);
   const [content, setContent] = useState(page.content);
   const [unlinkHidden, setUnlinkHidden] = useState(true);
@@ -67,20 +67,16 @@ export function RevealDialog({
     formData.set("title", title);
     formData.set("content", content);
     if (unlinkHidden) formData.set("unlinkHidden", "on");
-    startTransition(async () => {
-      try {
-        const { partyPageId, updated } = await revealNotebookPage(campaignId, page.id, formData);
-        onOpenChange(false);
-        toast.success(updated ? "The party's copy is updated." : "Revealed! The party can see it now.", {
-          action: {
-            label: "Open",
-            onClick: () => router.push(`/campaigns/${campaignId}/notes/party?page=${partyPageId}`),
-          },
-        });
-        router.refresh();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      const { partyPageId, updated } = await revealNotebookPage(campaignId, page.id, formData);
+      onOpenChange(false);
+      toast.success(updated ? "The party's copy is updated." : "Revealed! The party can see it now.", {
+        action: {
+          label: "Open",
+          onClick: () => router.push(`/campaigns/${campaignId}/notes/party?page=${partyPageId}`),
+        },
+      });
+      router.refresh();
     });
   }
 

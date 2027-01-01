@@ -451,6 +451,13 @@ Backups and count towards how many are kept.
   used by notebooks, recaps and requests), and `src/lib` (database, sign-in,
   dates, `access.ts`, which decides who can see and change what, and
   `jobs/`, the background job queue).
+- Two shared patterns for screens. A button or form that calls a server
+  action uses `useServerAction()` (`src/hooks/use-server-action.ts`), which
+  works like React's `useTransition` but shows the error ("Only the DM can
+  do that.") in a toast if the action fails. Anything hard to undo asks
+  first with `useConfirm()` (`src/components/confirm.tsx`), the app's own
+  "Are you sure?" dialog, rather than the browser's `confirm()` box; in the
+  browser tests, `confirmDialog(page, "Remove")` presses its button.
 - Background work goes through the job queue (pg-boss, in the `pgboss`
   schema of the same database): a feature calls `enqueue("discord.notify",
   …)` instead of calling Discord itself. `src/lib/jobs/queue.ts` lists every

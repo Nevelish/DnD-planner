@@ -1,6 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { DM, PASSWORD, PLAYER2, campaignId, go, login, resetDatabase, sql, userId } from "./support";
+import {
+  DM,
+  PASSWORD,
+  PLAYER2,
+  campaignId,
+  go,
+  login,
+  resetDatabase,
+  sql,
+  userId,
+  confirmDialog,
+} from "./support";
 import { CHANNEL, GUILD, buttonClick, interact, startFakeDiscord } from "./discord";
 
 /** With the campaign's role set and "Give this role…" on, the bot gives
@@ -103,12 +114,14 @@ test("being removed takes it back, unless another campaign gives the same role",
 
   await go(dm, `/campaigns/${cid}/members`);
   await dm.getByRole("button", { name: "Remove Rin Rogue" }).click();
+  await confirmDialog(dm, "Remove");
   await expect(dm.getByText("Member removed.")).toBeVisible();
   await dm.waitForTimeout(1000); // the role is taken back in the background; give it time to (not) happen
   expect(roleCalls("DELETE", RIN_DISCORD)).toHaveLength(0);
 
   await go(dm, `/campaigns/second/members`);
   await dm.getByRole("button", { name: "Remove Rin Rogue" }).click();
+  await confirmDialog(dm, "Remove");
   await expect(dm.getByText("Member removed.")).toBeVisible();
   await expect.poll(() => roleCalls("DELETE", RIN_DISCORD).length).toBe(1);
 });

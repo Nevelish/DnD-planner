@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ImageUpIcon, Trash2Icon } from "lucide-react";
@@ -9,14 +9,14 @@ import { removeAvatar, uploadAvatar } from "@/features/account/actions/avatar";
 import type { AvatarUser } from "@/lib/avatar";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { errorMessage } from "@/lib/userError";
 import { PictureCropDialog } from "@/components/ui/picture-crop-dialog";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function AvatarUploader({ user }: { user: AvatarUser }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [avatarUpdatedAt, setAvatarUpdatedAt] = useState(user.avatarUpdatedAt ?? null);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   // The picture being positioned before it's uploaded.
   const [picked, setPicked] = useState<File | null>(null);
@@ -27,31 +27,23 @@ export function AvatarUploader({ user }: { user: AvatarUser }) {
   }
 
   function save(blob: Blob) {
-    startTransition(async () => {
-      try {
-        const formData = new FormData();
-        formData.set("avatar", blob, "avatar.jpg");
-        const result = await uploadAvatar(formData);
-        setAvatarUpdatedAt(result.avatarUpdatedAt);
-        setPicked(null);
-        toast.success("Profile picture updated.");
-        router.refresh();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      const formData = new FormData();
+      formData.set("avatar", blob, "avatar.jpg");
+      const result = await uploadAvatar(formData);
+      setAvatarUpdatedAt(result.avatarUpdatedAt);
+      setPicked(null);
+      toast.success("Profile picture updated.");
+      router.refresh();
     });
   }
 
   function handleRemove() {
-    startTransition(async () => {
-      try {
-        await removeAvatar();
-        setAvatarUpdatedAt(null);
-        toast.success("Profile picture removed.");
-        router.refresh();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await removeAvatar();
+      setAvatarUpdatedAt(null);
+      toast.success("Profile picture removed.");
+      router.refresh();
     });
   }
 

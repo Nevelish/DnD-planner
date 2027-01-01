@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { CheckIcon, CopyIcon, ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 
 import { regenerateCalendarToken } from "@/features/calendar/actions/calendarToken";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function SubscribeCalendarBox({
   token,
@@ -18,7 +18,7 @@ export function SubscribeCalendarBox({
 }) {
   const [currentToken, setCurrentToken] = useState(token);
   const [copied, setCopied] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   const httpsUrl = `${origin}/api/calendar/${currentToken}`;
   const webcalUrl = httpsUrl.replace(/^https?:\/\//, "webcal://");
@@ -31,14 +31,10 @@ export function SubscribeCalendarBox({
   }
 
   function regenerate() {
-    startTransition(async () => {
-      try {
-        const next = await regenerateCalendarToken();
-        setCurrentToken(next);
-        toast.success("Calendar link regenerated. The old link no longer works.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      const next = await regenerateCalendarToken();
+      setCurrentToken(next);
+      toast.success("Calendar link regenerated. The old link no longer works.");
     });
   }
 

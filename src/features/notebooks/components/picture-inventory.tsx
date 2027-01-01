@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -9,10 +9,11 @@ import { Trash2Icon } from "lucide-react";
 import { deleteNotebookImage, deleteUnusedNotebookImages } from "@/features/notebooks/actions/pictures";
 import { restoreTrashItem } from "@/features/notebooks/actions/trash";
 import type { InventoryPicture } from "@/features/notebooks/pictures";
-import { errorMessage } from "@/lib/userError";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useGameTerms } from "@/features/campaigns/components/game-terms";
+import { useServerAction } from "@/hooks/use-server-action";
+import { useConfirm } from "@/components/confirm";
 
 function formatBytes(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -40,7 +41,8 @@ export function PictureInventory({
 }) {
   const { gm } = useGameTerms();
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
+  const confirm = useConfirm();
   const [onlyUnused, setOnlyUnused] = useState(false);
   const unused = useMemo(() => pictures.filter(isUnused), [pictures]);
   const shown = onlyUnused ? unused : pictures;
@@ -50,22 +52,19 @@ export function PictureInventory({
 
   function run<T>(action: () => Promise<T>, done: (result: T) => void) {
     startTransition(async () => {
-      try {
-        done(await action());
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      done(await action());
     });
   }
 
-  function remove(picture: InventoryPicture) {
+  async function remove(picture: InventoryPicture) {
     // Only asks when pages would lose it; anything else can just be undone.
     const warning = picture.usedOn.length
-      ? `This picture is used on ${picture.usedOn.map((p) => `"${p.title}"`).join(", ")}. It will show as removed there until you put it back. Move it to the Trash?`
+      ? `It's used on ${picture.usedOn.map((p) => `"${p.title}"`).join(", ")}, and will show as removed there until you put it back.`
       : picture.usedPrivately
-        ? "A player uses this picture in their private notebook. It will show as removed there until you put it back. Move it to the Trash?"
+        ? "A player uses it in their private notebook, and it will show as removed there until you put it back."
         : null;
-    if (warning && !window.confirm(warning)) return;
+    if (warning && !(await confirm({ title: "Move this picture to the Trash?", description: warning, confirmLabel: "Move to Trash" })))
+      return;
     run(
       () => deleteNotebookImage(campaignId, picture.id),
       () =>

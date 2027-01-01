@@ -1,6 +1,5 @@
 "use client";
 
-import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { updateCampaign } from "@/features/campaigns/actions/campaigns";
@@ -8,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { errorMessage } from "@/lib/userError";
 import { GameSystemSelect } from "@/features/campaigns/components/game-system-select";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function EditCampaignForm({
   campaignId,
@@ -22,16 +21,12 @@ export function EditCampaignForm({
   description: string | null;
   gameSystem: string;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleSubmit(formData: FormData) {
-    startTransition(async () => {
-      try {
-        await updateCampaign(campaignId, formData);
-        toast.success("Campaign updated.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await updateCampaign(campaignId, formData);
+      toast.success("Campaign updated.");
     });
   }
 

@@ -1,29 +1,25 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { setFoundryUrl } from "@/features/discord/actions/discord";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FoundryStatusLine } from "@/features/sessions/components/foundry-join";
+import { useServerAction } from "@/hooks/use-server-action";
 
 /** The campaign's Foundry VTT address, for "Join on Foundry" on online sessions. */
 export function FoundryForm({ campaignId, foundryUrl }: { campaignId: string; foundryUrl: string | null }) {
   const [value, setValue] = useState(foundryUrl ?? "");
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function save(next: string | null) {
-    startTransition(async () => {
-      try {
-        await setFoundryUrl(campaignId, next);
-        if (next === null) setValue("");
-        toast.success(next ? "Foundry address saved." : "Foundry address removed.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await setFoundryUrl(campaignId, next);
+      if (next === null) setValue("");
+      toast.success(next ? "Foundry address saved." : "Foundry address removed.");
     });
   }
 

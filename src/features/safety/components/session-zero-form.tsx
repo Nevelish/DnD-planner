@@ -1,6 +1,5 @@
 "use client";
 
-import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { saveSessionZero } from "@/features/safety/actions/safety";
@@ -8,7 +7,7 @@ import { SESSION_ZERO_QUESTIONS, type SessionZeroAnswers } from "@/features/safe
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function SessionZeroForm({
   campaignId,
@@ -17,16 +16,12 @@ export function SessionZeroForm({
   campaignId: string;
   answers: SessionZeroAnswers;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleSubmit(formData: FormData) {
-    startTransition(async () => {
-      try {
-        await saveSessionZero(campaignId, formData);
-        toast.success("Session Zero saved.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await saveSessionZero(campaignId, formData);
+      toast.success("Session Zero saved.");
     });
   }
 

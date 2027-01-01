@@ -119,6 +119,11 @@ export async function tamper(page: Page, ownId: string, victimId: string, action
   return swapped;
 }
 
+/** Says yes in the app's "Are you sure?" dialog, by its button's label. */
+export async function confirmDialog(page: Page, button: string) {
+  await page.getByRole("alertdialog").getByRole("button", { name: button, exact: true }).click();
+}
+
 /** A stand-in for a Discord webhook that records what the app posts to it. */
 export async function startWebhookCatcher() {
   const posts: unknown[] = [];

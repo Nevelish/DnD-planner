@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { CalendarPlusIcon } from "lucide-react";
 
@@ -9,9 +9,9 @@ import { addMinutesToLocalValue, localInputToISO } from "@/lib/localDateTimeInpu
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { errorMessage } from "@/lib/userError";
 import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
 import type { BookedSession } from "@/features/sessions/doubleBooking";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function AddPollDateForm({
   campaignId,
@@ -28,7 +28,7 @@ export function AddPollDateForm({
   booked?: BookedSession[];
 }) {
   const [value, setValue] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -39,14 +39,10 @@ export function AddPollDateForm({
     }
     const formData = new FormData();
     formData.set("startsAt", iso);
-    startTransition(async () => {
-      try {
-        await addPollOption(campaignId, pollId, formData);
-        setValue("");
-        toast.success(isDM ? "Date added." : "Date added, and you're marked as a Yes.");
-      } catch (err) {
-        toast.error(errorMessage(err));
-      }
+    run(async () => {
+      await addPollOption(campaignId, pollId, formData);
+      setValue("");
+      toast.success(isDM ? "Date added." : "Date added, and you're marked as a Yes.");
     });
   }
 

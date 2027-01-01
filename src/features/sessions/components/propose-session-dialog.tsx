@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { CalendarPlusIcon, MapPinIcon, MonitorIcon } from "lucide-react";
 import type { SessionFormat } from "@prisma/client";
@@ -25,12 +25,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { errorMessage } from "@/lib/userError";
 import { AwayWarning } from "@/features/sessions/components/away-warning";
 import type { AwayRange } from "@/features/calendar/awayDays";
 import { BookedWarning, overlapping } from "@/features/sessions/components/booked-warning";
 import type { BookedSession } from "@/features/sessions/doubleBooking";
 import { DEFAULT_SESSION_MINUTES } from "@/features/sessions/timing";
+import { useServerAction } from "@/hooks/use-server-action";
 
 type Mode = "create" | "edit" | "publish";
 type ProposalDefaults = {
@@ -52,7 +52,6 @@ const LOCATION_FIELD = {
   ONLINE: { label: "Link or platform", placeholder: "https://discord.gg/… or Roll20" },
   UNSET: { label: "Location", placeholder: "A place, or a link for online games" },
 } as const;
-
 
 /**
  * Radix only mounts a Dialog's content while it's open, so this remounting
@@ -214,7 +213,7 @@ export function ProposeSessionDialog({
   trigger?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleSubmit(formData: FormData, clashes: BookedSession[]) {
     for (const key of ["startsAt", "endsAt"]) {
@@ -223,24 +222,20 @@ export function ProposeSessionDialog({
       if (iso) formData.set(key, iso);
     }
 
-    startTransition(async () => {
-      try {
-        if (mode === "create") {
-          await createProposal(campaignId, formData);
-        } else if (mode === "edit" && proposalId) {
-          await updateProposal(campaignId, proposalId, formData);
-        } else if (mode === "publish" && proposalId) {
-          await publishDraft(campaignId, proposalId, formData);
-        }
-        if (clashes[0]) {
-          toast.warning(`Session saved. It overlaps ${clashes[0].title} (${clashes[0].campaignName}), though.`);
-        } else {
-          toast.success("Session saved.");
-        }
-        setOpen(false);
-      } catch (e) {
-        toast.error(errorMessage(e));
+    run(async () => {
+      if (mode === "create") {
+        await createProposal(campaignId, formData);
+      } else if (mode === "edit" && proposalId) {
+        await updateProposal(campaignId, proposalId, formData);
+      } else if (mode === "publish" && proposalId) {
+        await publishDraft(campaignId, proposalId, formData);
       }
+      if (clashes[0]) {
+        toast.warning(`Session saved. It overlaps ${clashes[0].title} (${clashes[0].campaignName}), though.`);
+      } else {
+        toast.success("Session saved.");
+      }
+      setOpen(false);
     });
   }
 

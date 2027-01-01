@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { claimSeat, leaveOneShot } from "@/features/one-shots/actions/oneShots";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
 import type { OneShotViewer } from "@/features/one-shots/board";
+import { useServerAction } from "@/hooks/use-server-action";
 
 /**
  * What someone can do about a one-shot: claim a seat (or join the waitlist
@@ -32,18 +32,14 @@ export function SeatActions({
   showOpen?: boolean;
 }) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useServerAction();
   const [confirming, setConfirming] = useState(false);
 
   const run = (action: () => Promise<string>) =>
     startTransition(async () => {
-      try {
-        toast.success(await action());
-        setConfirming(false);
-        router.refresh();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      toast.success(await action());
+      setConfirming(false);
+      router.refresh();
     });
 
   const claim = () =>

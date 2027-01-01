@@ -1,6 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { DM, PLAYER1, PLAYER2, futureDate, go, login, resetDatabase, sql, userId } from "./support";
+import {
+  DM,
+  PLAYER1,
+  PLAYER2,
+  futureDate,
+  go,
+  login,
+  resetDatabase,
+  sql,
+  userId,
+  confirmDialog,
+} from "./support";
 import { CHANNEL, buttonClick, interact, startFakeDiscord } from "./discord";
 
 /** One-shots: anyone runs one, anyone with an account claims a seat (in the
@@ -255,6 +266,7 @@ test("removing a player frees their seat; they can't sign up again", async () =>
 
   await go(dm, `/campaigns/${shot}/members`);
   await dm.getByRole("button", { name: "Remove Theo Tank" }).click();
+  await confirmDialog(dm, "Remove");
   await expect.poll(() => seated()).toBe("Wren Wizard, Rin Rogue, Percy Player");
 
   await go(theo, "/one-shots");

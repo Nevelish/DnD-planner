@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import type { NotificationType } from "@prisma/client";
 
 import { updateNotificationPrefs } from "@/features/account/actions/account";
 import { MENTION_EVENT_TYPES, NOTIFICATION_PREF_GROUPS } from "@/features/notifications/prefs";
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 function Toggle({
   checked,
@@ -46,7 +46,7 @@ export function NotificationPrefsForm({
   const [mutedInApp, setMutedInApp] = useState(() => new Set(mutedNotificationTypes));
   const [mutedMention, setMutedMention] = useState(() => new Set(mutedMentionTypes));
   const [mutedPush, setMutedPush] = useState(() => new Set(mutedPushTypes));
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function toggle(
     setter: typeof setMutedInApp,
@@ -75,13 +75,9 @@ export function NotificationPrefsForm({
       }
     }
 
-    startTransition(async () => {
-      try {
-        await updateNotificationPrefs(formData);
-        toast.success("Notification settings saved.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await updateNotificationPrefs(formData);
+      toast.success("Notification settings saved.");
     });
   }
 

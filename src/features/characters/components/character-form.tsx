@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { PlusIcon } from "lucide-react";
 
@@ -18,7 +18,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function CharacterForm({
   campaignId,
@@ -43,22 +43,18 @@ export function CharacterForm({
   trigger?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
   const isEdit = !!characterId;
 
   function handleSubmit(formData: FormData) {
-    startTransition(async () => {
-      try {
-        if (isEdit) {
-          await updateCharacter(campaignId, characterId, formData);
-        } else {
-          await createCharacter(campaignId, formData);
-        }
-        toast.success("Character saved.");
-        setOpen(false);
-      } catch (e) {
-        toast.error(errorMessage(e));
+    run(async () => {
+      if (isEdit) {
+        await updateCharacter(campaignId, characterId, formData);
+      } else {
+        await createCharacter(campaignId, formData);
       }
+      toast.success("Character saved.");
+      setOpen(false);
     });
   }
 

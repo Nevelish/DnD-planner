@@ -1,14 +1,14 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ImageUpIcon, Trash2Icon } from "lucide-react";
 
 import { removeCharacterPortrait, uploadCharacterPortrait } from "@/features/characters/actions/portrait";
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/lib/userError";
 import { PictureCropDialog } from "@/components/ui/picture-crop-dialog";
+import { useServerAction } from "@/hooks/use-server-action";
 
 /** The player's buttons for their own character's picture. */
 export function PortraitUploader({
@@ -26,7 +26,7 @@ export function PortraitUploader({
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   // The picture being positioned before it's uploaded.
   const [picked, setPicked] = useState<File | null>(null);
@@ -37,29 +37,21 @@ export function PortraitUploader({
   }
 
   function save(blob: Blob) {
-    startTransition(async () => {
-      try {
-        const formData = new FormData();
-        formData.set("portrait", blob, "portrait.jpg");
-        await uploadCharacterPortrait(campaignId, characterId, formData);
-        setPicked(null);
-        toast.success("Character picture updated.");
-        router.refresh();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      const formData = new FormData();
+      formData.set("portrait", blob, "portrait.jpg");
+      await uploadCharacterPortrait(campaignId, characterId, formData);
+      setPicked(null);
+      toast.success("Character picture updated.");
+      router.refresh();
     });
   }
 
   function handleRemove() {
-    startTransition(async () => {
-      try {
-        await removeCharacterPortrait(campaignId, characterId);
-        toast.success("Character picture removed.");
-        router.refresh();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await removeCharacterPortrait(campaignId, characterId);
+      toast.success("Character picture removed.");
+      router.refresh();
     });
   }
 

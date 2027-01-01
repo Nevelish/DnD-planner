@@ -1,14 +1,14 @@
 "use client";
 
-import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { FileTextIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
 
 import { deleteTrashItemForever, emptyTrash, restoreTrashItem } from "@/features/notebooks/actions/trash";
 import type { TrashEntry } from "@/features/notebooks/trash";
-import { errorMessage } from "@/lib/userError";
 import { Button } from "@/components/ui/button";
+import { useServerAction } from "@/hooks/use-server-action";
+import { useConfirm } from "@/components/confirm";
 
 export type TrashSection = {
   key: "mine" | "party" | "pictures";
@@ -24,16 +24,13 @@ function formatBytes(bytes: number) {
 
 export function TrashList({ campaignId, sections }: { campaignId: string; sections: TrashSection[] }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
+  const confirm = useConfirm();
 
   function run<T>(action: () => Promise<T>, done: (result: T) => void) {
     startTransition(async () => {
-      try {
-        done(await action());
-        router.refresh();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      done(await action());
+      router.refresh();
     });
   }
 
@@ -46,19 +43,30 @@ export function TrashList({ campaignId, sections }: { campaignId: string; sectio
         }),
     );
 
-  const forever = (entry: TrashEntry) => {
+  const forever = async (entry: TrashEntry) => {
     const what = entry.type === "PAGE" ? `“${entry.title}”` : "this picture";
-    if (!window.confirm(`Delete ${what} for good? This can't be undone.`)) return;
+    const yes = await confirm({
+      title: `Delete ${what} for good?`,
+      description: "This can't be undone.",
+      confirmLabel: "Delete for good",
+      destructive: true,
+    });
+    if (!yes) return;
     run(
       () => deleteTrashItemForever(campaignId, entry.id),
       () => toast.success("Deleted for good."),
     );
   };
 
-  const empty = (section: TrashSection) => {
+  const empty = async (section: TrashSection) => {
     const n = section.entries.length;
-    if (!window.confirm(`Delete ${n === 1 ? "this item" : `all ${n} items`} in the ${section.title} Trash for good? This can't be undone.`))
-      return;
+    const yes = await confirm({
+      title: `Empty the ${section.title} Trash?`,
+      description: `${n === 1 ? "The item" : `All ${n} items`} in it will be deleted for good. This can't be undone.`,
+      confirmLabel: "Empty Trash",
+      destructive: true,
+    });
+    if (!yes) return;
     run(
       () => emptyTrash(campaignId, section.key),
       ({ deleted }) => toast.success(`${deleted} ${deleted === 1 ? "item" : "items"} deleted for good.`),

@@ -1,6 +1,5 @@
 "use client";
 
-import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { deleteUser } from "@/features/admin/actions/admin";
@@ -13,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 type TargetUser = { id: string; name: string | null; email: string | null };
 
@@ -24,18 +23,14 @@ export function DeleteUserDialog({
   user: TargetUser | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleDelete() {
     if (!user) return;
-    startTransition(async () => {
-      try {
-        await deleteUser(user.id);
-        toast.success(`${user.name ?? user.email} was deleted.`);
-        onOpenChange(false);
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await deleteUser(user.id);
+      toast.success(`${user.name ?? user.email} was deleted.`);
+      onOpenChange(false);
     });
   }
 

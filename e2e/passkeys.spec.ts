@@ -1,6 +1,18 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
-import { BASE_URL, DM, PLAYER1, PLAYER2, go, login, resetDatabase, sql, tamper, userId } from "./support";
+import {
+  BASE_URL,
+  DM,
+  PLAYER1,
+  PLAYER2,
+  go,
+  login,
+  resetDatabase,
+  sql,
+  tamper,
+  userId,
+  confirmDialog,
+} from "./support";
 
 /**
  * Passkeys: added in Account settings, then used to sign in with no
@@ -140,7 +152,10 @@ test("it can be renamed, and only by its owner", async () => {
   expect(await tamper(rin, own, victim, () => rinItem.getByRole("button", { name: "Save" }).click())).toBe(true);
   await expect(rin.getByText("That passkey isn't on your account.")).toBeVisible();
   await rinItem.getByRole("button", { name: "Cancel" }).click();
-  expect(await tamper(rin, own, victim, () => rinItem.getByRole("button", { name: "Remove" }).click())).toBe(true);
+  expect(await tamper(rin, own, victim, async () => {
+    await rinItem.getByRole("button", { name: "Remove" }).click();
+    await confirmDialog(rin, "Remove");
+  })).toBe(true);
   expect(sql(`SELECT name FROM "Passkey" WHERE id = '${victim}'`)).toBe("Work laptop");
 });
 
@@ -158,6 +173,7 @@ test("a removed passkey stops working", async ({ browser }) => {
   await go(signedIn, "/account");
   const item = signedIn.getByRole("list", { name: "Your passkeys" }).getByRole("listitem");
   await item.getByRole("button", { name: "Remove" }).click();
+  await confirmDialog(signedIn, "Remove");
   await expect(signedIn.getByText("Passkey removed.")).toBeVisible();
   await expect(signedIn.getByRole("list", { name: "Your passkeys" })).toHaveCount(0);
   expect(passkeyCount(PLAYER1)).toBe("0");
@@ -190,6 +206,7 @@ test("after a lost phone, an admin removes someone's passkeys and signs them out
   await expect(row).toContainText("1 passkey");
   await admin.getByRole("button", { name: "Actions for Rin Rogue" }).click();
   await admin.getByRole("menuitem", { name: "Remove passkeys (1)" }).click();
+  await confirmDialog(admin, "Remove passkeys");
   await expect(admin.getByText("Passkeys removed. Rin Rogue is signed out everywhere.")).toBeVisible();
   await expect(row).not.toContainText("passkey");
   expect(passkeyCount(PLAYER2)).toBe("0");

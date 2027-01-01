@@ -1,7 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import {
-  DM, PLAYER1, PLAYER2, campaignId, go, login, resetDatabase, sql, tamper, userId,
+  DM,
+  PLAYER1,
+  PLAYER2,
+  campaignId,
+  go,
+  login,
+  resetDatabase,
+  sql,
+  tamper,
+  userId,
+  confirmDialog,
 } from "./support";
 import { CHANNEL, buttonClick, interact, startFakeDiscord } from "./discord";
 
@@ -36,9 +46,27 @@ test.afterAll(async () => {
   await discord?.close();
 });
 
+test("the DM is asked first, and Cancel or Escape leaves the player in", async () => {
+  await go(dm, `/campaigns/${cid}/members`);
+  await dm.getByRole("button", { name: "Remove Rin Rogue" }).click();
+  const dialog = dm.getByRole("alertdialog", { name: "Remove Rin Rogue from the campaign?" });
+  await expect(dialog).toContainText("They won't be able to rejoin until you allow them back.");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+
+  await dm.getByRole("button", { name: "Remove Rin Rogue" }).click();
+  await expect(dialog).toBeVisible();
+  await dm.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  await dm.waitForTimeout(500);
+  expect(isMember(PLAYER2)).toBe("1");
+});
+
 test("the DM removes a player, who's listed as removed", async () => {
   await go(dm, `/campaigns/${cid}/members`);
   await dm.getByRole("button", { name: "Remove Rin Rogue" }).click();
+  await confirmDialog(dm, "Remove");
   await expect(dm.getByText("Member removed.")).toBeVisible();
   expect(isMember(PLAYER2)).toBe("0");
   await dm.reload({ waitUntil: "networkidle" });
@@ -87,7 +115,10 @@ test("a DM can't remove players from someone else's campaign", async () => {
 
   const ownMember = sql(`SELECT id FROM "CampaignMember" WHERE "campaignId" = '${cid}' AND "userId" = '${userId(PLAYER1)}'`);
   await go(dm, `/campaigns/${cid}/members`);
-  expect(await tamper(dm, ownMember, "victim_m", () => dm.getByRole("button", { name: "Remove Percy Player" }).click())).toBe(true);
+  expect(await tamper(dm, ownMember, "victim_m", async () => {
+    await dm.getByRole("button", { name: "Remove Percy Player" }).click();
+    await confirmDialog(dm, "Remove");
+  })).toBe(true);
   await expect(dm.getByText("They're not in this campaign any more.")).toBeVisible();
   expect(sql(`SELECT count(*) FROM "CampaignMember" WHERE id = 'victim_m'`)).toBe("1");
   expect(sql(`SELECT count(*) FROM "CampaignMember" WHERE id = '${ownMember}'`)).toBe("1");

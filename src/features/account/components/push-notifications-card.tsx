@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { BellRingIcon, SmartphoneIcon, XIcon } from "lucide-react";
 
 import { removePushSubscription, savePushSubscription, sendTestPush } from "@/features/notifications/actions/push";
-import { errorMessage } from "@/lib/userError";
 import { deviceLabel } from "@/features/account/deviceLabel";
 import { Button } from "@/components/ui/button";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export type PushDevice = { id: string; endpoint: string; label: string | null; addedOn: string };
 
@@ -39,7 +39,7 @@ export function PushNotificationsCard({ publicKey, devices }: { publicKey: strin
   const router = useRouter();
   const support = useSyncExternalStore(noSubscription, browserSupport, (): Support => "checking");
   const [thisEndpoint, setThisEndpoint] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useServerAction();
 
   // Whether this device is switched on already.
   useEffect(() => {
@@ -55,11 +55,7 @@ export function PushNotificationsCard({ publicKey, devices }: { publicKey: strin
 
   function run(action: () => Promise<void>) {
     startTransition(async () => {
-      try {
-        await action();
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+      await action();
     });
   }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { updateDateTimeFormat } from "@/features/account/actions/account";
@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { TimeFormat, DateFormat } from "@prisma/client";
-import { errorMessage } from "@/lib/userError";
+import { useServerAction } from "@/hooks/use-server-action";
 
 export function DateTimeFormatForm({
   timeFormat,
@@ -25,20 +25,16 @@ export function DateTimeFormatForm({
 }) {
   const [time, setTime] = useState<TimeFormat>(timeFormat);
   const [date, setDate] = useState<DateFormat>(dateFormat);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, run] = useServerAction();
 
   function handleSave() {
     const formData = new FormData();
     formData.set("timeFormat", time);
     formData.set("dateFormat", date);
 
-    startTransition(async () => {
-      try {
-        await updateDateTimeFormat(formData);
-        toast.success("Date & time format saved.");
-      } catch (e) {
-        toast.error(errorMessage(e));
-      }
+    run(async () => {
+      await updateDateTimeFormat(formData);
+      toast.success("Date & time format saved.");
     });
   }
 
