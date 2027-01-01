@@ -12,9 +12,9 @@ import { postToDiscordWebhook } from "@/features/discord/webhook";
 import { UserError } from "@/lib/userError";
 import { addPlayerToCampaign, recordRemoval } from "@/features/campaigns/membership";
 import { afterSeatFreed, giveUpSeat, signUp } from "@/features/one-shots/oneShots";
-import { takeCampaignRoles } from "@/features/discord/roles";
 import { campaignTerms } from "@/features/campaigns/terms";
 import { ownsCampaign } from "@/lib/access";
+import { enqueue } from "@/lib/jobs/queue";
 
 export async function createCampaign(formData: FormData) {
   const userId = await requireUserId();
@@ -178,7 +178,7 @@ export async function leaveCampaign(campaignId: string) {
   }
 
   await prisma.campaignMember.delete({ where: { id: membership.id } });
-  void takeCampaignRoles(userId, [campaignId]);
+  await enqueue("discord.take-roles", { userId, campaignIds: [campaignId] });
 
   const user = await prisma.user.findUniqueOrThrow({
     where: { id: userId },
@@ -211,7 +211,7 @@ export async function removeMember(campaignId: string, memberId: string) {
   if (!member) throw new UserError("They're not in this campaign any more.");
   await prisma.campaignMember.delete({ where: { id: memberId } });
   await recordRemoval(campaignId, member.userId);
-  void takeCampaignRoles(member.userId, [campaignId]);
+  await enqueue("discord.take-roles", { userId: member.userId, campaignIds: [campaignId] });
   await afterSeatFreed(campaignId); // in a one-shot, the next on the waitlist gets the seat
   revalidatePath(`/campaigns/${campaignId}/members`);
 }

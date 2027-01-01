@@ -21,6 +21,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Don't advertise the framework in every response.
   poweredByHeader: false,
+  // The job queue (src/lib/jobs) runs as plain Node, not bundled.
+  serverExternalPackages: ["pg-boss"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

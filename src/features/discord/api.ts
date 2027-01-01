@@ -1,5 +1,7 @@
 import "server-only";
 
+import { TryAgainLater, retryLaterIfInJob, worthRetrying } from "@/lib/jobs/retry";
+
 /**
  * The Discord bot: optional, and switched on by setting DISCORD_BOT_TOKEN and
  * DISCORD_PUBLIC_KEY next to the DISCORD_CLIENT_ID used for "Sign in with
@@ -27,9 +29,10 @@ export function discordBotConfig(): DiscordBotConfig | null {
 }
 
 /**
- * Calls Discord's REST API as the bot. Never throws: Discord being down or
- * a message having been deleted mustn't break whatever the app was doing.
- * Returns the parsed JSON on success, null on any failure (logged).
+ * Calls Discord's REST API as the bot. Returns the parsed JSON on success,
+ * null on any failure (logged): Discord being down or a message having been
+ * deleted mustn't break whatever the app was doing. Inside a background
+ * job, Discord being down or busy makes the job try again later instead.
  */
 export async function discordApi<T = unknown>(
   method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
@@ -53,11 +56,14 @@ export async function discordApi<T = unknown>(
     });
     if (!res.ok) {
       console.error(`Discord API ${method} ${path} failed: ${res.status} ${await res.text().catch(() => "")}`);
+      if (worthRetrying(res.status)) retryLaterIfInJob(`Discord answered ${res.status}`);
       return null;
     }
     return res.status === 204 ? ({} as T) : ((await res.json()) as T);
   } catch (e) {
+    if (e instanceof TryAgainLater) throw e;
     console.error(`Discord API ${method} ${path} failed:`, e instanceof Error ? e.message : e);
+    retryLaterIfInJob("Discord didn't answer");
     return null;
   } finally {
     clearTimeout(timeout);

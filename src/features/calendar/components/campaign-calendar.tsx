@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "@/features/calendar/components/campaign-calendar.css";
+import { sessionEnd } from "@/features/sessions/timing";
 
 export type CalendarSession = {
   id: string;
@@ -165,7 +166,7 @@ export function CampaignCalendar({
 
   const sessionEvents: CalendarEvent[] = sessions.map((s) => {
     const start = new Date(s.startsAt);
-    const end = new Date(start.getTime() + (s.durationMinutes ?? 180) * 60_000);
+    const end = sessionEnd({ startsAt: start, durationMinutes: s.durationMinutes });
     return {
       title: `${s.title || "Session"} — ${s.campaignName}`,
       start,

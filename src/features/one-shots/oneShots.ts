@@ -8,6 +8,7 @@ import { getRequestOrigin } from "@/lib/requestOrigin";
 import { UserError } from "@/lib/userError";
 import { isUpcoming, signupsClosedReason } from "@/features/one-shots/rules";
 import { campaignTerms } from "@/features/campaigns/terms";
+import { enqueue } from "@/lib/jobs/queue";
 
 export { isUpcoming, signupsClosedReason };
 
@@ -102,7 +103,7 @@ export async function signUp(campaignId: string, userId: string): Promise<SignUp
   });
 
   if (result.outcome === "seated") await tellDmAboutSeat(campaignId, userId, "claimed a seat in");
-  if (result.outcome === "seated" || result.outcome === "waitlisted") void refreshOneShotPost(campaignId);
+  if (result.outcome === "seated" || result.outcome === "waitlisted") await enqueue("discord.refresh-one-shot", { campaignId }, { key: campaignId });
   return result;
 }
 
@@ -137,7 +138,7 @@ async function tellDmAboutSeat(campaignId: string, userId: string, what: string)
 /** Takes someone off a one-shot's waitlist. Returns whether they were on it. */
 export async function leaveWaitlist(campaignId: string, userId: string) {
   const { count } = await prisma.oneShotWaitlist.deleteMany({ where: { campaignId, userId } });
-  if (count) void refreshOneShotPost(campaignId);
+  if (count) await enqueue("discord.refresh-one-shot", { campaignId }, { key: campaignId });
   return count > 0;
 }
 
@@ -172,7 +173,7 @@ export async function afterSeatFreed(campaignId: string) {
   const kind = await prisma.campaign.findUnique({ where: { id: campaignId }, select: { kind: true } });
   if (kind?.kind !== "ONE_SHOT") return;
   await fillSeats(campaignId);
-  void refreshOneShotPost(campaignId);
+  await enqueue("discord.refresh-one-shot", { campaignId }, { key: campaignId });
 }
 
 /**
@@ -246,8 +247,9 @@ async function tellPromoted(campaignId: string, userIds: string[]) {
   }).catch(() => {});
 }
 
-/** Brings the one-shot's Discord post up to date (seats, waitlist, buttons). */
+/** Job "discord.refresh-one-shot": brings the one-shot's Discord post up to
+ * date (seats, waitlist, buttons). */
 export async function refreshOneShotPost(campaignId: string) {
   const session = await oneShotSession(campaignId);
-  if (session) await refreshSessionMessages(session.id).catch(() => {});
+  if (session) await refreshSessionMessages(session.id);
 }

@@ -259,6 +259,12 @@ and Pathbuilder import, and in-app notifications.
   admins, disable/re-enable accounts, reset a forgotten password for
   any email/password account, and remove someone's passkeys after a lost
   phone — all without needing an email server.
+- **Background jobs**: Discord posts, phone notifications, reminders,
+  backups and the Trash clean-up run in the background, from a queue kept
+  in Postgres. If Discord or a push service is down, a job is tried again
+  (after about 10 s, 20 s, 40 s…) for about an hour, and goes out once, not
+  twice. **Admin → Jobs** shows what's waiting and anything that gave up,
+  with **Try again**.
 
 ## Security
 
@@ -361,7 +367,9 @@ now** makes one straight away, e.g. before an update. Admins get a
 notification (in the app, and on their phone if they've turned that on) when
 a backup fails, with pg_dump's reason, when none has been made for 36 hours,
 and again once they're working. Files in the folder not named
-`dnd_planner-…` are never cleaned up.
+`dnd_planner-…` are never cleaned up. The job queue's own tables (the
+`pgboss` schema) are left out: restoring an old backup shouldn't send
+reminders from back then again.
 
 The commands below are run on the server (on TrueNAS: **System → Shell**).
 Find the database container's name with `docker ps` (on TrueNAS it's
@@ -441,13 +449,26 @@ Backups and count towards how many are kept.
 - Shared pieces stay shared: `src/components/ui` (buttons, dialogs…),
   `src/components/layout`, `src/components/markdown` (the editor and renderer
   used by notebooks, recaps and requests), and `src/lib` (database, sign-in,
-  dates, the background scheduler, and `access.ts`, which decides who can
-  see and change what).
+  dates, `access.ts`, which decides who can see and change what, and
+  `jobs/`, the background job queue).
+- Background work goes through the job queue (pg-boss, in the `pgboss`
+  schema of the same database): a feature calls `enqueue("discord.notify",
+  …)` instead of calling Discord itself. `src/lib/jobs/queue.ts` lists every
+  job and its retry rules, `handlers.ts` what each one does, and
+  `worker.ts` starts them, and the timers, when the server starts. A
+  request to another service that fails because it's down or busy (a 5xx,
+  429 or timeout) calls `retryLaterIfInJob()`, which inside a job makes the
+  queue try again later; a failure that won't pass (a deleted message) just
+  returns.
 
 ## Tests
 
-Fast unit tests for the rules in `src/lib/access.ts` run with `npm test`
-(a second or so, no database needed).
+Fast unit tests run with `npm test` (about a second, no database needed).
+They sit next to the code they test (`*.test.ts`) and cover the rules that
+are easiest to get subtly wrong: who can see what (`src/lib/access.ts`),
+repeating schedules across daylight saving time, session times and
+overlaps, date suggestions, dates typed in Discord, date formats, away
+dates, and Pathfinder XP.
 
 End-to-end tests in `e2e/` drive a production build of the app in a real
 browser (Playwright) against a real Postgres database. They cover what would

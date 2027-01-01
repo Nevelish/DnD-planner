@@ -8,7 +8,6 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUserId, requireDM } from "@/lib/permissions";
 import { createNotification } from "@/features/notifications/notifications";
 import { discordBotConfig } from "@/features/discord/api";
-import { postSessionMessage } from "@/features/discord/sessionPosts";
 import { getRequestOrigin } from "@/lib/requestOrigin";
 import { formatSessionDateTime } from "@/lib/sessionDateFormat";
 import { reminderSentAtFor } from "@/features/sessions/reminders";
@@ -17,11 +16,11 @@ import {
   afterSeatFreed,
   giveUpSeat,
   leaveWaitlist,
-  refreshOneShotPost,
   signUp,
 } from "@/features/one-shots/oneShots";
 import { UserError } from "@/lib/userError";
 import { gameSystemField } from "@/features/campaigns/validations/campaign";
+import { enqueue } from "@/lib/jobs/queue";
 
 async function signedIn() {
   const userId = await getCurrentUserId();
@@ -153,11 +152,11 @@ export async function createOneShot(formData: FormData) {
   });
 
   if (channel?.discordChannelId && discordBotConfig()) {
-    void postSessionMessage({
+    await enqueue("discord.post-session", {
       channelId: channel.discordChannelId,
       sessionId: session.id,
       embed: { title: "New one-shot", url: `${await getRequestOrigin()}/one-shots#${oneShot.id}` },
-    }).catch(() => {});
+    });
   }
 
   const [dm, everyone] = await Promise.all([
@@ -245,6 +244,6 @@ export async function moveUpWaitlist(campaignId: string, userId: string) {
     await tx.oneShotWaitlist.update({ where: { id: me.id }, data: { position: above.position } });
     await tx.oneShotWaitlist.update({ where: { id: above.id }, data: { position: me.position } });
   });
-  void refreshOneShotPost(campaignId);
+  await enqueue("discord.refresh-one-shot", { campaignId }, { key: campaignId });
   revalidateOneShot(campaignId);
 }

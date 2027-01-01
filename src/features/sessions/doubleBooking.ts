@@ -2,13 +2,10 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { formatSessionDateTimeForUser, type DateTimePrefs } from "@/lib/sessionDateFormat";
+import { overlaps, sessionEnd, span } from "@/features/sessions/timing";
 
-/** Sessions without a set length are counted as this long, as elsewhere. */
-const DEFAULT_DURATION_MINUTES = 180;
 const MAX_DURATION_MS = 24 * 60 * 60_000;
-
-const endOf = (s: { startsAt: Date; durationMinutes: number | null }) =>
-  new Date(s.startsAt.getTime() + (s.durationMinutes ?? DEFAULT_DURATION_MINUTES) * 60_000);
+const endOf = sessionEnd;
 
 export type Clash = {
   id: string;
@@ -166,8 +163,8 @@ export async function pollDateClashes(
   const booked = await bookedSessions(userId);
   return new Map(
     dates.map((d) => {
-      const end = d.startsAt.getTime() + durationMinutes * 60_000;
-      return [d.id, booked.filter((b) => b.startsAt.getTime() < end && b.endsAt.getTime() > d.startsAt.getTime())];
+      const asked = span({ startsAt: d.startsAt, durationMinutes });
+      return [d.id, booked.filter((b) => overlaps(asked, { start: b.startsAt, end: b.endsAt }))];
     }),
   );
 }

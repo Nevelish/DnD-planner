@@ -8,7 +8,7 @@ import { requireDM } from "@/lib/permissions";
 import { campaignTerms } from "@/features/campaigns/terms";
 import { notifyCampaignMembers } from "@/features/notifications/notifications";
 import { UserError } from "@/lib/userError";
-import { XP_PER_LEVEL, readyToLevel } from "@/features/characters/xp";
+import { readXpAmount, xpAwardMessage } from "@/features/characters/xp";
 
 async function requirePathfinderGM(campaignId: string) {
   await requireDM(campaignId);
@@ -22,8 +22,9 @@ export async function awardXp(
   input: { amount: number; reason?: string; sessionId?: string | null; characterIds: string[] },
 ) {
   await requirePathfinderGM(campaignId);
-  const amount = Number(input.amount);
-  if (!Number.isInteger(amount) || amount < 1 || amount > 5000) throw new UserError("XP must be a whole number from 1 to 5000.");
+  const checked = readXpAmount(input.amount);
+  if ("error" in checked) throw new UserError(checked.error);
+  const { amount } = checked;
   const reason = String(input.reason ?? "").trim().slice(0, 200) || null;
 
   let sessionId: string | null = null;
@@ -55,14 +56,9 @@ export async function awardXp(
     });
   });
 
-  const ready = updated.filter((c) => readyToLevel(c.xp)).map((c) => c.name);
-  const progress = updated.map((c) => `${c.name}: ${c.xp} / ${XP_PER_LEVEL} XP`).join(", ");
   await notifyCampaignMembers(campaignId, {
     type: "XP_AWARDED",
-    title: `+${amount} XP${reason ? `: ${reason}` : ""}`,
-    body: ready.length
-      ? `Ready to level up: ${ready.join(", ")}! Level up in Pathbuilder, then press Sync on the roster.`
-      : progress,
+    ...xpAwardMessage(amount, reason, updated),
     link: `/campaigns/${campaignId}/roster`,
     onlyUserIds: characters.map((c) => c.member.userId),
   });

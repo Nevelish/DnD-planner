@@ -8,10 +8,9 @@ import { addPlayerToCampaign } from "@/features/campaigns/membership";
 import { recordRsvp, rsvpNeedsReason } from "@/features/sessions/rsvp";
 import { readJoinToken } from "@/features/discord/joinLink";
 import { linkedDiscordId } from "@/features/discord/accounts";
-import { giveCampaignRole } from "@/features/discord/roles";
-import { refreshSessionMessages } from "@/features/discord/sessionPosts";
 import { normalizeFoundryUrl } from "@/features/campaigns/foundry";
 import { UserError } from "@/lib/userError";
+import { enqueue } from "@/lib/jobs/queue";
 
 /**
  * Finishes what someone started by clicking a button in Discord before they
@@ -28,7 +27,7 @@ export async function joinFromDiscord(token: string) {
   }
 
   const membership = await addPlayerToCampaign(data.campaignId, userId);
-  if (membership.role === "PLAYER") void giveCampaignRole(data.campaignId, data.discordId);
+  if (membership.role === "PLAYER") await enqueue("discord.give-role", { campaignId: data.campaignId, discordUserId: data.discordId });
   revalidatePath(`/campaigns/${data.campaignId}`);
   // From a poll's Vote button: they vote on the poll's page.
   if (data.pollId !== undefined) {
@@ -101,6 +100,6 @@ export async function setFoundryUrl(campaignId: string, input: string | null) {
     where: { campaignId, status: { in: ["PROPOSED", "CONFIRMED"] }, startsAt: { gt: new Date() }, discordMessages: { some: {} } },
     select: { id: true },
   });
-  void Promise.all(posted.map((s) => refreshSessionMessages(s.id))).catch(() => {});
+  for (const s of posted) await enqueue("discord.refresh-session", { sessionId: s.id }, { key: s.id });
   revalidatePath(`/campaigns/${campaignId}`, "layout");
 }
